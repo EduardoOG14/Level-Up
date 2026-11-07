@@ -200,6 +200,58 @@ export default function HomeScreen() {
     'Controla la cadencia excéntrica en cada repetición para potenciar la hipertrofia y la fortaleza neural. ⚡'
   );
 
+  // Burbuja Flotante Táctica CORTEX (Esquina Superior Derecha)
+  const [showCortexBubble, setShowCortexBubble] = useState(false);
+  const bubbleAnim = useRef(new Animated.Value(0)).current;
+  const bubbleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const dismissCortexBubble = useCallback(() => {
+    if (bubbleTimerRef.current) {
+      clearTimeout(bubbleTimerRef.current);
+      bubbleTimerRef.current = null;
+    }
+    Animated.timing(bubbleAnim, {
+      toValue: 0,
+      duration: 300,
+      useNativeDriver: true,
+    }).start(() => {
+      setShowCortexBubble(false);
+    });
+  }, [bubbleAnim]);
+
+  const triggerCortexBubble = useCallback(
+    (durationMs = 7000) => {
+      if (bubbleTimerRef.current) {
+        clearTimeout(bubbleTimerRef.current);
+      }
+      setShowCortexBubble(true);
+      Animated.spring(bubbleAnim, {
+        toValue: 1,
+        friction: 7,
+        tension: 65,
+        useNativeDriver: true,
+      }).start();
+
+      bubbleTimerRef.current = setTimeout(() => {
+        dismissCortexBubble();
+      }, durationMs);
+    },
+    [bubbleAnim, dismissCortexBubble]
+  );
+
+  useEffect(() => {
+    // Al abrir el inicio, la burbuja de CORTEX aparece por unos segundos y luego se oculta
+    const launchTimer = setTimeout(() => {
+      triggerCortexBubble(7500);
+    }, 600);
+    return () => {
+      clearTimeout(launchTimer);
+      if (bubbleTimerRef.current) {
+        clearTimeout(bubbleTimerRef.current);
+      }
+    };
+  }, [triggerCortexBubble]);
+
   const checkDailyChestStatus = useCallback(async () => {
     try {
       const todayKey = getTodayDateKey();
@@ -700,8 +752,38 @@ export default function HomeScreen() {
             <Text style={styles.systemBadgeSub}>CORTEX V1.0</Text>
           </View>
 
-          {/* Acciones Rápidas del Cazador: Cofre Diario y Audio Mute */}
+          {/* Acciones Rápidas del Cazador: CORTEX Bubble, Cofre Diario y Audio Mute */}
           <View style={styles.systemHeaderActions}>
+            <TouchableOpacity
+              style={[
+                styles.systemCortexBtn,
+                showCortexBubble && styles.systemCortexBtnActive,
+              ]}
+              onPress={() => {
+                Haptics.light();
+                if (showCortexBubble) {
+                  dismissCortexBubble();
+                } else {
+                  triggerCortexBubble(8000);
+                }
+              }}
+              activeOpacity={0.75}
+            >
+              <Ionicons
+                name="chatbubble-ellipses"
+                size={13}
+                color={showCortexBubble ? '#0A0A0F' : '#00F0FF'}
+              />
+              <Text
+                style={[
+                  styles.systemCortexBtnText,
+                  showCortexBubble && styles.systemCortexBtnTextActive,
+                ]}
+              >
+                CORTEX
+              </Text>
+            </TouchableOpacity>
+
             <TouchableOpacity
               style={[
                 styles.systemChestBtn,
@@ -739,7 +821,7 @@ export default function HomeScreen() {
           </View>
         </View>
 
-        {/* 1. HERO CARD DEL CAZADOR */}
+        {/* 1. HERO CARD DEL CAZADOR (Espacio Optimizado sin Barra XP) */}
         <Animated.View style={[styles.heroCard, { borderColor: borderPulse }]}>
           <View style={styles.heroTopRow}>
             <TouchableOpacity
@@ -748,7 +830,7 @@ export default function HomeScreen() {
               activeOpacity={0.8}
             >
               <View style={styles.avatarWrapper}>
-                {renderAvatarContent(user.avatar, user.name, 60)}
+                {renderAvatarContent(user.avatar, user.name, 56)}
                 <View style={styles.avatarLevelBadge}>
                   <Text style={styles.avatarLevelText}>{user.level}</Text>
                 </View>
@@ -779,21 +861,6 @@ export default function HomeScreen() {
               {rank && <RankBadge rankKey={rank.key} size="sm" showLabel={false} />}
             </View>
           </View>
-
-          {/* Barra de Progreso XP Responsiva */}
-          {xpInfo && (
-            <View style={styles.xpSection}>
-              <View style={styles.xpHeaderRow}>
-                <Text style={styles.xpRankLabel}>{rank?.name} • Nivel {user.level}</Text>
-                <Text style={styles.xpPointsValue}>
-                  {xpInfo.current} / {xpInfo.required} XP ({Math.round(xpInfo.progress)}%)
-                </Text>
-              </View>
-              <View style={styles.xpTrack}>
-                <View style={[styles.xpFill, { width: `${xpInfo.progress}%` }]} />
-              </View>
-            </View>
-          )}
         </Animated.View>
 
         {/* 2. ZONA DE CASTIGO (Solo si está activa) */}
@@ -1141,41 +1208,85 @@ export default function HomeScreen() {
             )}
           </TouchableOpacity>
         </View>
+      </ScrollView>
 
-        {/* 7. DIRECTIVA TÁCTICA CORTEX */}
-        <View style={styles.cortexCard}>
-          <View style={styles.cortexCardHeader}>
-            <View style={styles.cortexIconCircle}>
-              <Ionicons name="hardware-chip-outline" size={20} color="#00F0FF" />
-            </View>
-            <View style={{ flex: 1 }}>
-              <View style={styles.cortexTitleRow}>
-                <Text style={styles.cortexName}>[ ENLACE NEURAL CORTEX ]</Text>
-                <View style={styles.cortexBadge}>
-                  <Animated.View style={[styles.cortexLiveDot, { transform: [{ scale: liveScale }] }]} />
-                  <Text style={styles.cortexBadgeText}>EN LÍNEA</Text>
-                </View>
-              </View>
-              <Text style={styles.cortexSubtitle}>Directiva Táctica de Inteligencia Artificial</Text>
-            </View>
+      {/* 💬 Burbuja Flotante Táctica CORTEX (Esquina Superior Derecha) */}
+      {showCortexBubble && (
+        <Animated.View
+          style={[
+            styles.floatingCortexBubble,
+            {
+              opacity: bubbleAnim,
+              transform: [
+                {
+                  translateY: bubbleAnim.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: [-16, 0],
+                  }),
+                },
+                {
+                  scale: bubbleAnim.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: [0.88, 1],
+                  }),
+                },
+              ],
+            },
+          ]}
+          pointerEvents="box-none"
+        >
+          <View style={styles.floatingBubbleContainer}>
+            {/* Puntero de Chat / Arrow en la esquina superior derecha */}
+            <View style={styles.floatingBubbleArrow} />
+
             <TouchableOpacity
-              onPress={() => router.push('/(tabs)/tutor')}
-              style={styles.cortexChatBtn}
-              activeOpacity={0.7}
+              style={styles.floatingBubbleCard}
+              activeOpacity={0.9}
+              onPress={() => {
+                Haptics.light();
+                dismissCortexBubble();
+                router.push('/(tabs)/tutor');
+              }}
             >
-              <Ionicons name="chatbubbles-outline" size={15} color="#00F0FF" />
-              <Text style={styles.cortexChatBtnText}>Tutor</Text>
+              {/* Header de la Burbuja */}
+              <View style={styles.floatingBubbleHeader}>
+                <View style={styles.floatingBubbleTitleRow}>
+                  <Animated.View
+                    style={[
+                      styles.floatingBubbleLiveDot,
+                      { transform: [{ scale: liveScale }] },
+                    ]}
+                  />
+                  <Text style={styles.floatingBubbleTitle}>CORTEX // DIRECTIVA</Text>
+                </View>
+
+                <TouchableOpacity
+                  onPress={(e) => {
+                    e.stopPropagation?.();
+                    Haptics.light();
+                    dismissCortexBubble();
+                  }}
+                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                  style={styles.floatingBubbleCloseBtn}
+                >
+                  <Ionicons name="close" size={13} color="#94A3B8" />
+                </TouchableOpacity>
+              </View>
+
+              {/* Mensaje de Consejo */}
+              <Text style={styles.floatingBubbleBody} numberOfLines={4}>
+                "{cortexTip}"
+              </Text>
+
+              {/* Footer con llamada a la acción */}
+              <View style={styles.floatingBubbleFooter}>
+                <Ionicons name="chatbubbles-outline" size={12} color="#00F0FF" />
+                <Text style={styles.floatingBubbleHint}>Toca para abrir Tutor ›</Text>
+              </View>
             </TouchableOpacity>
           </View>
-
-          <View style={styles.cortexQuoteBox}>
-            <Ionicons name="terminal-outline" size={16} color="rgba(0, 240, 255, 0.5)" style={{ marginBottom: 4 }} />
-            <Text style={styles.cortexQuoteText}>
-              {cortexTip}
-            </Text>
-          </View>
-        </View>
-      </ScrollView>
+        </Animated.View>
+      )}
 
       {/* Ventana Táctica de Misión Diaria */}
       {selectedQuest && (
@@ -1272,6 +1383,30 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
   },
+  systemCortexBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: '#0F121E',
+    borderWidth: 1,
+    borderColor: 'rgba(0, 240, 255, 0.35)',
+    borderRadius: Radius.full,
+    paddingHorizontal: 8,
+    paddingVertical: 5,
+  },
+  systemCortexBtnActive: {
+    backgroundColor: '#00F0FF',
+    borderColor: '#00F0FF',
+  },
+  systemCortexBtnText: {
+    color: '#00F0FF',
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 0.3,
+  },
+  systemCortexBtnTextActive: {
+    color: '#0A0A0F',
+  },
   systemChestBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1356,14 +1491,14 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
 
-  // 1. HERO HUD DEL CAZADOR
+  // 1. HERO HUD DEL CAZADOR (Compacto para Máximo Espacio)
   heroCard: {
     backgroundColor: '#0F121E',
-    borderRadius: 22,
-    padding: 18,
+    borderRadius: 20,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
     borderWidth: 1.5,
     borderColor: 'rgba(0, 240, 255, 0.25)',
-    gap: 14,
   },
   heroTopRow: {
     flexDirection: 'row',
@@ -1553,98 +1688,95 @@ const styles = StyleSheet.create({
     lineHeight: 15,
   },
 
-  // 3. CORTEX PROTOCOLO TÁCTICO (EXPANDIDO Y COMPLETO)
-  cortexCard: {
-    backgroundColor: '#0F121E',
-    borderRadius: 20,
-    padding: 16,
+  // 3. BURBUJA FLOTANTE TÁCTICA CORTEX (Esquina Superior Derecha)
+  floatingCortexBubble: {
+    position: 'absolute',
+    top: 50,
+    right: 14,
+    zIndex: 9999,
+    elevation: 20,
+    maxWidth: 290,
+    width: '84%',
+  },
+  floatingBubbleContainer: {
+    position: 'relative',
+  },
+  floatingBubbleArrow: {
+    position: 'absolute',
+    top: -6,
+    right: 36,
+    width: 12,
+    height: 12,
+    backgroundColor: '#0F162A',
+    borderTopWidth: 1.5,
+    borderLeftWidth: 1.5,
+    borderColor: 'rgba(0, 240, 255, 0.6)',
+    transform: [{ rotate: '45deg' }],
+    zIndex: 10,
+  },
+  floatingBubbleCard: {
+    backgroundColor: '#0F162A',
+    borderRadius: 16,
+    borderTopRightRadius: 4,
     borderWidth: 1.5,
-    borderColor: 'rgba(0, 240, 255, 0.3)',
-    gap: 12,
+    borderColor: 'rgba(0, 240, 255, 0.55)',
+    paddingHorizontal: 13,
+    paddingVertical: 10,
+    shadowColor: '#00F0FF',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.35,
+    shadowRadius: 10,
+    gap: 6,
   },
-  cortexCardHeader: {
+  floatingBubbleHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    justifyContent: 'space-between',
   },
-  cortexIconCircle: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    backgroundColor: 'rgba(0, 240, 255, 0.14)',
-    borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.3)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  cortexTitleRow: {
+  floatingBubbleTitleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 7,
+    gap: 6,
   },
-  cortexName: {
-    color: '#F8FAFC',
-    fontSize: 15,
-    fontWeight: 'bold',
-    letterSpacing: 0.6,
-  },
-  cortexBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: 'rgba(0, 240, 255, 0.16)',
-    borderRadius: 8,
-    paddingHorizontal: 7,
-    paddingVertical: 2,
-    borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.3)',
-  },
-  cortexLiveDot: {
+  floatingBubbleLiveDot: {
     width: 6,
     height: 6,
     borderRadius: 3,
     backgroundColor: '#00F0FF',
   },
-  cortexBadgeText: {
+  floatingBubbleTitle: {
     color: '#00F0FF',
     fontSize: 10,
-    fontWeight: '800',
-    letterSpacing: 0.5,
+    fontWeight: '900',
+    letterSpacing: 0.8,
   },
-  cortexSubtitle: {
-    color: '#94A3B8',
-    fontSize: 12,
-    marginTop: 1,
+  floatingBubbleCloseBtn: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: 'rgba(255, 255, 255, 0.06)',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  cortexChatBtn: {
+  floatingBubbleBody: {
+    color: '#E2E8F0',
+    fontSize: 11.5,
+    lineHeight: 16.5,
+    fontWeight: '500',
+  },
+  floatingBubbleFooter: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: 'rgba(0, 240, 255, 0.1)',
-    borderRadius: 12,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.25)',
+    paddingTop: 4,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255, 255, 255, 0.06)',
   },
-  cortexChatBtnText: {
+  floatingBubbleHint: {
     color: '#00F0FF',
-    fontSize: 12,
+    fontSize: 9.5,
     fontWeight: '700',
-  },
-  cortexQuoteBox: {
-    backgroundColor: 'rgba(0, 240, 255, 0.04)',
-    borderRadius: 14,
-    padding: 14,
-    borderLeftWidth: 3,
-    borderLeftColor: '#00F0FF',
-    gap: 4,
-  },
-  cortexQuoteText: {
-    color: '#F1F5F9',
-    fontSize: 13.5,
-    lineHeight: 21,
-    fontWeight: '500',
+    letterSpacing: 0.3,
   },
 
   // 4. TELEMETRÍA TÁCTICA: HIDRATACIÓN + SMARTWATCH
