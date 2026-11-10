@@ -1,4 +1,11 @@
 import { adaptCircuitForUser, validateAndAdaptCircuit } from './exercises';
+import {
+  generateDynamicCircuit,
+  getAdaptedPlansForUser,
+  type AdaptedTrainingPlan,
+} from '../services/exerciseRoutineEngine';
+
+export { getAdaptedPlansForUser, type AdaptedTrainingPlan };
 
 export type PlanType = 'daily' | 'weekly' | 'monthly';
 
@@ -12,6 +19,8 @@ export interface CircuitExercise {
   sets: number;
   restTimeSeconds: number; // 20s as requested
   xpReward: number;
+  isKneeSafe?: boolean;
+  adaptedForJointSafety?: boolean;
 }
 
 export interface PlanDay {
@@ -1471,12 +1480,13 @@ export const TRAINING_PLANS: TrainingPlan[] = [
 ];
 
 /**
- * MOTOR DE GENERACIÓN Y ADAPTACIÓN DE CIRCUITOS:
- * Obtiene el circuito de ejercicios del día seleccionado del plan y lo adapta
- * dinámicamente según:
+ * MOTOR DE GENERACIÓN Y ADAPTACIÓN DE CIRCUITOS (CORTEX):
+ * Obtiene el circuito de ejercicios del día seleccionado del plan y lo genera
+ * dinámicamente utilizando el dataset de 1,324 ejercicios según:
  * 1. Equipamiento disponible (Gimnasio, Mancuernas, Peso Corporal puro)
- * 2. Experiencia previa (Principiante -> Asistidos, Intermedio -> Estándar, Avanzado -> Progresiones)
- * 3. Nivel de cazador en la app (Escala series, reps, tiempo de descanso y recompensas XP)
+ * 2. Nivel del cazador (user.level, user.rank)
+ * 3. Enfoque anatómico del día (Empuje, Tirón, Piernas, Núcleo, Hombros, Brazos, Cardio, Movilidad)
+ * 4. Salud articular (rodilla segura y prevención de impacto patelar)
  */
 export function getPlanDayCircuit(
   plan: TrainingPlan,
@@ -1490,117 +1500,24 @@ export function getPlanDayCircuit(
     kneeFriendly?: boolean;
   }
 ): CircuitExercise[] {
-  let selectedCircuit: CircuitExercise[] = [];
-  const day = plan.daysSchedule.find((d) => d.dayNumber === dayNumber) || plan.daysSchedule[0];
-
-  const isBeginnerPlan =
-    plan.difficulty === 'Principiante' ||
-    plan.id.includes('beginner') ||
-    plan.id.includes('genesis');
-
-  if (day.circuit && day.circuit.length > 0) {
-    selectedCircuit = day.circuit;
-  } else if (day.isRestDay) {
-    selectedCircuit = [
-      {
-        id: '1167',
-        name: 'Descompresión de Pectorales & Hombros',
-        targetCount: 45,
-        repsLabel: '45s de apertura torácica',
-        imageKey: '1167',
-        muscles: ['Pectorales', 'Hombros', 'Trapecios'],
-        sets: 2,
-        restTimeSeconds: 30,
-        xpReward: Math.round(day.xpReward / 3),
-      },
-      {
-        id: '1346',
-        name: 'Descompresión de Dorsales & Espalda',
-        targetCount: 45,
-        repsLabel: '45s de relajación espinal',
-        imageKey: '1346',
-        muscles: ['Dorsal Ancho', 'Espalda', 'Columna'],
-        sets: 2,
-        restTimeSeconds: 30,
-        xpReward: Math.round(day.xpReward / 3),
-      },
-      {
-        id: '1511',
-        name: 'Extensión Isquiotibial & Cadena Posterior',
-        targetCount: 45,
-        repsLabel: '45s de elongación suave',
-        imageKey: '1511',
-        muscles: ['Isquiotibiales', 'Zona Lumbar'],
-        sets: 2,
-        restTimeSeconds: 30,
-        xpReward: Math.round(day.xpReward / 3),
-      },
-    ];
-  } else {
-    // Generación dinámica modular para planes largos (30 días)
-    const modulo = dayNumber % 3;
-    if (isBeginnerPlan) {
-      if (modulo === 1) {
-        // Día Empuje Asistido
-        selectedCircuit = [
-          { id: 'pushups_assisted', name: 'Flexiones Inclinadas de Pecho', targetCount: 10, repsLabel: '10 reps controladas', imageKey: 'pushups_assisted', muscles: ['Pectorales', 'Tríceps'], sets: 3, restTimeSeconds: 35, xpReward: 30 },
-          { id: 'overhead_press', name: 'Press Militar Asistido', targetCount: 10, repsLabel: '10 reps lentas', imageKey: 'overhead_press', muscles: ['Deltoides'], sets: 3, restTimeSeconds: 35, xpReward: 30 },
-          { id: 'tricep_extension', name: 'Extensiones de Tríceps', targetCount: 12, repsLabel: '12 reps suaves', imageKey: 'tricep_extension', muscles: ['Tríceps'], sets: 3, restTimeSeconds: 30, xpReward: 25 },
-          { id: 'plank_assisted', name: 'Plancha con Apoyo de Rodillas', targetCount: 10, repsLabel: '20s de tensión', imageKey: 'plank_assisted', muscles: ['Core'], sets: 3, restTimeSeconds: 35, xpReward: 25 },
-        ];
-      } else if (modulo === 2) {
-        // Día Tirón y Espalda Segura
-        selectedCircuit = [
-          { id: 'dumbbell_row', name: 'Remo con Mancuerna Unilateral', targetCount: 10, repsLabel: '10 reps por brazo', imageKey: 'dumbbell_row', muscles: ['Espalda'], sets: 3, restTimeSeconds: 35, xpReward: 30 },
-          { id: 'lat_pulldown', name: 'Jalón al Pecho en Polea', targetCount: 12, repsLabel: '12 reps lentas', imageKey: 'lat_pulldown', muscles: ['Dorsales'], sets: 3, restTimeSeconds: 35, xpReward: 30 },
-          { id: 'barbell_curl', name: 'Curl de Bíceps Táctico', targetCount: 10, repsLabel: '10 reps estrictas', imageKey: 'barbell_curl', muscles: ['Bíceps'], sets: 3, restTimeSeconds: 30, xpReward: 25 },
-          { id: 'glute_bridge', name: 'Puente de Glúteos en Suelo', targetCount: 12, repsLabel: '12 reps con contracción', imageKey: 'glute_bridge', muscles: ['Glúteos'], sets: 3, restTimeSeconds: 30, xpReward: 25 },
-        ];
-      } else {
-        // Día Piernas Cero Impacto
-        selectedCircuit = [
-          { id: 'squats_assisted', name: 'Sentadilla Asistida con Soporte', targetCount: 12, repsLabel: '12 reps profundas y lentas', imageKey: 'squats_assisted', muscles: ['Cuádriceps', 'Glúteos'], sets: 3, restTimeSeconds: 35, xpReward: 30 },
-          { id: 'glute_bridge', name: 'Puente de Glúteos en Suelo', targetCount: 12, repsLabel: '12 reps con pausa', imageKey: 'glute_bridge', muscles: ['Glúteos'], sets: 3, restTimeSeconds: 30, xpReward: 30 },
-          { id: 'glute_bridge_march', name: 'Marcha de Puente Pélvico', targetCount: 12, repsLabel: '12 reps alternadas', imageKey: 'glute_bridge_march', muscles: ['Cadena Posterior'], sets: 3, restTimeSeconds: 30, xpReward: 25 },
-          { id: 'plank_assisted', name: 'Plancha con Apoyo de Rodillas', targetCount: 10, repsLabel: '20s de respiración', imageKey: 'plank_assisted', muscles: ['Core'], sets: 3, restTimeSeconds: 35, xpReward: 25 },
-        ];
-      }
-    } else {
-      if (modulo === 1) {
-        // Día Empuje & Hombros
-        selectedCircuit = [
-          { id: 'bench_press', name: 'Press de Banca Plano', targetCount: 10, repsLabel: '10 reps lentas', imageKey: 'bench_press', muscles: ['Pecho'], sets: 3, restTimeSeconds: 20, xpReward: 35 },
-          { id: 'overhead_press', name: 'Press Militar de Hombros', targetCount: 10, repsLabel: '10 reps lentas', imageKey: 'overhead_press', muscles: ['Hombros'], sets: 3, restTimeSeconds: 20, xpReward: 30 },
-          { id: 'pushups', name: 'Flexiones Militares', targetCount: 12, repsLabel: '12 reps lentas', imageKey: 'pushups', muscles: ['Pecho', 'Tríceps'], sets: 3, restTimeSeconds: 20, xpReward: 30 },
-          { id: 'diamond', name: 'Flexiones Diamante', targetCount: 10, repsLabel: '10 reps lentas', imageKey: 'diamond', muscles: ['Tríceps'], sets: 3, restTimeSeconds: 20, xpReward: 25 },
-          { id: 'plank', name: 'Plancha Abdominal Táctica', targetCount: 10, repsLabel: '30s de tensión', imageKey: 'plank', muscles: ['Core'], sets: 3, restTimeSeconds: 20, xpReward: 25 },
-        ];
-      } else if (modulo === 2) {
-        // Día Tirón & Espalda
-        selectedCircuit = [
-          { id: 'lat_pulldown', name: 'Jalón al Pecho en Polea', targetCount: 12, repsLabel: '12 reps lentas', imageKey: 'lat_pulldown', muscles: ['Dorsales'], sets: 3, restTimeSeconds: 20, xpReward: 35 },
-          { id: 'dumbbell_row', name: 'Remo Unilateral con Mancuerna', targetCount: 10, repsLabel: '10 reps por brazo', imageKey: 'dumbbell_row', muscles: ['Espalda'], sets: 3, restTimeSeconds: 20, xpReward: 30 },
-          { id: 'barbell_curl', name: 'Curl de Bíceps con Barra', targetCount: 12, repsLabel: '12 reps estrictas', imageKey: 'barbell_curl', muscles: ['Bíceps'], sets: 3, restTimeSeconds: 20, xpReward: 30 },
-          { id: 'climbers', name: 'Escaladores Tácticos', targetCount: 20, repsLabel: '20 reps dinámicas', imageKey: 'climbers', muscles: ['Core'], sets: 3, restTimeSeconds: 20, xpReward: 25 },
-          { id: 'plank', name: 'Plancha Abdominal Táctica', targetCount: 10, repsLabel: '30s de tensión', imageKey: 'plank', muscles: ['Core'], sets: 3, restTimeSeconds: 20, xpReward: 25 },
-        ];
-      } else {
-        // Día Piernas & Potencia
-        selectedCircuit = [
-          { id: 'goblet_squat', name: 'Sentadilla Goblet con Carga', targetCount: 12, repsLabel: '12 reps profundas', imageKey: 'goblet_squat', muscles: ['Cuádriceps'], sets: 3, restTimeSeconds: 20, xpReward: 35 },
-          { id: 'deadlift', name: 'Peso Muerto Táctico', targetCount: 8, repsLabel: '8 reps pesadas', imageKey: 'deadlift', muscles: ['Isquios', 'Glúteos'], sets: 3, restTimeSeconds: 20, xpReward: 35 },
-          { id: 'lunges', name: 'Zancadas Tácticas', targetCount: 12, repsLabel: '12 reps por pierna', imageKey: 'lunges', muscles: ['Glúteos'], sets: 3, restTimeSeconds: 20, xpReward: 25 },
-          { id: 'burpees', name: 'Burpees Tácticos', targetCount: 10, repsLabel: '10 reps explosivas', imageKey: 'burpees', muscles: ['Cardio'], sets: 3, restTimeSeconds: 20, xpReward: 25 },
-          { id: 'plank', name: 'Plancha Abdominal Táctica', targetCount: 10, repsLabel: '30s de tensión', imageKey: 'plank', muscles: ['Core'], sets: 3, restTimeSeconds: 20, xpReward: 25 },
-        ];
-      }
-    }
-  }
-
-  // Si no se proporcionó perfil o solo se envió un arreglo antiguo de equipo
   const profile = Array.isArray(userProfile)
     ? { equipment: userProfile }
     : userProfile;
 
-  return adaptCircuitForUser(selectedCircuit, profile);
+  const day =
+    plan.daysSchedule.find((d) => d.dayNumber === dayNumber) ||
+    plan.daysSchedule[0];
+  const isRest = day?.isRestDay || false;
+
+  // Generación y distribución determinista de los 1,324 ejercicios del dataset de GitHub:
+  // Cada día, plan y nivel recibe un circuito personalizado y variado
+  return generateDynamicCircuit({
+    planId: plan.id,
+    planTitle: plan.title,
+    dayNumber,
+    dayTitle: day?.title,
+    dayFocus: day?.focus,
+    isRestDay: isRest,
+    userProfile: profile,
+  });
 }

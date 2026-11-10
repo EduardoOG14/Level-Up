@@ -33,6 +33,7 @@ import { useProgressStore } from '../../stores/progressStore';
 import { Card } from '../../components/ui/Card';
 import { getXPForNextLevel, getRankByXP } from '../../constants/ranks';
 import { generateDailyQuests, generateDailyTip } from '../../services/gemini';
+import { generateProceduralDailyQuests } from '../../services/exerciseRoutineEngine';
 import { Colors, Fonts, Spacing, Radius } from '../../constants/theme';
 import type { UserContext } from '../../services/gemini';
 import { renderAvatarContent } from '../../components/ui/Avatar';
@@ -564,16 +565,36 @@ export default function HomeScreen() {
         console.warn('Usando misiones base predeterminadas:', err);
       }
 
-      // Si Gemini no generó 5 o hubo error, usar las 5 misiones base
+      // Si Gemini no generó 5 o hubo error, generar 5 misiones procedurales con los 1,324 ejercicios
       if (newQuests.length < 5) {
-        newQuests = DEFAULT_FIVE_QUESTS.map((q, i) => enrichQuest(q, i));
+        const proceduralQuests = generateProceduralDailyQuests(todayKey, {
+          fitnessLevel: user?.fitnessLevel || 'beginner',
+          level: user?.level || 1,
+          equipment: user?.equipment || ['none'],
+          weight: user?.weight,
+          height: user?.height,
+          kneeFriendly: user?.kneeFriendly,
+        });
+        newQuests = (proceduralQuests.length >= 5 ? proceduralQuests : DEFAULT_FIVE_QUESTS).map((q, i) =>
+          enrichQuest(q, i)
+        );
       }
 
       setQuests(newQuests);
       await AsyncStorage.setItem(questsKey, JSON.stringify(newQuests));
     } catch (err) {
       console.error('Error cargando misiones diarias:', err);
-      const fallback = DEFAULT_FIVE_QUESTS.map((q, i) => enrichQuest(q, i));
+      const proceduralQuests = generateProceduralDailyQuests(todayKey, {
+        fitnessLevel: user?.fitnessLevel || 'beginner',
+        level: user?.level || 1,
+        equipment: user?.equipment || ['none'],
+        weight: user?.weight,
+        height: user?.height,
+        kneeFriendly: user?.kneeFriendly,
+      });
+      const fallback = (proceduralQuests.length >= 5 ? proceduralQuests : DEFAULT_FIVE_QUESTS).map((q, i) =>
+        enrichQuest(q, i)
+      );
       setQuests(fallback);
     } finally {
       setLoadingQuests(false);

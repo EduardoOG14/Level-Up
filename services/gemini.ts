@@ -258,12 +258,12 @@ export async function generateDailyQuests(userContext: UserContext): Promise<str
   const prompt = `Genera exactamente 5 MISIONES DIARIAS de entrenamiento táctico para este Cazador con formato RPG/Solo Leveling.
 ${equipmentRule}
 
-Deben ser ejercicios físicos concretos y ejecutables:
-1. Misión de Flexiones Militares / Push-Ups.
-2. Misión de Sentadillas Profundas / Deep Squats.
-${thirdQuestSpec}
-4. Misión de Flexiones Diamante / Diamond Push-ups.
-5. Misión de Zancadas Tácticas / Walking Lunges.
+Deben ser 5 ejercicios físicos biomecánicamente equilibrados y variados para el día de hoy:
+1. Misión de Empuje (Pectorales o Tríceps).
+2. Misión de Tren Inferior (Cuádriceps, Glúteos o Isquiotibiales).
+3. Misión de Tracción (Espalda, Dorsales o Bíceps).
+4. Misión de Estabilidad del Núcleo (Core, Abdomen o Plancha).
+5. Misión de Hombros, Brazos o Resistencia Metabólica.
 
 Formato JSON estricto:
 [

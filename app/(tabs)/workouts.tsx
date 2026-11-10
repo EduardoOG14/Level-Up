@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import {
   View,
   Text,
@@ -21,6 +21,11 @@ import { generateWorkoutPlan } from '../../services/gemini';
 import { Card } from '../../components/ui/Card';
 import { Colors, Fonts, Spacing, Radius } from '../../constants/theme';
 import { TRAINING_PLANS, type PlanType, type TrainingPlan } from '../../constants/plans';
+import {
+  getAdaptedPlansForUser,
+  type AdaptedTrainingPlan,
+  generateProceduralCustomDungeon,
+} from '../../services/exerciseRoutineEngine';
 import { PlanAlarmModal } from '../../components/plans/PlanAlarmModal';
 import { PlanCircuitModal, type CustomCircuitData } from '../../components/plans/PlanCircuitModal';
 import { PlanCompletedModal } from '../../components/plans/PlanCompletedModal';
@@ -333,7 +338,18 @@ export default function WorkoutsScreen() {
         // Abrir y ejecutar de inmediato el circuito al ser generado
         setShowDungeonModal(true);
       } else {
-        Alert.alert('Aviso', 'CORTEX no devolvió un formato válido. Reintenta.');
+        // Fallback resiliente con el catálogo completo de 1,324 ejercicios
+        const localCircuit = generateProceduralCustomDungeon(type.label, type.duration, userAdaptationProfile);
+        const customData: CustomCircuitData = {
+          title: `Mazmorra CORTEX: ${type.label}`,
+          subtitle: type.focus,
+          duration: type.duration,
+          xpReward: 160 + (user?.level || 1) * 3,
+          circuit: localCircuit,
+          emoji: '⚡',
+        };
+        setDungeonCircuit(customData);
+        setShowDungeonModal(true);
       }
     } catch (err: any) {
       if (err?.message === 'MANA_DEPLETED') {
@@ -355,7 +371,18 @@ export default function WorkoutsScreen() {
           ]
         );
       } else {
-        Alert.alert('Error', 'No se pudo conectar con CORTEX para generar la rutina.');
+        // Fallback resiliente offline con los 1,324 ejercicios
+        const localCircuit = generateProceduralCustomDungeon(type.label, type.duration, userAdaptationProfile);
+        const customData: CustomCircuitData = {
+          title: `Mazmorra CORTEX: ${type.label}`,
+          subtitle: type.focus,
+          duration: type.duration,
+          xpReward: 160 + (user?.level || 1) * 3,
+          circuit: localCircuit,
+          emoji: '⚡',
+        };
+        setDungeonCircuit(customData);
+        setShowDungeonModal(true);
       }
     } finally {
       setLoading(false);
@@ -511,10 +538,34 @@ export default function WorkoutsScreen() {
     }
   };
 
-  const filteredPlans =
-    selectedPlanCategory === 'all'
-      ? TRAINING_PLANS
-      : TRAINING_PLANS.filter((p) => p.type === selectedPlanCategory);
+  const userAdaptationProfile = useMemo(
+    () => ({
+      fitnessLevel: user?.fitnessLevel || 'beginner',
+      level: user?.level || 1,
+      equipment: user?.equipment || ['none'],
+      weight: user?.weight,
+      height: user?.height,
+      kneeFriendly: user?.kneeFriendly,
+    }),
+    [
+      user?.fitnessLevel,
+      user?.level,
+      user?.equipment,
+      user?.weight,
+      user?.height,
+      user?.kneeFriendly,
+    ]
+  );
+
+  const adaptedPlans = useMemo(() => {
+    return getAdaptedPlansForUser(TRAINING_PLANS, userAdaptationProfile);
+  }, [userAdaptationProfile]);
+
+  const filteredPlans: AdaptedTrainingPlan[] = useMemo(() => {
+    return selectedPlanCategory === 'all'
+      ? adaptedPlans
+      : adaptedPlans.filter((p: AdaptedTrainingPlan) => p.type === selectedPlanCategory);
+  }, [adaptedPlans, selectedPlanCategory]);
 
   const formatAlarmTime = (h: number, m: number) =>
     `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}`;
@@ -1155,11 +1206,40 @@ export default function WorkoutsScreen() {
 
             {/* Catálogo de Programas Tácticos (Estilo Dungeon Gates) */}
             <View style={styles.plansList}>
-              {filteredPlans.map((plan) => {
+              {filteredPlans.map((plan: AdaptedTrainingPlan) => {
                 const isActive = activePlanId === plan.id;
 
                 return (
                   <View key={plan.id} style={[styles.planCardItem, isActive && styles.planCardItemActive]}>
+                    {/* Distintivo de Calibración de Rango y Salud Articular */}
+                    {plan.statusBadge && (
+                      <View
+                        style={{
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          alignSelf: 'flex-start',
+                          borderWidth: 1,
+                          borderColor: plan.statusBadge.borderColor,
+                          backgroundColor: plan.statusBadge.bgColor,
+                          paddingHorizontal: 8,
+                          paddingVertical: 3,
+                          borderRadius: 6,
+                          marginBottom: 8,
+                        }}
+                      >
+                        <Text
+                          style={{
+                            color: plan.statusBadge.color,
+                            fontSize: 10,
+                            fontWeight: '900',
+                            letterSpacing: 0.6,
+                          }}
+                        >
+                          {plan.statusBadge.text}
+                        </Text>
+                      </View>
+                    )}
+
                     <View style={styles.planCardHeaderRow}>
                       <View style={styles.planItemEmojiBox}>
                         <Text style={styles.planEmoji}>{plan.emoji}</Text>
@@ -1188,7 +1268,7 @@ export default function WorkoutsScreen() {
                         <Text style={styles.metaBadgeText}>{plan.difficulty}</Text>
                       </View>
                       <View style={styles.questRewardPill}>
-                        <Text style={styles.questRewardPillText}>+{plan.totalXPReward} XP</Text>
+                        <Text style={styles.questRewardPillText}>+{plan.scaledTotalXP || plan.totalXPReward} XP</Text>
                       </View>
 
                       <TouchableOpacity
