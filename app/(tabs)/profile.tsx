@@ -487,8 +487,11 @@ export default function ProfileScreen() {
               size={15}
               color={hunterViewTab === 'rpg' ? '#0A0A0F' : '#00F0FF'}
             />
-            <Text style={[styles.cazadorSegmentBtnText, hunterViewTab === 'rpg' && styles.cazadorSegmentBtnTextActive]}>
-              [ ⚔️ Atributos & Rango ]
+            <Text
+              style={[styles.cazadorSegmentBtnText, hunterViewTab === 'rpg' && styles.cazadorSegmentBtnTextActive]}
+              numberOfLines={1}
+            >
+              ⚔️ Estado & Rango
             </Text>
           </TouchableOpacity>
 
@@ -505,8 +508,11 @@ export default function ProfileScreen() {
               size={15}
               color={hunterViewTab === 'biometrics' ? '#0A0A0F' : '#00F0FF'}
             />
-            <Text style={[styles.cazadorSegmentBtnText, hunterViewTab === 'biometrics' && styles.cazadorSegmentBtnTextActive]}>
-              [ ⚖️ Biometría & Peso ]
+            <Text
+              style={[styles.cazadorSegmentBtnText, hunterViewTab === 'biometrics' && styles.cazadorSegmentBtnTextActive]}
+              numberOfLines={1}
+            >
+              ⚖️ Biometría & Peso
             </Text>
           </TouchableOpacity>
         </View>
@@ -561,10 +567,10 @@ export default function ProfileScreen() {
                       style={[styles.tacticalTileTitle, isAllCompleted() && { color: '#F59E0B' }]}
                       numberOfLines={1}
                     >
-                      Salón de Logros
+                      Logros
                     </Text>
-                    <Text style={styles.tacticalTileValue}>
-                      {unlockedIds.length} / 52 <Text style={styles.tacticalTileSub}>desbloqueados</Text>
+                    <Text style={styles.tacticalTileValue} numberOfLines={1}>
+                      {unlockedIds.length}/52 <Text style={styles.tacticalTileSub}>listos</Text>
                     </Text>
                   </View>
                 </TouchableOpacity>
@@ -580,10 +586,10 @@ export default function ProfileScreen() {
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={[styles.tacticalTileTitle, { color: '#C084FC' }]} numberOfLines={1}>
-                      Ejército Sombrío
+                      Sombras
                     </Text>
-                    <Text style={styles.tacticalTileValue}>
-                      {soldiers.length} <Text style={styles.tacticalTileSub}>sombras</Text>
+                    <Text style={styles.tacticalTileValue} numberOfLines={1}>
+                      {soldiers.length} <Text style={styles.tacticalTileSub}>extraídas</Text>
                     </Text>
                   </View>
                 </TouchableOpacity>
@@ -2206,6 +2212,7 @@ const styles = StyleSheet.create({
   },
   bossTowerTitleBadgeRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: 6,
   },

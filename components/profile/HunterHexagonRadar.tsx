@@ -111,7 +111,8 @@ const styles = StyleSheet.create({
     marginVertical: 4,
   },
   hexItem: {
-    width: '48.5%',
+    width: '48%',
+    flexGrow: 1,
     backgroundColor: '#070A14',
     borderWidth: 1,
     borderRadius: Radius.sm,
@@ -147,8 +148,10 @@ const styles = StyleSheet.create({
   },
   footerRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 6,
     marginTop: 8,
     paddingTop: 8,
     borderTopWidth: 1,
