@@ -65,7 +65,7 @@ export default function ProgressScreen() {
 
   const borderPulse = pulseAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: ['rgba(0, 240, 255, 0.25)', 'rgba(0, 240, 255, 0.65)'],
+    outputRange: ['rgba(251, 101, 20, 0.25)', 'rgba(251, 101, 20, 0.65)'],
   });
 
   useEffect(() => {
@@ -84,7 +84,7 @@ export default function ProgressScreen() {
   if (!user) {
     return (
       <SafeScreen style={[styles.safe, { justifyContent: 'center', alignItems: 'center' }]}>
-        <ActivityIndicator size="large" color="#00F0FF" />
+        <ActivityIndicator size="large" color="#FB6514" />
       </SafeScreen>
     );
   }
@@ -127,7 +127,7 @@ export default function ProgressScreen() {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
-            tintColor="#00F0FF"
+            tintColor="#FB6514"
           />
         }
       >
@@ -135,12 +135,12 @@ export default function ProgressScreen() {
         <View style={styles.header}>
           <View style={styles.headerSystemBadgeRow}>
             <Animated.View style={[styles.headerLiveDot, { transform: [{ scale: liveScale }] }]} />
-            <Text style={styles.headerSystemTag}>[ SISTEMA: TELEMETRÍA Y CALIBRACIÓN ]</Text>
-            <Text style={styles.headerRankSubTag}>CORTEX V1.0</Text>
+            <Text style={styles.headerSystemTag}>Telemetría y Calibración</Text>
+            <Text style={styles.headerRankSubTag}>CORTEX</Text>
           </View>
         </View>
 
-        {/* Selector de Pestañas Estilo Sistema Solo Leveling */}
+        {/* Selector de Pestañas Estilo Figma */}
         <View style={styles.segmentedControl}>
           <TouchableOpacity
             style={[styles.segmentBtn, progressTab === 'performance' && styles.segmentBtnActive]}
@@ -153,7 +153,7 @@ export default function ProgressScreen() {
             <Ionicons
               name="analytics-outline"
               size={15}
-              color={progressTab === 'performance' ? '#0A0A0F' : '#00F0FF'}
+              color={progressTab === 'performance' ? '#010101' : '#FB6514'}
             />
             <Text
               style={[
@@ -161,7 +161,7 @@ export default function ProgressScreen() {
                 progressTab === 'performance' && styles.segmentBtnTextActive,
               ]}
             >
-              [ 📊 Rendimiento & Stats ]
+              Rendimiento & Stats
             </Text>
           </TouchableOpacity>
 
@@ -176,7 +176,7 @@ export default function ProgressScreen() {
             <Ionicons
               name="scale-outline"
               size={15}
-              color={progressTab === 'biometrics' ? '#0A0A0F' : '#00F0FF'}
+              color={progressTab === 'biometrics' ? '#010101' : '#FB6514'}
             />
             <Text
               style={[
@@ -184,7 +184,7 @@ export default function ProgressScreen() {
                 progressTab === 'biometrics' && styles.segmentBtnTextActive,
               ]}
             >
-              [ ⚖️ Biometría & Macros ]
+              Biometría & Macros
             </Text>
           </TouchableOpacity>
         </View>
@@ -195,10 +195,10 @@ export default function ProgressScreen() {
             <Animated.View style={[styles.questsCard, { borderColor: borderPulse }]}>
               <View style={styles.questsCardHeader}>
                 <View style={styles.questsTitleIconBox}>
-                  <Ionicons name="flash-outline" size={17} color="#00F0FF" />
+                  <Ionicons name="flash-outline" size={17} color="#FB6514" />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.questsCardTitle}>[ RENDIMIENTO TÁCTICO SEMANAL ]</Text>
+                  <Text style={styles.questsCardTitle}>Rendimiento Táctico Semanal</Text>
                   <Text style={styles.questsCardSubtitle}>Semana en curso • Calibración en tiempo real</Text>
                 </View>
               </View>
@@ -207,7 +207,7 @@ export default function ProgressScreen() {
                 {/* Contador de Circuitos Completados */}
                 <View style={styles.weeklyCounterBox}>
                   <View style={styles.counterIconCircle}>
-                    <Ionicons name="barbell-outline" size={18} color="#00F0FF" />
+                    <Ionicons name="barbell-outline" size={18} color="#FB6514" />
                   </View>
                   <Text style={styles.counterBigNumber}>{weeklyCircuits}</Text>
                   <Text style={styles.counterLabel}>Circuitos Superados</Text>
@@ -265,7 +265,7 @@ export default function ProgressScreen() {
                         ]}
                       >
                         {d.completed ? (
-                          <Ionicons name="checkmark" size={11} color="#0A0A0F" />
+                          <Ionicons name="checkmark" size={11} color="#010101" />
                         ) : (
                           <Text style={styles.dayDotEmptyText}>•</Text>
                         )}
@@ -284,7 +284,7 @@ export default function ProgressScreen() {
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.questsCardTitle, { color: rankAuraColor }]}>
-                    [ RANGO & ASCENSO DEL CAZADOR ]
+                    Rango & Ascenso del Cazador
                   </Text>
                   <Text style={styles.questsCardSubtitle}>Asociación de Cazadores • Rango Oficial</Text>
                 </View>
@@ -306,14 +306,14 @@ export default function ProgressScreen() {
               />
             </View>
 
-            {/* ================= 3. ATRIBUTOS DEL PERSONAJE (SOLO LEVELING) ================= */}
+            {/* ================= 3. ATRIBUTOS DEL PERSONAJE ================= */}
             <View style={styles.questsCard}>
               <View style={styles.questsCardHeader}>
                 <View style={styles.questsTitleIconBox}>
-                  <Ionicons name="shield-outline" size={17} color="#00F0FF" />
+                  <Ionicons name="shield-outline" size={17} color="#FB6514" />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.questsCardTitle}>[ ATRIBUTOS DEL SISTEMA ]</Text>
+                  <Text style={styles.questsCardTitle}>Atributos del Sistema</Text>
                   <Text style={styles.questsCardSubtitle}>Distribución de parámetros biológicos</Text>
                 </View>
               </View>
@@ -350,14 +350,14 @@ export default function ProgressScreen() {
                   <Ionicons name="trophy-outline" size={17} color="#F59E0B" />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.questsCardTitle}>[ REGISTRO DE BATALLA DEL CAZADOR ]</Text>
+                  <Text style={styles.questsCardTitle}>Registro de Batalla</Text>
                   <Text style={styles.questsCardSubtitle}>Historial de combate y telemetría de carrera</Text>
                 </View>
               </View>
 
               <View style={styles.battleGrid}>
                 {[
-                  { label: 'Total XP', value: user.totalXP.toLocaleString(), icon: '⚡', color: '#00F0FF' },
+                  { label: 'Total XP', value: user.totalXP.toLocaleString(), icon: '⚡', color: '#FB6514' },
                   { label: 'Nivel', value: `${user.level}`, icon: '⭐', color: '#F59E0B' },
                   { label: 'Racha', value: `${user.streak} d`, icon: '🔥', color: '#EF4444' },
                   { label: 'Circuitos', value: `${user.workoutsCompleted}`, icon: '💪', color: '#10B981' },
@@ -380,7 +380,7 @@ export default function ProgressScreen() {
                   <Ionicons name="layers-outline" size={17} color="#8B5CF6" />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.questsCardTitle}>[ ESCALA DE RANGOS DEL SISTEMA ]</Text>
+                  <Text style={styles.questsCardTitle}>Escala de Rangos del Sistema</Text>
                   <Text style={styles.questsCardSubtitle}>Jerarquía y umbrales de poder</Text>
                 </View>
               </View>
@@ -428,10 +428,10 @@ export default function ProgressScreen() {
             <View style={styles.questsCard}>
               <View style={styles.questsCardHeader}>
                 <View style={styles.questsTitleIconBox}>
-                  <Ionicons name="scale-outline" size={17} color="#00F0FF" />
+                  <Ionicons name="scale-outline" size={17} color="#FB6514" />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.questsCardTitle}>[ CALIBRACIÓN BIOMÉTRICA SEMANAL ]</Text>
+                  <Text style={styles.questsCardTitle}>Calibración Biométrica Semanal</Text>
                   <Text style={styles.questsCardSubtitle}>Composición corporal & ajuste de directivas</Text>
                 </View>
                 <TouchableOpacity
@@ -442,7 +442,7 @@ export default function ProgressScreen() {
                   }}
                   activeOpacity={0.8}
                 >
-                  <Ionicons name="scale" size={14} color="#0A0A0F" />
+                  <Ionicons name="scale" size={14} color="#010101" />
                   <Text style={styles.calibrateActionBtnText}>Calibrar</Text>
                 </TouchableOpacity>
               </View>
@@ -458,10 +458,10 @@ export default function ProgressScreen() {
                   activeOpacity={0.85}
                 >
                   <View style={styles.pendingBannerIcon}>
-                    <Ionicons name="warning" size={18} color="#F59E0B" />
+                    <Ionicons name="warning" size={18} color="#FB6514" />
                   </View>
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.pendingBannerTitle}>[ ALERTA: CALIBRACIÓN SEMANAL PENDIENTE ]</Text>
+                    <Text style={styles.pendingBannerTitle}>Calibración Semanal Pendiente</Text>
                     <Text style={styles.pendingBannerSub}>
                       Ha transcurrido 1 semana. Registra tu peso actual para ganar +50 XP y reajustar tu plan.
                     </Text>
@@ -509,7 +509,7 @@ export default function ProgressScreen() {
               {/* Historial Cronológico de Pesajes */}
               {weightLogs.length > 0 && (
                 <View style={styles.weightHistoryBox}>
-                  <Text style={styles.historySectionLabel}>[ REGISTRO CRONOLÓGICO DE PESAJES ]</Text>
+                  <Text style={styles.historySectionLabel}>Registro Cronológico de Pesajes</Text>
                   {weightLogs.slice(0, 5).map((log, index) => (
                     <View key={log.id || index} style={styles.historyRow}>
                       <View style={styles.historyDateBox}>
@@ -552,10 +552,10 @@ export default function ProgressScreen() {
               {/* Transmisión Táctica de CORTEX */}
               <View style={styles.cortexMotivationalCard}>
                 <View style={styles.cortexMotivationalIconBox}>
-                  <Ionicons name="hardware-chip-outline" size={16} color="#00F0FF" />
+                  <Ionicons name="hardware-chip-outline" size={16} color="#FB6514" />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.cortexMotivationalTag}>[ TRANSMISIÓN CORTEX ]</Text>
+                  <Text style={styles.cortexMotivationalTag}>Transmisión CORTEX</Text>
                   <Text style={styles.cortexMotivationalText}>
                     {latestChange < 0
                       ? 'Tu índice de masa se está depurando. La constancia semanal acelerará tu ascenso a los rangos de élite.'
@@ -606,9 +606,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#0F121E',
+    backgroundColor: Colors.bg.deepCard,
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.25)',
+    borderColor: Colors.border,
     borderRadius: Radius.full,
     paddingHorizontal: 12,
     paddingVertical: 6,
@@ -618,29 +618,28 @@ const styles = StyleSheet.create({
     width: 7,
     height: 7,
     borderRadius: 3.5,
-    backgroundColor: '#00F0FF',
+    backgroundColor: '#FB6514',
   },
   headerSystemTag: {
-    color: '#00F0FF',
-    fontSize: 11,
-    fontWeight: 'bold',
-    letterSpacing: 0.8,
+    color: '#FFFFFF',
+    fontSize: 11.5,
+    fontFamily: Fonts.bold,
   },
   headerRankSubTag: {
-    color: '#64748B',
+    color: '#FB6514',
     fontSize: 10,
-    fontWeight: '600',
+    fontFamily: Fonts.bold,
   },
 
-  // Segmented Control (Tabs del Sistema)
+  // Segmented Control
   segmentedControl: {
     flexDirection: 'row',
-    backgroundColor: '#0F121E',
-    borderRadius: Radius.lg,
+    backgroundColor: Colors.bg.deepCard,
+    borderRadius: Radius.full,
     padding: 4,
     gap: 6,
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.25)',
+    borderColor: Colors.border,
   },
   segmentBtn: {
     flex: 1,
@@ -648,32 +647,31 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    paddingVertical: 9,
-    borderRadius: Radius.md,
+    paddingVertical: 10,
+    borderRadius: Radius.full,
     borderWidth: 1,
     borderColor: 'transparent',
   },
   segmentBtnActive: {
-    backgroundColor: '#00F0FF',
-    borderColor: '#00F0FF',
+    backgroundColor: '#FB6514',
+    borderColor: '#FB6514',
   },
   segmentBtnText: {
-    color: '#94A3B8',
-    fontSize: 11.5,
-    fontWeight: 'bold',
-    letterSpacing: 0.3,
+    color: Colors.text.secondary,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   segmentBtnTextActive: {
-    color: '#0A0A0F',
-    fontWeight: '900',
+    color: '#010101',
+    fontFamily: Fonts.bold,
   },
 
-  // Cards Estilo Misiones Diarias (QuestsCard)
+  // Cards
   questsCard: {
-    backgroundColor: '#0F121E',
-    borderWidth: 1.5,
-    borderColor: 'rgba(0, 240, 255, 0.35)',
-    borderRadius: 20,
+    backgroundColor: Colors.bg.deepCard,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    borderRadius: Radius.xl,
     padding: 16,
     gap: 12,
   },
@@ -683,22 +681,21 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   questsTitleIconBox: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    backgroundColor: 'rgba(0, 240, 255, 0.14)',
+    width: 32,
+    height: 32,
+    borderRadius: 11,
+    backgroundColor: 'rgba(251, 101, 20, 0.14)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   questsCardTitle: {
-    color: '#00F0FF',
-    fontSize: 13.5,
-    fontWeight: 'bold',
-    letterSpacing: 0.8,
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontFamily: Fonts.bold,
   },
   questsCardSubtitle: {
-    color: '#64748B',
-    fontSize: 10,
+    color: Colors.text.muted,
+    fontSize: 11,
     marginTop: 1,
   },
 
@@ -709,68 +706,68 @@ const styles = StyleSheet.create({
   },
   weeklyCounterBox: {
     flex: 1,
-    backgroundColor: 'rgba(255, 255, 255, 0.025)',
+    backgroundColor: Colors.bg.card,
     borderRadius: 16,
     padding: 12,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.06)',
+    borderColor: Colors.borderSubtle,
     alignItems: 'center',
     gap: 5,
   },
   counterIconCircle: {
     width: 36,
     height: 36,
-    borderRadius: 18,
-    backgroundColor: 'rgba(0, 240, 255, 0.12)',
+    borderRadius: 12,
+    backgroundColor: 'rgba(251, 101, 20, 0.14)',
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.3)',
+    borderColor: 'rgba(251, 101, 20, 0.35)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   counterBigNumber: {
-    color: '#00F0FF',
+    color: '#FFFFFF',
     fontSize: 26,
-    fontWeight: '900',
+    fontFamily: Fonts.extrabold,
     fontVariant: ['tabular-nums'],
   },
   counterSmallDenom: {
     fontSize: 14,
-    color: '#64748B',
+    color: '#FD853A',
   },
   counterLabel: {
-    color: '#94A3B8',
-    fontSize: 10,
-    fontWeight: 'bold',
+    color: Colors.text.secondary,
+    fontSize: 10.5,
+    fontFamily: Fonts.bold,
     textAlign: 'center',
   },
   metaBadgePill: {
-    backgroundColor: 'rgba(0, 240, 255, 0.1)',
+    backgroundColor: 'rgba(251, 101, 20, 0.14)',
     borderRadius: Radius.full,
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.25)',
+    borderColor: 'rgba(251, 101, 20, 0.35)',
   },
   metaBadgePillText: {
-    color: '#00F0FF',
+    color: '#FD853A',
     fontSize: 9.5,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
 
   // Week Calendar
   weekCalendarSection: {
-    backgroundColor: 'rgba(255, 255, 255, 0.02)',
-    borderRadius: 14,
+    backgroundColor: Colors.bg.card,
+    borderRadius: 16,
     padding: 10,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.05)',
+    borderColor: Colors.borderSubtle,
     gap: 8,
   },
   weekCalendarTitle: {
-    color: '#64748B',
+    color: Colors.text.muted,
     fontSize: 9.5,
-    fontWeight: 'bold',
-    letterSpacing: 0.8,
+    fontFamily: Fonts.bold,
+    letterSpacing: 0.6,
   },
   weekDaysGrid: {
     flexDirection: 'row',
@@ -782,34 +779,34 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     paddingHorizontal: 7,
     borderRadius: 10,
-    backgroundColor: 'rgba(255, 255, 255, 0.03)',
+    backgroundColor: Colors.bg.deepCard,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.05)',
+    borderColor: Colors.borderSubtle,
   },
   dayPillDone: {
     backgroundColor: 'rgba(16, 185, 129, 0.15)',
     borderColor: '#10B981',
   },
   dayPillToday: {
-    borderColor: '#00F0FF',
-    backgroundColor: 'rgba(0, 240, 255, 0.08)',
+    borderColor: '#FB6514',
+    backgroundColor: 'rgba(251, 101, 20, 0.12)',
   },
   dayPillName: {
-    color: '#64748B',
+    color: Colors.text.muted,
     fontSize: 9.5,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   dayPillNameDone: {
     color: '#10B981',
   },
   dayPillNameToday: {
-    color: '#00F0FF',
+    color: '#FB6514',
   },
   dayDot: {
     width: 18,
     height: 18,
     borderRadius: 9,
-    backgroundColor: 'rgba(255, 255, 255, 0.06)',
+    backgroundColor: Colors.bg.elevated,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -817,10 +814,10 @@ const styles = StyleSheet.create({
     backgroundColor: '#10B981',
   },
   dayDotToday: {
-    backgroundColor: 'rgba(0, 240, 255, 0.25)',
+    backgroundColor: 'rgba(251, 101, 20, 0.25)',
   },
   dayDotEmptyText: {
-    color: '#475569',
+    color: Colors.text.muted,
     fontSize: 10,
     lineHeight: 12,
   },
@@ -958,39 +955,38 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: '#00F0FF',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: Radius.md,
+    backgroundColor: '#FB6514',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: Radius.full,
   },
   calibrateActionBtnText: {
-    color: '#0A0A0F',
-    fontSize: 11,
-    fontWeight: 'bold',
+    color: '#010101',
+    fontSize: 11.5,
+    fontFamily: Fonts.bold,
   },
   pendingWeightBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: 'rgba(245, 158, 11, 0.12)',
-    borderRadius: 14,
+    backgroundColor: 'rgba(251, 101, 20, 0.12)',
+    borderRadius: 16,
     padding: 12,
     borderWidth: 1,
-    borderColor: 'rgba(245, 158, 11, 0.5)',
+    borderColor: 'rgba(251, 101, 20, 0.45)',
   },
   pendingBannerIcon: {
     width: 32,
     height: 32,
-    borderRadius: 16,
-    backgroundColor: 'rgba(245, 158, 11, 0.2)',
+    borderRadius: 12,
+    backgroundColor: 'rgba(251, 101, 20, 0.2)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   pendingBannerTitle: {
-    color: '#F59E0B',
-    fontSize: 11,
-    fontWeight: 'bold',
-    letterSpacing: 0.5,
+    color: '#FB6514',
+    fontSize: 11.5,
+    fontFamily: Fonts.bold,
   },
   pendingBannerSub: {
     color: '#CBD5E1',
@@ -1105,26 +1101,25 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 10,
-    backgroundColor: 'rgba(0, 240, 255, 0.06)',
-    borderRadius: 14,
+    backgroundColor: Colors.bg.card,
+    borderRadius: 16,
     padding: 12,
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.25)',
+    borderColor: 'rgba(251, 101, 20, 0.35)',
   },
   cortexMotivationalIconBox: {
     width: 28,
     height: 28,
-    borderRadius: 14,
-    backgroundColor: 'rgba(0, 240, 255, 0.15)',
+    borderRadius: 10,
+    backgroundColor: 'rgba(251, 101, 20, 0.15)',
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 1,
   },
   cortexMotivationalTag: {
-    color: '#00F0FF',
-    fontSize: 10,
-    fontWeight: 'bold',
-    letterSpacing: 0.8,
+    color: '#FB6514',
+    fontSize: 10.5,
+    fontFamily: Fonts.bold,
   },
   cortexMotivationalText: {
     color: '#94A3B8',

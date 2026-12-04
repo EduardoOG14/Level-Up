@@ -96,7 +96,7 @@ export function BossTowerModal({ visible, onClose, onNavigateToWorkouts }: BossT
         <View style={styles.header}>
           <View style={styles.headerTitleContainer}>
             <View style={styles.headerBadge}>
-              <Ionicons name="shield" size={13} color="#00F0FF" />
+              <Ionicons name="shield" size={13} color="#FB6514" />
               <Text style={styles.headerBadgeText}>SISTEMA CORTEX • MAZMORRA ASCENDENTE</Text>
             </View>
             <Text style={styles.titleMain}>LA TORRE DE JEFES</Text>
@@ -104,7 +104,7 @@ export function BossTowerModal({ visible, onClose, onNavigateToWorkouts }: BossT
           </View>
           <View style={styles.headerActions}>
             <TouchableOpacity onPress={handleShareTowerProgress} style={styles.iconBtn} activeOpacity={0.7}>
-              <Ionicons name="share-social-outline" size={20} color="#00F0FF" />
+              <Ionicons name="share-social-outline" size={20} color="#FB6514" />
             </TouchableOpacity>
             <TouchableOpacity onPress={onClose} style={styles.closeBtn} activeOpacity={0.7}>
               <Ionicons name="close" size={22} color={Colors.text.primary} />
@@ -201,7 +201,7 @@ export function BossTowerModal({ visible, onClose, onNavigateToWorkouts }: BossT
             }}
             activeOpacity={0.7}
           >
-            <Ionicons name="swap-vertical" size={14} color="#00F0FF" />
+            <Ionicons name="swap-vertical" size={14} color="#FB6514" />
             <Text style={styles.sortToggleText}>
               {sortOrder === 'asc' ? 'Piso 1 → 22' : 'Cúspide → 1'}
             </Text>
@@ -288,7 +288,7 @@ function BossFloorCard({
             <Text
               style={[
                 styles.floorNumberText,
-                { color: isDefeated ? (boss.color || '#F59E0B') : isCurrent ? '#00F0FF' : '#64748B' },
+                { color: isDefeated ? (boss.color || '#F59E0B') : isCurrent ? '#FB6514' : '#6F6F6F' },
               ]}
             >
               PISO {floorNumber.toString().padStart(2, '0')}
@@ -309,7 +309,7 @@ function BossFloorCard({
             </View>
           ) : isCurrent ? (
             <View style={styles.currentBadge}>
-              <Ionicons name="flash" size={13} color="#00F0FF" />
+              <Ionicons name="flash" size={13} color="#FB6514" />
               <Text style={styles.currentBadgeText}>EN ASALTO</Text>
             </View>
           ) : (
@@ -355,7 +355,7 @@ function BossFloorCard({
             <Text style={[styles.bossName, { color: isLocked ? '#94A3B8' : '#FFFFFF' }]}>
               {boss.name}
             </Text>
-            <Text style={[styles.bossTitle, { color: isLocked ? '#64748B' : boss.color || '#00F0FF' }]}>
+            <Text style={[styles.bossTitle, { color: isLocked ? '#6F6F6F' : boss.color || '#FB6514' }]}>
               {boss.title}
             </Text>
           </View>
@@ -410,7 +410,7 @@ function BossFloorCard({
             <Ionicons
               name={isDefeated ? 'barbell' : 'shield-half-outline'}
               size={15}
-              color={isDefeated ? '#10B981' : '#00F0FF'}
+              color={isDefeated ? '#10B981' : '#FB6514'}
             />
             <Text style={styles.routineHeaderTitle}>
               {isDefeated ? 'Rutina Ejecutada en el Asalto' : 'Circuito Requerido para Desafío'}
@@ -453,14 +453,14 @@ function BossFloorCard({
       {/* 6. Botón de Acción según Estado */}
       {isCurrent && (
         <TouchableOpacity
-          style={[styles.actionBtnCurrent, { backgroundColor: boss.color || '#00F0FF' }]}
+          style={[styles.actionBtnCurrent, { backgroundColor: boss.color || '#FB6514' }]}
           onPress={() => {
             Haptics.heavy();
             onChallenge();
           }}
           activeOpacity={0.85}
         >
-          <Ionicons name="skull" size={16} color="#07090E" />
+          <Ionicons name="skull" size={16} color="#010101" />
           <Text style={styles.actionBtnCurrentText}>IR A LA PUERTA ROJA (DESAFIAR)</Text>
         </TouchableOpacity>
       )}
@@ -485,7 +485,7 @@ const { width } = Dimensions.get('window');
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
-    backgroundColor: '#07090E',
+    backgroundColor: Colors.bg.primary,
   },
   header: {
     flexDirection: 'row',
@@ -495,7 +495,7 @@ const styles = StyleSheet.create({
     paddingTop: Spacing.md,
     paddingBottom: Spacing.sm,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.08)',
+    borderBottomColor: Colors.border,
   },
   headerTitleContainer: {
     flex: 1,
@@ -507,16 +507,16 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   headerBadgeText: {
-    color: '#00F0FF',
+    color: '#FB6514',
     fontSize: 9.5,
     fontWeight: 'bold',
     letterSpacing: 0.8,
   },
   titleMain: {
-    color: '#F8FAFC',
+    color: '#FFFFFF',
     fontSize: 22,
     fontWeight: '900',
-    letterSpacing: 0.5,
+    letterSpacing: 0.4,
   },
   titleSub: {
     color: Colors.text.secondary,
@@ -533,32 +533,32 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#121824',
+    backgroundColor: Colors.bg.card,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.3)',
+    borderColor: 'rgba(251, 101, 20, 0.4)',
   },
   closeBtn: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#121824',
+    backgroundColor: Colors.bg.card,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.15)',
+    borderColor: Colors.border,
   },
 
   // Stats Panel
   statsPanel: {
-    backgroundColor: '#0D111A',
+    backgroundColor: Colors.bg.deepCard,
     marginHorizontal: Spacing.lg,
     marginTop: Spacing.md,
-    borderRadius: Radius.lg,
+    borderRadius: Radius.xl,
     padding: Spacing.md,
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.25)',
+    borderColor: Colors.border,
   },
   statsRow: {
     flexDirection: 'row',
@@ -572,20 +572,20 @@ const styles = StyleSheet.create({
   statDivider: {
     width: 1,
     height: 28,
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    backgroundColor: Colors.border,
   },
   statValGold: {
-    color: '#FFD700',
+    color: '#FD853A',
     fontSize: 16,
     fontWeight: 'bold',
   },
   statValCyan: {
-    color: '#00F0FF',
+    color: '#FB6514',
     fontSize: 16,
     fontWeight: 'bold',
   },
   statValPurple: {
-    color: '#C084FC',
+    color: '#FFFFFF',
     fontSize: 16,
     fontWeight: 'bold',
   },
@@ -599,14 +599,14 @@ const styles = StyleSheet.create({
   towerProgressBarTrack: {
     width: '100%',
     height: 6,
-    backgroundColor: '#161D2B',
+    backgroundColor: Colors.bg.elevated,
     borderRadius: 3,
     marginTop: Spacing.sm,
     overflow: 'hidden',
   },
   towerProgressBarFill: {
     height: '100%',
-    backgroundColor: '#00F0FF',
+    backgroundColor: '#FB6514',
     borderRadius: 3,
   },
   progressLabelRow: {
@@ -621,7 +621,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   currentFloorBadge: {
-    color: '#FFD700',
+    color: '#FD853A',
     fontSize: 10,
     fontWeight: 'bold',
   },
@@ -643,21 +643,21 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     paddingHorizontal: 10,
     borderRadius: Radius.full,
-    backgroundColor: '#121622',
+    backgroundColor: Colors.bg.deepCard,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: Colors.border,
   },
   filterPillActive: {
-    backgroundColor: 'rgba(0, 240, 255, 0.15)',
-    borderColor: '#00F0FF',
+    backgroundColor: 'rgba(251, 101, 20, 0.16)',
+    borderColor: '#FB6514',
   },
   filterPillActiveGold: {
     backgroundColor: 'rgba(245, 158, 11, 0.15)',
     borderColor: '#F59E0B',
   },
   filterPillActiveCyan: {
-    backgroundColor: 'rgba(6, 182, 212, 0.15)',
-    borderColor: '#06B6D4',
+    backgroundColor: 'rgba(253, 133, 58, 0.15)',
+    borderColor: '#FD853A',
   },
   filterPillText: {
     color: Colors.text.secondary,
@@ -665,7 +665,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   filterPillTextActive: {
-    color: '#00F0FF',
+    color: '#FB6514',
     fontWeight: 'bold',
   },
   filterPillTextActiveGold: {
@@ -673,7 +673,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   filterPillTextActiveCyan: {
-    color: '#06B6D4',
+    color: '#FD853A',
     fontWeight: 'bold',
   },
   sortToggleBtn: {
@@ -681,12 +681,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
     paddingVertical: 5,
-    paddingHorizontal: 8,
-    borderRadius: Radius.md,
-    backgroundColor: '#121622',
+    paddingHorizontal: 9,
+    borderRadius: Radius.full,
+    backgroundColor: Colors.bg.card,
   },
   sortToggleText: {
-    color: '#00F0FF',
+    color: '#FB6514',
     fontSize: 10.5,
     fontWeight: 'bold',
   },
@@ -703,26 +703,21 @@ const styles = StyleSheet.create({
 
   // Card
   cardContainer: {
-    backgroundColor: '#0E131E',
+    backgroundColor: Colors.bg.deepCard,
     borderRadius: Radius.xl,
     padding: Spacing.md,
-    borderWidth: 1.5,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
+    borderWidth: 1,
+    borderColor: Colors.border,
     gap: 12,
   },
   cardContainerCurrent: {
-    borderColor: '#00F0FF',
-    backgroundColor: '#101726',
-    shadowColor: '#00F0FF',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.35,
-    shadowRadius: 10,
-    elevation: 6,
+    borderColor: '#FB6514',
+    backgroundColor: Colors.bg.card,
   },
   cardContainerLocked: {
-    opacity: 0.75,
-    borderColor: 'rgba(255, 255, 255, 0.05)',
-    backgroundColor: '#090D14',
+    opacity: 0.72,
+    borderColor: Colors.borderSubtle,
+    backgroundColor: Colors.bg.deepCard,
   },
 
   cardHeaderRow: {
@@ -737,8 +732,8 @@ const styles = StyleSheet.create({
   },
   floorNumberBadge: {
     paddingVertical: 4,
-    paddingHorizontal: 8,
-    borderRadius: Radius.md,
+    paddingHorizontal: 9,
+    borderRadius: Radius.full,
   },
   floorNumberText: {
     fontSize: 11,
@@ -746,15 +741,15 @@ const styles = StyleSheet.create({
     letterSpacing: 0.8,
   },
   rankTierPill: {
-    backgroundColor: '#172033',
+    backgroundColor: Colors.bg.elevated,
     paddingVertical: 3,
-    paddingHorizontal: 6,
-    borderRadius: Radius.sm,
+    paddingHorizontal: 7,
+    borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
+    borderColor: Colors.border,
   },
   rankTierPillText: {
-    color: '#CBD5E1',
+    color: Colors.text.light,
     fontSize: 9,
     fontWeight: 'bold',
     letterSpacing: 0.5,
@@ -780,15 +775,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: 'rgba(0, 240, 255, 0.15)',
+    backgroundColor: 'rgba(251, 101, 20, 0.16)',
     paddingVertical: 3,
     paddingHorizontal: 8,
     borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.4)',
+    borderColor: 'rgba(251, 101, 20, 0.45)',
   },
   currentBadgeText: {
-    color: '#00F0FF',
+    color: '#FB6514',
     fontSize: 9.5,
     fontWeight: 'bold',
   },
@@ -796,13 +791,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: 'rgba(100, 116, 139, 0.15)',
+    backgroundColor: Colors.bg.elevated,
     paddingVertical: 3,
     paddingHorizontal: 8,
     borderRadius: Radius.full,
   },
   lockedBadgeText: {
-    color: '#64748B',
+    color: Colors.text.muted,
     fontSize: 9.5,
     fontWeight: 'bold',
   },
@@ -944,10 +939,10 @@ const styles = StyleSheet.create({
 
   // Routine
   routineSection: {
-    backgroundColor: '#090D15',
+    backgroundColor: Colors.bg.card,
     borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.06)',
+    borderColor: Colors.borderSubtle,
     overflow: 'hidden',
   },
   routineHeaderBtn: {
@@ -969,10 +964,10 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   routineStationCountPill: {
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: Colors.bg.elevated,
     paddingVertical: 2,
-    paddingHorizontal: 6,
-    borderRadius: Radius.sm,
+    paddingHorizontal: 7,
+    borderRadius: Radius.full,
   },
   routineStationCountText: {
     color: Colors.text.secondary,
@@ -990,19 +985,19 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingVertical: 4,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.04)',
+    borderTopColor: Colors.borderSubtle,
   },
   exerciseStepPill: {
     width: 20,
     height: 20,
     borderRadius: 10,
-    backgroundColor: '#161D2B',
+    backgroundColor: Colors.bg.elevated,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 2,
   },
   exerciseStepText: {
-    color: '#00F0FF',
+    color: '#FB6514',
     fontSize: 10,
     fontWeight: 'bold',
   },
@@ -1017,7 +1012,7 @@ const styles = StyleSheet.create({
     marginTop: 1,
   },
   exerciseMusclesText: {
-    color: '#00F0FF',
+    color: '#FD853A',
     fontSize: 10,
     marginTop: 2,
   },
@@ -1028,14 +1023,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    paddingVertical: 12,
-    borderRadius: Radius.lg,
+    paddingVertical: 13,
+    borderRadius: Radius.full,
   },
   actionBtnCurrentText: {
-    color: '#07090E',
-    fontSize: 12,
+    color: '#010101',
+    fontSize: 12.5,
     fontWeight: 'bold',
-    letterSpacing: 0.5,
+    letterSpacing: 0.4,
   },
   lockedNoticeBox: {
     flexDirection: 'row',

@@ -104,7 +104,7 @@ export function MacroCalculatorCard({
       {/* Header con Telemetría Médica */}
       <View style={styles.headerRow}>
         <View style={styles.titleBadge}>
-          <Ionicons name="nutrition-outline" size={14} color="#00F0FF" />
+          <Ionicons name="nutrition-outline" size={14} color={Colors.brand.primary} />
           <Text style={styles.titleBadgeText}>TELEMETRÍA NUTRICIONAL CORTEX</Text>
         </View>
         <Text style={styles.bmrSub}>TMB: {bmr} kcal</Text>
@@ -197,7 +197,7 @@ export function MacroCalculatorCard({
       {/* Barra de Distribución Visual */}
       <View style={styles.macroDistributionTrack}>
         <View style={[styles.macroSegment, { width: `${proteinPct}%`, backgroundColor: '#EF4444' }]} />
-        <View style={[styles.macroSegment, { width: `${carbPct}%`, backgroundColor: '#00F0FF' }]} />
+        <View style={[styles.macroSegment, { width: `${carbPct}%`, backgroundColor: Colors.brand.primary }]} />
         <View style={[styles.macroSegment, { width: `${fatPct}%`, backgroundColor: '#F59E0B' }]} />
       </View>
 
@@ -218,10 +218,10 @@ export function MacroCalculatorCard({
         {/* Carbohidratos */}
         <View style={styles.macroBox}>
           <View style={styles.macroBoxTop}>
-            <View style={[styles.macroDot, { backgroundColor: '#00F0FF' }]} />
+            <View style={[styles.macroDot, { backgroundColor: Colors.brand.primary }]} />
             <Text style={styles.macroBoxTitle}>Carbos</Text>
           </View>
-          <Text style={[styles.macroBoxGrams, { color: '#00F0FF' }]}>{carbGrams}g</Text>
+          <Text style={[styles.macroBoxGrams, { color: Colors.brand.primary }]}>{carbGrams}g</Text>
           <Text style={styles.macroBoxSub}>
             Glucógeno • {carbPct}%
           </Text>
@@ -244,11 +244,11 @@ export function MacroCalculatorCard({
       <View style={styles.hydrationRow}>
         <View style={styles.hydrationCol}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <Ionicons name="water" size={16} color="#00F0FF" />
+            <Ionicons name="water" size={16} color={Colors.brand.primary} />
             <Text style={styles.hydrationLabel}>META DE AGUA CLÍNICA</Text>
           </View>
           <Text style={styles.hydrationValue}>
-            {targetWaterMl.toLocaleString()} ml <Text style={{ fontSize: 11, color: '#94A3B8' }}>({waterCups} vasos)</Text>
+            {targetWaterMl.toLocaleString()} ml <Text style={{ fontSize: 11, color: Colors.text.secondary }}>({waterCups} vasos)</Text>
           </Text>
         </View>
         <View style={styles.fiberCol}>
@@ -262,7 +262,7 @@ export function MacroCalculatorCard({
 
       {/* Directiva Biológica de CORTEX */}
       <View style={styles.directiveBox}>
-        <Ionicons name="shield-checkmark-outline" size={18} color="#00F0FF" />
+        <Ionicons name="shield-checkmark-outline" size={18} color={Colors.brand.primary} />
         <Text style={styles.directiveText}>
           <Text style={{ fontWeight: 'bold', color: '#FFFFFF' }}>Prescripción CORTEX: </Text>
           {isHighBMI
@@ -276,11 +276,11 @@ export function MacroCalculatorCard({
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#0F121E',
-    borderRadius: 20,
+    backgroundColor: Colors.bg.deepCard,
+    borderRadius: Radius.xl,
     padding: 16,
     borderWidth: 1.5,
-    borderColor: 'rgba(0, 240, 255, 0.35)',
+    borderColor: Colors.border,
     marginBottom: Spacing.xl,
   },
   headerRow: {
@@ -293,13 +293,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: 'rgba(0, 240, 255, 0.12)',
+    backgroundColor: 'rgba(251, 101, 20, 0.14)',
     paddingHorizontal: Spacing.sm,
     paddingVertical: 4,
-    borderRadius: Radius.sm,
+    borderRadius: Radius.full,
   },
   titleBadgeText: {
-    color: '#00F0FF',
+    color: Colors.brand.primary,
     fontSize: 9,
     fontWeight: 'bold',
     letterSpacing: 0.8,
@@ -330,14 +330,14 @@ const styles = StyleSheet.create({
   genderBtn: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    backgroundColor: '#161824',
-    borderRadius: Radius.md,
+    backgroundColor: Colors.bg.card,
+    borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: Colors.border,
   },
   genderBtnActive: {
-    backgroundColor: 'rgba(0, 240, 255, 0.15)',
-    borderColor: '#00F0FF',
+    backgroundColor: 'rgba(251, 101, 20, 0.16)',
+    borderColor: Colors.brand.primary,
   },
   genderBtnText: {
     color: Colors.text.secondary,
@@ -345,7 +345,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   genderBtnTextActive: {
-    color: '#00F0FF',
+    color: Colors.brand.primary,
     fontWeight: 'bold',
   },
   bmiPill: {
@@ -369,16 +369,16 @@ const styles = StyleSheet.create({
   goalBtn: {
     flex: 1,
     paddingVertical: 8,
-    backgroundColor: '#161824',
-    borderRadius: Radius.md,
+    backgroundColor: Colors.bg.card,
+    borderRadius: Radius.full,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: Colors.border,
   },
   goalBtnActive: {
-    backgroundColor: 'rgba(0, 240, 255, 0.15)',
-    borderColor: '#00F0FF',
+    backgroundColor: 'rgba(251, 101, 20, 0.16)',
+    borderColor: Colors.brand.primary,
   },
   goalBtnText: {
     color: Colors.text.secondary,
@@ -386,18 +386,18 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   goalBtnTextActive: {
-    color: '#00F0FF',
+    color: Colors.brand.primary,
     fontWeight: 'bold',
   },
   caloriesBanner: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: '#131520',
+    backgroundColor: Colors.bg.card,
     padding: Spacing.md,
     borderRadius: Radius.lg,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: Colors.border,
     marginBottom: Spacing.md,
   },
   caloriesLabel: {
@@ -439,11 +439,11 @@ const styles = StyleSheet.create({
   },
   macroBox: {
     flex: 1,
-    backgroundColor: '#131520',
+    backgroundColor: Colors.bg.card,
     padding: Spacing.sm,
     borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.06)',
+    borderColor: Colors.border,
   },
   macroBoxTop: {
     flexDirection: 'row',
@@ -477,19 +477,19 @@ const styles = StyleSheet.create({
   },
   hydrationCol: {
     flex: 1,
-    backgroundColor: '#131520',
+    backgroundColor: Colors.bg.card,
     padding: Spacing.sm,
     borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.15)',
+    borderColor: 'rgba(251, 101, 20, 0.25)',
   },
   fiberCol: {
     flex: 1,
-    backgroundColor: '#131520',
+    backgroundColor: Colors.bg.card,
     padding: Spacing.sm,
     borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: 'rgba(16, 185, 129, 0.15)',
+    borderColor: 'rgba(16, 185, 129, 0.2)',
   },
   hydrationLabel: {
     color: Colors.text.muted,
@@ -507,11 +507,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 8,
-    backgroundColor: 'rgba(0, 240, 255, 0.06)',
+    backgroundColor: Colors.bg.card,
     padding: Spacing.sm,
     borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.15)',
+    borderColor: 'rgba(251, 101, 20, 0.25)',
   },
   directiveText: {
     flex: 1,

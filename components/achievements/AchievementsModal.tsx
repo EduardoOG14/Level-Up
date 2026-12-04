@@ -72,7 +72,7 @@ export function AchievementsModal({ visible, onClose }: AchievementsModalProps) 
               </Text>
             </View>
             <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-              <Ionicons name="close" size={20} color="#94A3B8" />
+              <Ionicons name="close" size={20} color={Colors.text.secondary} />
             </TouchableOpacity>
           </View>
 
@@ -152,7 +152,7 @@ export function AchievementsModal({ visible, onClose }: AchievementsModalProps) 
                       <Ionicons
                         name={cat.icon as any}
                         size={14}
-                        color={isActive ? '#0A0A0F' : '#94A3B8'}
+                        color={isActive ? Colors.text.inverse : Colors.text.secondary}
                       />
                       <Text style={[styles.categoryTabText, isActive && styles.categoryTabTextActive]}>
                         {cat.label}
@@ -214,12 +214,12 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   modalBox: {
-    backgroundColor: '#0D0E1A',
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    backgroundColor: Colors.bg.deepCard,
+    borderTopLeftRadius: Radius.xl,
+    borderTopRightRadius: Radius.xl,
     padding: 20,
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.3)',
+    borderColor: Colors.border,
     maxHeight: '92%',
     gap: 12,
   },
@@ -233,7 +233,7 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   headerTitle: {
-    color: '#F8FAFC',
+    color: Colors.text.primary,
     fontSize: 18,
     fontWeight: 'bold',
   },
@@ -242,25 +242,27 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   headerSubtitle: {
-    color: '#94A3B8',
+    color: Colors.text.secondary,
     fontSize: 12,
     marginTop: 4,
   },
   closeBtn: {
     padding: 6,
-    borderRadius: 16,
-    backgroundColor: '#1E293B',
+    borderRadius: Radius.full,
+    backgroundColor: Colors.bg.card,
+    borderWidth: 1,
+    borderColor: Colors.border,
     marginLeft: 10,
   },
   globalProgressTrack: {
     height: 6,
-    backgroundColor: '#1E293B',
+    backgroundColor: Colors.bg.elevated,
     borderRadius: 3,
     overflow: 'hidden',
   },
   globalProgressBar: {
     height: '100%',
-    backgroundColor: '#00F0FF',
+    backgroundColor: Colors.brand.primary,
     borderRadius: 3,
   },
   categoryScroll: {
@@ -271,54 +273,54 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#131525',
+    backgroundColor: Colors.bg.card,
     paddingVertical: 6,
-    paddingHorizontal: 12,
-    borderRadius: 20,
+    paddingHorizontal: 14,
+    borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: '#1E293B',
+    borderColor: Colors.border,
   },
   categoryTabActive: {
-    backgroundColor: '#00F0FF',
-    borderColor: '#00F0FF',
+    backgroundColor: Colors.brand.primary,
+    borderColor: Colors.brand.primary,
   },
   categoryTabText: {
-    color: '#94A3B8',
+    color: Colors.text.secondary,
     fontSize: 12,
     fontWeight: '600',
   },
   categoryTabTextActive: {
-    color: '#0A0A0F',
+    color: Colors.text.inverse,
     fontWeight: 'bold',
   },
   achievementCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#131525',
-    borderRadius: Radius.md,
+    backgroundColor: Colors.bg.card,
+    borderRadius: Radius.lg,
     padding: 12,
     borderWidth: 1,
-    borderColor: '#1E293B',
+    borderColor: Colors.border,
     gap: 12,
     opacity: 0.6,
   },
   achievementCardUnlocked: {
     opacity: 1,
-    borderColor: 'rgba(0, 240, 255, 0.4)',
-    backgroundColor: '#111827',
+    borderColor: 'rgba(251, 101, 20, 0.45)',
+    backgroundColor: Colors.bg.elevated,
   },
   emojiBox: {
     width: 42,
     height: 42,
     borderRadius: 21,
-    backgroundColor: '#1E293B',
+    backgroundColor: Colors.bg.elevated,
     alignItems: 'center',
     justifyContent: 'center',
   },
   emojiBoxUnlocked: {
-    backgroundColor: 'rgba(0, 240, 255, 0.15)',
+    backgroundColor: 'rgba(251, 101, 20, 0.14)',
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.4)',
+    borderColor: 'rgba(251, 101, 20, 0.45)',
   },
   achEmoji: {
     fontSize: 20,
@@ -341,7 +343,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: Radius.sm,
-    backgroundColor: '#1E293B',
+    backgroundColor: Colors.bg.elevated,
   },
   rewardBadgeUnlocked: {
     backgroundColor: 'rgba(16, 185, 129, 0.15)',
@@ -449,7 +451,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   monarchBadgeText: {
-    color: '#0A0A0F',
+    color: Colors.text.inverse,
     fontWeight: 'bold',
     fontSize: 13,
   },

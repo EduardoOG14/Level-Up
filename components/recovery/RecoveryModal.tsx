@@ -424,13 +424,13 @@ function RecoveryContent({
               <View
                 style={[
                   styles.statusDot,
-                  { backgroundColor: isBriefing ? '#00F0FF' : '#10B981' },
+                  { backgroundColor: isBriefing ? Colors.brand.primary : '#10B981' },
                 ]}
               />
               <Text
                 style={[
                   styles.statusText,
-                  { color: isBriefing ? '#00F0FF' : '#10B981' },
+                  { color: isBriefing ? Colors.brand.primary : '#10B981' },
                 ]}
               >
                 {isBriefing ? 'FASE 1: EXPLICACIÓN' : 'FASE 2: CONTEO ACTIVO'}
@@ -454,8 +454,8 @@ function RecoveryContent({
                 styles.laserLine,
                 {
                   transform: [{ translateY: scanTranslateY }],
-                  borderColor: isBriefing ? '#00F0FF' : '#10B981',
-                  shadowColor: isBriefing ? '#00F0FF' : '#10B981',
+                  borderColor: isBriefing ? Colors.brand.primary : '#10B981',
+                  shadowColor: isBriefing ? Colors.brand.primary : '#10B981',
                 },
               ]}
             />
@@ -463,7 +463,7 @@ function RecoveryContent({
             {/* Badges de telemetría y postura sobre la imagen */}
             <View style={styles.robotTelemetryHeader}>
               <View style={styles.telemetryTag}>
-                <Ionicons name="hardware-chip-outline" size={12} color="#00F0FF" />
+                <Ionicons name="hardware-chip-outline" size={12} color={Colors.brand.primary} />
                 <Text style={styles.telemetryTagText}>POSTURA DEMOSTRATIVA IA</Text>
               </View>
               <View style={styles.stationBadgeOverlay}>
@@ -482,7 +482,7 @@ function RecoveryContent({
             <View style={styles.briefingBanner}>
               <View style={styles.briefingHeaderRow}>
                 <View style={styles.audioWaveIcon}>
-                  <Ionicons name="volume-high" size={18} color="#00F0FF" />
+                  <Ionicons name="volume-high" size={18} color={Colors.brand.primary} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.briefingTitle}>CORTEX Dictando Directiva Biomecánica</Text>
@@ -497,7 +497,7 @@ function RecoveryContent({
                 onPress={handleSkipBriefing}
                 activeOpacity={0.8}
               >
-                <Ionicons name="play-forward" size={16} color="#07090E" />
+                <Ionicons name="play-forward" size={16} color={Colors.text.inverse} />
                 <Text style={styles.skipBriefingBtnText}>OMITIR EXPLICACIÓN E INICIAR CONTEO</Text>
               </TouchableOpacity>
             </View>
@@ -511,22 +511,22 @@ function RecoveryContent({
                 borderColor:
                   preCountdown !== null
                     ? preCountdown === 3
-                      ? '#00F0FF'
+                      ? Colors.brand.primary
                       : preCountdown === 2
-                      ? '#A855F7'
+                      ? Colors.brand.secondary
                       : '#10B981'
                     : isBriefing
-                    ? '#00F0FF'
+                    ? Colors.brand.primary
                     : '#10B981',
                 shadowColor:
                   preCountdown !== null
                     ? preCountdown === 3
-                      ? '#00F0FF'
+                      ? Colors.brand.primary
                       : preCountdown === 2
-                      ? '#A855F7'
+                      ? Colors.brand.secondary
                       : '#10B981'
                     : isBriefing
-                    ? '#00F0FF'
+                    ? Colors.brand.primary
                     : '#10B981',
                 transform: [
                   {
@@ -552,9 +552,9 @@ function RecoveryContent({
                   fontWeight: '900',
                   color:
                     preCountdown === 3
-                      ? '#00F0FF'
+                      ? Colors.brand.primary
                       : preCountdown === 2
-                      ? '#A855F7'
+                      ? Colors.brand.secondary
                       : '#10B981',
                 },
               ]}
@@ -567,9 +567,9 @@ function RecoveryContent({
                 {
                   color:
                     preCountdown !== null
-                      ? '#00F0FF'
+                      ? Colors.brand.primary
                       : isBriefing
-                      ? '#00F0FF'
+                      ? Colors.brand.primary
                       : '#10B981',
                 },
               ]}
@@ -593,7 +593,7 @@ function RecoveryContent({
                 styles.progressBarFill,
                 {
                   width: isBriefing || preCountdown !== null ? '0%' : `${progressPercent}%`,
-                  backgroundColor: isBriefing || preCountdown !== null ? '#00F0FF' : '#10B981',
+                  backgroundColor: isBriefing || preCountdown !== null ? Colors.brand.primary : '#10B981',
                 },
               ]}
             />
@@ -609,7 +609,7 @@ function RecoveryContent({
             <Text style={styles.instructionText}>{currentStation.instructions}</Text>
 
             <View style={styles.tipBox}>
-              <Ionicons name="hardware-chip-outline" size={16} color="#00F0FF" />
+              <Ionicons name="hardware-chip-outline" size={16} color={Colors.brand.primary} />
               <Text style={styles.tipText}>{currentStation.cortexTip}</Text>
             </View>
           </View>
@@ -684,7 +684,7 @@ function RecoveryContent({
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
-    backgroundColor: '#07090E',
+    backgroundColor: Colors.bg.primary,
   },
   header: {
     flexDirection: 'row',
@@ -737,7 +737,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#10B981',
   },
   stationStepPillDone: {
-    backgroundColor: '#00F0FF',
+    backgroundColor: Colors.brand.primary,
   },
   stepInfoRow: {
     flexDirection: 'row',
@@ -776,10 +776,10 @@ const styles = StyleSheet.create({
   robotContainer: {
     width: '100%',
     height: 285,
-    backgroundColor: '#090D14',
+    backgroundColor: Colors.bg.deepCard,
     borderRadius: Radius.lg,
     borderWidth: 1.5,
-    borderColor: 'rgba(0, 240, 255, 0.25)',
+    borderColor: Colors.border,
     overflow: 'hidden',
     position: 'relative',
     marginBottom: Spacing.md,
@@ -817,15 +817,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: 'rgba(9, 13, 20, 0.85)',
+    backgroundColor: 'rgba(1, 1, 1, 0.85)',
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: Radius.sm,
+    borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.4)',
+    borderColor: 'rgba(251, 101, 20, 0.45)',
   },
   telemetryTagText: {
-    color: '#00F0FF',
+    color: Colors.brand.primary,
     fontSize: 9,
     fontWeight: 'bold',
     letterSpacing: 0.5,
@@ -857,13 +857,13 @@ const styles = StyleSheet.create({
     zIndex: 12,
   },
   biomechanicalTargetLabel: {
-    color: '#64748B',
+    color: Colors.text.muted,
     fontSize: 8,
     fontWeight: 'bold',
     letterSpacing: 0.5,
   },
   biomechanicalTargetText: {
-    color: '#38BDF8',
+    color: Colors.brand.secondary,
     fontSize: 11,
     fontWeight: '600',
   },
@@ -871,10 +871,10 @@ const styles = StyleSheet.create({
   // Briefing Banner
   briefingBanner: {
     width: '100%',
-    backgroundColor: 'rgba(0, 240, 255, 0.08)',
-    borderRadius: Radius.md,
+    backgroundColor: Colors.bg.card,
+    borderRadius: Radius.lg,
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.3)',
+    borderColor: 'rgba(251, 101, 20, 0.4)',
     padding: Spacing.md,
     marginBottom: Spacing.md,
   },
@@ -888,15 +888,15 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: 'rgba(0, 240, 255, 0.15)',
+    backgroundColor: 'rgba(251, 101, 20, 0.16)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   briefingTitle: {
-    color: '#00F0FF',
+    color: Colors.brand.primary,
     fontSize: 12,
     fontWeight: 'bold',
-    letterSpacing: 0.5,
+    letterSpacing: 0.3,
   },
   briefingSub: {
     color: Colors.text.secondary,
@@ -909,13 +909,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: '#00F0FF',
-    borderRadius: Radius.md,
-    paddingVertical: 10,
+    backgroundColor: Colors.brand.primary,
+    borderRadius: Radius.full,
+    paddingVertical: 11,
     marginTop: 4,
   },
   skipBriefingBtnText: {
-    color: '#07090E',
+    color: Colors.text.inverse,
     fontSize: 11,
     fontWeight: 'bold',
     letterSpacing: 0.5,
@@ -964,11 +964,11 @@ const styles = StyleSheet.create({
   },
   infoCard: {
     width: '100%',
-    backgroundColor: '#0D111A',
+    backgroundColor: Colors.bg.card,
     borderRadius: Radius.lg,
     padding: Spacing.lg,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: Colors.border,
     marginBottom: Spacing.lg,
   },
   stationName: {
@@ -998,11 +998,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: 'rgba(0, 240, 255, 0.08)',
+    backgroundColor: Colors.bg.deepCard,
     padding: Spacing.sm,
     borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.2)',
+    borderColor: 'rgba(251, 101, 20, 0.3)',
   },
   tipText: {
     flex: 1,
@@ -1023,10 +1023,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     paddingVertical: Spacing.md,
-    backgroundColor: '#171B26',
-    borderRadius: Radius.lg,
+    backgroundColor: Colors.bg.card,
+    borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
+    borderColor: Colors.border,
   },
   pauseBtnText: {
     color: Colors.text.primary,
@@ -1039,10 +1039,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: Spacing.md,
     backgroundColor: '#10B981',
-    borderRadius: Radius.lg,
+    borderRadius: Radius.full,
   },
   skipBtnText: {
-    color: '#07090E',
+    color: Colors.text.inverse,
     fontSize: Fonts.sizes.sm,
     fontWeight: 'bold',
     letterSpacing: 0.5,
@@ -1092,12 +1092,12 @@ const styles = StyleSheet.create({
     width: '100%',
     paddingVertical: Spacing.md,
     backgroundColor: '#10B981',
-    borderRadius: Radius.lg,
+    borderRadius: Radius.full,
     alignItems: 'center',
     justifyContent: 'center',
   },
   finishBtnText: {
-    color: '#07090E',
+    color: Colors.text.inverse,
     fontSize: Fonts.sizes.sm,
     fontWeight: 'bold',
     letterSpacing: 0.8,

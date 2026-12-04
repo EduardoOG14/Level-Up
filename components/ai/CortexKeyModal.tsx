@@ -142,8 +142,8 @@ export function CortexKeyModal({ visible, onClose }: CortexKeyModalProps) {
             {/* Estado Actual */}
             <View style={[styles.statusCard, isUnlimited ? styles.statusCardUnlimited : styles.statusCardStandard]}>
               <View style={styles.statusHeaderRow}>
-                <View style={[styles.statusDot, { backgroundColor: isUnlimited ? '#8B5CF6' : '#00F0FF' }]} />
-                <Text style={[styles.statusTitle, { color: isUnlimited ? '#A78BFA' : '#00F0FF' }]}>
+                <View style={[styles.statusDot, { backgroundColor: isUnlimited ? '#10B981' : '#FB6514' }]} />
+                <Text style={[styles.statusTitle, { color: isUnlimited ? '#10B981' : '#FB6514' }]}>
                   {isUnlimited ? '👑 MODO ILIMITADO ACTIVO' : '⚡ MODO ESTÁNDAR ACTIVO'}
                 </Text>
               </View>
@@ -198,12 +198,12 @@ export function CortexKeyModal({ visible, onClose }: CortexKeyModalProps) {
                   onPress={handleOpenGoogleAIStudio}
                   activeOpacity={0.8}
                 >
-                  <Ionicons name="logo-google" size={18} color="#0A0A0F" />
+                  <Ionicons name="logo-google" size={18} color="#010101" />
                   <View style={{ flex: 1 }}>
                     <Text style={styles.stepBtnPrimaryTitle}>1. Abrir Google AI Studio</Text>
                     <Text style={styles.stepBtnPrimarySub}>Toca aquí, inicia sesión y copia tu clave</Text>
                   </View>
-                  <Ionicons name="open-outline" size={18} color="#0A0A0F" />
+                  <Ionicons name="open-outline" size={18} color="#010101" />
                 </TouchableOpacity>
 
                 {/* Paso 2: Pegar del portapapeles */}
@@ -212,7 +212,7 @@ export function CortexKeyModal({ visible, onClose }: CortexKeyModalProps) {
                   onPress={handlePasteFromClipboard}
                   activeOpacity={0.8}
                 >
-                  <Ionicons name="clipboard-outline" size={18} color="#00F0FF" />
+                  <Ionicons name="clipboard-outline" size={18} color="#FB6514" />
                   <Text style={styles.stepBtnSecondaryText}>2. Pegar clave desde el portapapeles</Text>
                 </TouchableOpacity>
 
@@ -262,11 +262,11 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   modalBox: {
-    backgroundColor: Colors.bg.card,
+    backgroundColor: Colors.bg.deepCard,
     borderTopLeftRadius: Radius.xl,
     borderTopRightRadius: Radius.xl,
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.25)',
+    borderColor: '#FB6514',
     maxHeight: '90%',
   },
   header: {
@@ -309,12 +309,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   statusCardStandard: {
-    backgroundColor: 'rgba(0, 240, 255, 0.05)',
-    borderColor: 'rgba(0, 240, 255, 0.25)',
+    backgroundColor: 'rgba(251, 101, 20, 0.06)',
+    borderColor: 'rgba(251, 101, 20, 0.35)',
   },
   statusCardUnlimited: {
-    backgroundColor: 'rgba(139, 92, 246, 0.08)',
-    borderColor: 'rgba(139, 92, 246, 0.35)',
+    backgroundColor: 'rgba(16, 185, 129, 0.08)',
+    borderColor: 'rgba(16, 185, 129, 0.35)',
   },
   statusHeaderRow: {
     flexDirection: 'row',
@@ -348,19 +348,19 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   manaValue: {
-    color: '#00F0FF',
+    color: '#FB6514',
     fontSize: 12,
     fontWeight: 'bold',
   },
   manaTrack: {
     height: 6,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: Colors.bg.elevated,
     borderRadius: 3,
     overflow: 'hidden',
   },
   manaFill: {
     height: '100%',
-    backgroundColor: '#00F0FF',
+    backgroundColor: '#FB6514',
     borderRadius: 3,
   },
   unlinkBtn: {
@@ -405,34 +405,34 @@ const styles = StyleSheet.create({
   stepBtnPrimary: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#00F0FF',
-    padding: 12,
-    borderRadius: Radius.md,
+    backgroundColor: '#FB6514',
+    padding: 13,
+    borderRadius: Radius.full,
     gap: 10,
     marginTop: 4,
   },
   stepBtnPrimaryTitle: {
-    color: '#0A0A0F',
+    color: '#010101',
     fontSize: 13,
     fontWeight: 'bold',
   },
   stepBtnPrimarySub: {
-    color: '#1E293B',
-    fontSize: 10,
+    color: '#181818',
+    fontSize: 10.5,
   },
   stepBtnSecondary: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(0, 240, 255, 0.08)',
+    backgroundColor: 'rgba(251, 101, 20, 0.1)',
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.3)',
-    padding: 10,
-    borderRadius: Radius.md,
+    borderColor: 'rgba(251, 101, 20, 0.4)',
+    padding: 11,
+    borderRadius: Radius.full,
     gap: 8,
   },
   stepBtnSecondaryText: {
-    color: '#00F0FF',
+    color: '#FB6514',
     fontSize: 12,
     fontWeight: '700',
   },
@@ -465,8 +465,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: Colors.brand.primary,
-    padding: 12,
-    borderRadius: Radius.md,
+    padding: 13,
+    borderRadius: Radius.full,
     gap: 8,
     marginTop: 4,
   },

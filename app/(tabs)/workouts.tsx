@@ -613,12 +613,12 @@ export default function WorkoutsScreen() {
 
   const cyanGlow = pulseAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: ['rgba(0, 240, 255, 0.25)', 'rgba(0, 240, 255, 0.8)'],
+    outputRange: ['rgba(251, 101, 20, 0.25)', 'rgba(251, 101, 20, 0.75)'],
   });
 
   const bossGlow = pulseAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: ['rgba(239, 68, 68, 0.35)', 'rgba(239, 68, 68, 0.95)'],
+    outputRange: ['rgba(251, 101, 20, 0.35)', 'rgba(251, 101, 20, 0.92)'],
   });
 
   const pulseScale = pulseAnim.interpolate({
@@ -628,12 +628,12 @@ export default function WorkoutsScreen() {
 
   return (
     <SafeScreen style={styles.safe}>
-      {/* Header Estilo Solo Leveling / Sistema */}
+      {/* Header Estilo Figma MaxFit + Solo Leveling */}
       <View style={styles.header}>
         <View style={styles.headerSystemBadgeRow}>
           <Animated.View style={[styles.headerLiveDot, { transform: [{ scale: pulseScale }] }]} />
-          <Text style={styles.headerSystemTag}>[ SISTEMA: CALABOZOS & DIRECTIVAS ]</Text>
-          <Text style={styles.headerRankSubTag}>CORTEX V1.0</Text>
+          <Text style={styles.headerSystemTag}>Calabozos & Directivas</Text>
+          <Text style={styles.headerRankSubTag}>CORTEX</Text>
         </View>
         <Text style={styles.headerTitle}>Entrenamiento Táctico</Text>
         <Text style={styles.headerSubtitle}>
@@ -641,7 +641,7 @@ export default function WorkoutsScreen() {
         </Text>
       </View>
 
-      {/* Switcher Táctico de 2 Pestañas: Programas y Asalto Semanal (Don't Make Me Think) */}
+      {/* Switcher Táctico de 2 Pestañas: Programas y Asalto Semanal */}
       <View style={styles.topTabs}>
         <TouchableOpacity
           style={[styles.topTabBtn, activeTab === 'plans' && styles.topTabBtnActive]}
@@ -651,10 +651,10 @@ export default function WorkoutsScreen() {
           <Ionicons
             name="barbell-outline"
             size={16}
-            color={activeTab === 'plans' ? '#0A0A0F' : '#94A3B8'}
+            color={activeTab === 'plans' ? '#010101' : '#98A2B3'}
           />
           <Text style={[styles.topTabText, activeTab === 'plans' && styles.topTabTextActive]}>
-            [ ⚔️ Programas & Rutinas ]
+            Programas & Rutinas
           </Text>
         </TouchableOpacity>
 
@@ -666,10 +666,10 @@ export default function WorkoutsScreen() {
           <Ionicons
             name="skull-outline"
             size={16}
-            color={activeTab === 'custom' ? '#FFFFFF' : '#94A3B8'}
+            color={activeTab === 'custom' ? '#FFFFFF' : '#98A2B3'}
           />
           <Text style={[styles.topTabText, activeTab === 'custom' && styles.topTabTextActiveBoss]}>
-            [ 👑 Asalto Semanal (Boss) ]
+            Asalto Semanal (Boss)
           </Text>
         </TouchableOpacity>
       </View>
@@ -700,7 +700,7 @@ export default function WorkoutsScreen() {
               onPress={handleLaunchSmartwatchCircuit}
               activeOpacity={0.8}
             >
-              <Ionicons name="play" size={14} color="#07090E" />
+              <Ionicons name="play" size={14} color="#010101" />
               <Text style={styles.smartwatchWorkoutLaunchBtnText}>ENTRENAR RUTINA ASIGNADA</Text>
             </TouchableOpacity>
           </View>
@@ -725,7 +725,7 @@ export default function WorkoutsScreen() {
                     onPress={() => setShowRecalibrateModal(true)}
                     activeOpacity={0.7}
                   >
-                    <Ionicons name="options-outline" size={13} color="#00F0FF" />
+                    <Ionicons name="options-outline" size={13} color="#FB6514" />
                     <Text style={styles.cortexRecalibratePillText}>Re-calibrar</Text>
                   </TouchableOpacity>
                 </View>
@@ -749,7 +749,7 @@ export default function WorkoutsScreen() {
                 {/* Cuadro de Diagnóstico CORTEX (Speech Bubble del Sistema IA) */}
                 <View style={styles.cortexSpeechBox}>
                   <View style={styles.cortexSpeechHeader}>
-                    <Ionicons name="hardware-chip" size={14} color="#00F0FF" />
+                    <Ionicons name="hardware-chip" size={14} color="#FB6514" />
                     <Text style={styles.cortexSpeechSender}>CORTEX // DIAGNÓSTICO BIOMÉTRICO</Text>
                     {cortexDirectives.isCustomRecalibrated && (
                       <View style={styles.cortexOverriddenBadge}>
@@ -777,7 +777,7 @@ export default function WorkoutsScreen() {
                     activeOpacity={0.7}
                   >
                     <Text style={styles.prescriptionStepLabel}>SEMANA (PPL)</Text>
-                    <Text style={[styles.prescriptionStepVal, { color: '#C084FC' }]} numberOfLines={1}>
+                    <Text style={[styles.prescriptionStepVal, { color: '#FD853A' }]} numberOfLines={1}>
                       {cortexDirectives.weeklyPlan.title.replace('Protocolo Semanal: ', '')}
                     </Text>
                   </TouchableOpacity>
@@ -802,7 +802,7 @@ export default function WorkoutsScreen() {
                   }}
                   activeOpacity={0.85}
                 >
-                  <Ionicons name="flash" size={16} color="#07090E" />
+                  <Ionicons name="flash" size={16} color="#010101" />
                   <Text style={styles.cortexLaunchBtnText}>EJECUTAR DIRECTIVA DE HOY ›</Text>
                 </TouchableOpacity>
               </View>
@@ -849,7 +849,7 @@ export default function WorkoutsScreen() {
                         onPress={() => handleSelectPlan(getRecommendedNextPlan()!)}
                         activeOpacity={0.85}
                       >
-                        <Ionicons name="play" size={15} color="#0A0A0F" />
+                        <Ionicons name="play" size={15} color="#010101" />
                         <Text style={styles.selectNewPlanBtnText}>
                           Comenzar Siguiente Programa ›
                         </Text>
@@ -866,7 +866,7 @@ export default function WorkoutsScreen() {
                       }}
                       activeOpacity={0.8}
                     >
-                      <Ionicons name="list" size={16} color="#00F0FF" />
+                      <Ionicons name="list" size={16} color="#FB6514" />
                       <Text style={styles.browseCatalogBtnText}>Ver Catálogo de Planes</Text>
                     </TouchableOpacity>
 
@@ -878,7 +878,7 @@ export default function WorkoutsScreen() {
                       }}
                       activeOpacity={0.75}
                     >
-                      <Ionicons name="refresh" size={15} color="#94A3B8" />
+                      <Ionicons name="refresh" size={15} color="#98A2B3" />
                       <Text style={styles.repeatCycleBtnText}>Repetir Ciclo</Text>
                     </TouchableOpacity>
                   </View>
@@ -894,7 +894,7 @@ export default function WorkoutsScreen() {
                   >
                     <View style={styles.activePlanBadgeRow}>
                       <View style={styles.planTitleIconBox}>
-                        <Ionicons name="shield-checkmark" size={17} color="#00F0FF" />
+                        <Ionicons name="shield-checkmark" size={17} color="#FB6514" />
                       </View>
                       <View style={styles.activeStatusPill}>
                         <View style={styles.pulseDot} />
@@ -919,7 +919,7 @@ export default function WorkoutsScreen() {
                     onPress={() => setShowAlarmModal(true)}
                     activeOpacity={0.7}
                   >
-                    <Ionicons name="alarm-outline" size={15} color="#00F0FF" />
+                    <Ionicons name="alarm-outline" size={15} color="#FB6514" />
                     <Text style={styles.alarmPillText}>
                       {alarmSettings.enabled
                         ? formatAlarmTime(alarmSettings.hour, alarmSettings.minute)
@@ -973,7 +973,7 @@ export default function WorkoutsScreen() {
 
                       <View style={styles.nextDayHeaderRow}>
                         <Text style={styles.nextDayHeader}>
-                          [ CÁMARA ACTUAL: DÍA {nextPendingDay.dayNumber} ]
+                          Cámara Actual: Día {nextPendingDay.dayNumber}
                         </Text>
                         <Text style={styles.stationsBadge}>
                           {nextPendingDay.exercisesCount} Estaciones
@@ -991,7 +991,7 @@ export default function WorkoutsScreen() {
                         onPress={() => handleOpenCircuit(nextPendingDay.dayNumber)}
                         activeOpacity={0.8}
                       >
-                        <Ionicons name="play" size={15} color="#0A0A0F" />
+                        <Ionicons name="play" size={15} color="#010101" />
                         <Text style={styles.startCircuitBtnText}>
                           {isCurrentDayDone ? 'Ver Circuito' : 'Entrenar Circuito'}
                         </Text>
@@ -1054,7 +1054,7 @@ export default function WorkoutsScreen() {
                             activeOpacity={0.7}
                           >
                             {done ? (
-                              <Ionicons name="checkmark" size={16} color="#0A0A0F" />
+                              <Ionicons name="checkmark" size={16} color="#010101" />
                             ) : (
                               <View style={styles.miniCheckInnerRing} />
                             )}
@@ -1160,8 +1160,8 @@ export default function WorkoutsScreen() {
             {/* Cabecera de Biblioteca de Protocolos CORTEX */}
             <View style={styles.catalogSectionHeader}>
               <View style={styles.catalogTitleRow}>
-                <Ionicons name="layers" size={17} color="#00F0FF" />
-                <Text style={styles.catalogTitleText}>[ BIBLIOTECA DE PROTOCOLOS CORTEX ]</Text>
+                <Ionicons name="layers" size={17} color="#FB6514" />
+                <Text style={styles.catalogTitleText}>Biblioteca de Protocolos CORTEX</Text>
                 <View style={styles.catalogCountBadge}>
                   <Text style={styles.catalogCountBadgeText}>30 RUTINAS</Text>
                 </View>
@@ -1299,7 +1299,7 @@ export default function WorkoutsScreen() {
                 <Ionicons name="body-outline" size={20} color="#10B981" />
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={styles.recoveryCardTitle}>[ PROTOCOLO DE RECUPERACIÓN TÁCTICA ]</Text>
+                <Text style={styles.recoveryCardTitle}>Protocolo de Recuperación Táctica</Text>
                 <Text style={styles.recoveryCardSub}>
                   6 estaciones de estiramiento y calma neural • +25 XP Vitalidad
                 </Text>
@@ -1322,17 +1322,17 @@ export default function WorkoutsScreen() {
               activeOpacity={0.8}
             >
               <View style={styles.shadowArmyBannerIcon}>
-                <Ionicons name="skull" size={20} color="#C084FC" />
+                <Ionicons name="skull" size={20} color="#FD853A" />
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={styles.shadowArmyBannerTitle}>⚔️ EJÉRCITO DE SOMBRAS EXTRAÍDO</Text>
+                <Text style={styles.shadowArmyBannerTitle}>Ejército de Sombras Extraído</Text>
                 <Text style={styles.shadowArmyBannerSub}>
                   {soldiers.length > 0
                     ? `${soldiers.length} Monarcas reclutados • Pulsa para equipar Comandante`
                     : 'Vence jefes de mazmorra para extraer sus almas y activar buffs pasivos'}
                 </Text>
               </View>
-              <Ionicons name="chevron-forward" size={16} color="#C084FC" />
+              <Ionicons name="chevron-forward" size={16} color="#FD853A" />
             </TouchableOpacity>
 
             {/* Tarjeta Hero: Asalto de Mazmorra Semanal (Modo Red Gate / Monarca) */}
@@ -1448,7 +1448,7 @@ export default function WorkoutsScreen() {
                           ? '#10B981'
                           : bossCountdown.isAvailable
                           ? currentBoss.color
-                          : '#475569',
+                          : '#6E7787',
                         width: isBossDefeatedThisWeek ? '0%' : '100%',
                       },
                     ]}
@@ -1457,14 +1457,14 @@ export default function WorkoutsScreen() {
               </View>
 
               <View style={styles.bossLoreBox}>
-                <Ionicons name="chatbubble-ellipses-outline" size={14} color="#64748B" style={{ marginBottom: 2 }} />
+                <Ionicons name="chatbubble-ellipses-outline" size={14} color={Colors.text.muted} style={{ marginBottom: 2 }} />
                 <Text style={styles.bossLore}>{currentBoss.lore}</Text>
               </View>
 
               {/* Mensaje motivacional */}
               {!bossCountdown.isAvailable && (
                 <View style={styles.newWeekOpportunityCard}>
-                  <Ionicons name="sparkles" size={16} color="#00F0FF" />
+                  <Ionicons name="sparkles" size={16} color="#FB6514" />
                   <Text style={styles.newWeekOpportunityText}>
                     <Text style={{ fontWeight: 'bold', color: '#FFFFFF' }}>
                       Nueva semana, nueva oportunidad ⚔️.{' '}
@@ -1486,7 +1486,7 @@ export default function WorkoutsScreen() {
               {/* Selector Táctico de Entorno de Asalto (Casa vs Gimnasio) */}
               <View style={styles.bossLocationContainer}>
                 <View style={styles.bossLocationHeaderRow}>
-                  <Ionicons name="location-outline" size={13} color="#00F0FF" />
+                  <Ionicons name="location-outline" size={13} color="#FB6514" />
                   <Text style={styles.bossLocationHeaderTitle}>
                     ENTORNO DE ASALTO • {bossCombatEnv === 'home' ? '🏠 CALISTENIA EN CASA' : '🏟️ MODO GIMNASIO'}
                   </Text>
@@ -1515,7 +1515,7 @@ export default function WorkoutsScreen() {
                       </Text>
                     </View>
                     {bossCombatEnv === 'home' && (
-                      <Ionicons name="checkmark-circle" size={15} color="#00F0FF" />
+                      <Ionicons name="checkmark-circle" size={15} color="#FB6514" />
                     )}
                   </TouchableOpacity>
 
@@ -1541,14 +1541,14 @@ export default function WorkoutsScreen() {
                       </Text>
                     </View>
                     {bossCombatEnv === 'gym' && (
-                      <Ionicons name="checkmark-circle" size={15} color="#00F0FF" />
+                      <Ionicons name="checkmark-circle" size={15} color="#FB6514" />
                     )}
                   </TouchableOpacity>
                 </View>
               </View>
 
               <View style={styles.bossStationsRow}>
-                <Ionicons name="shield-checkmark-outline" size={14} color="#00F0FF" />
+                <Ionicons name="shield-checkmark-outline" size={14} color="#FB6514" />
                 <Text style={styles.bossStationsText}>
                   5 Estaciones de Asalto • Cadencia Biomecánica Estricta
                 </Text>
@@ -1564,7 +1564,7 @@ export default function WorkoutsScreen() {
                     </Text>
                   </View>
                   <TouchableOpacity
-                    style={[styles.bossBattleBtn, { backgroundColor: '#8B5CF6' }]}
+                    style={[styles.bossBattleBtn, { backgroundColor: '#FB6514' }]}
                     onPress={() => {
                       Alert.alert(
                         'Reiniciar Escalera de Monarcas',
@@ -1583,7 +1583,7 @@ export default function WorkoutsScreen() {
                     }}
                     activeOpacity={0.85}
                   >
-                    <Ionicons name="refresh" size={18} color="#0A0A0F" />
+                    <Ionicons name="refresh" size={18} color="#010101" />
                     <Text style={styles.bossBattleBtnText}>REINICIAR ESCALERA (MODO PRESTIGIO)</Text>
                   </TouchableOpacity>
                 </View>
@@ -1598,7 +1598,7 @@ export default function WorkoutsScreen() {
                   onPress={handleStartBossRaid}
                   activeOpacity={0.85}
                 >
-                  <Ionicons name="skull" size={18} color="#0A0A0F" />
+                  <Ionicons name="skull" size={18} color="#010101" />
                   <Text style={styles.bossBattleBtnText}>DESAFIAR AL MONARCA DE MAZMORRA</Text>
                 </TouchableOpacity>
               ) : (
@@ -1607,7 +1607,7 @@ export default function WorkoutsScreen() {
                   onPress={handleStartBossRaid}
                   activeOpacity={0.8}
                 >
-                  <Ionicons name="lock-closed" size={16} color="#94A3B8" />
+                  <Ionicons name="lock-closed" size={16} color="#98A2B3" />
                   <Text style={styles.bossLockedBtnText}>
                     DESBLOQUEO EN {bossCountdown.formatted}
                   </Text>
@@ -1615,10 +1615,10 @@ export default function WorkoutsScreen() {
               )}
             </Animated.View>
 
-            {/* Separador de Sección Estilo Anime */}
+            {/* Separador de Sección */}
             <View style={styles.sectionDivider}>
               <View style={styles.dividerLine} />
-              <Text style={styles.dividerText}>[ O FORJA UNA MAZMORRA INSTANTÁNEA ]</Text>
+              <Text style={styles.dividerText}>O forja una mazmorra instantánea</Text>
               <View style={styles.dividerLine} />
             </View>
 
@@ -1626,7 +1626,7 @@ export default function WorkoutsScreen() {
               <View style={styles.dungeonTitleRow}>
                 <View style={styles.dungeonTitleWrapper}>
                   <View style={styles.questsTitleIconBox}>
-                    <Ionicons name="flash" size={16} color="#00F0FF" />
+                    <Ionicons name="flash" size={16} color="#FB6514" />
                   </View>
                   <Text style={styles.dungeonTitle}>Mazmorra Instantánea</Text>
                 </View>
@@ -1638,7 +1638,7 @@ export default function WorkoutsScreen() {
                   <Ionicons
                     name={isUnlimited ? 'key' : 'flash'}
                     size={11}
-                    color={isUnlimited ? '#F59E0B' : '#00F0FF'}
+                    color={isUnlimited ? '#F59E0B' : '#FB6514'}
                   />
                   <Text
                     style={
@@ -1672,7 +1672,7 @@ export default function WorkoutsScreen() {
                       <Ionicons
                         name={type.icon as any}
                         size={22}
-                        color={isSelected ? '#00F0FF' : '#64748B'}
+                        color={isSelected ? '#FB6514' : '#6F6F6F'}
                       />
                       <Text style={[styles.focusLabel, isSelected && styles.focusLabelSelected]}>
                         {type.label}
@@ -1693,12 +1693,12 @@ export default function WorkoutsScreen() {
                 >
                   {loading ? (
                     <View style={styles.loadingRow}>
-                      <ActivityIndicator color="#0A0A0F" size="small" />
+                      <ActivityIndicator color="#010101" size="small" />
                       <Text style={styles.invokeBtnText}>CORTEX forjando mazmorra instantánea...</Text>
                     </View>
                   ) : (
                     <View style={styles.loadingRow}>
-                      <Ionicons name="sparkles" size={18} color="#0A0A0F" />
+                      <Ionicons name="sparkles" size={18} color="#010101" />
                       <Text style={styles.invokeBtnText}>Invocar Mazmorra con CORTEX</Text>
                     </View>
                   )}
@@ -1721,14 +1721,14 @@ export default function WorkoutsScreen() {
                     onPress={() => setWorkout(null)}
                     activeOpacity={0.7}
                   >
-                    <Ionicons name="refresh" size={16} color="#00F0FF" />
+                    <Ionicons name="refresh" size={16} color="#FB6514" />
                   </TouchableOpacity>
                 </View>
 
                 {/* Ejercicios Principales en Formato Circuito */}
                 {workout.main?.length > 0 && (
                   <View style={styles.exerciseSection}>
-                    <Text style={styles.phaseHeader}>[ ESTACIONES DEL CIRCUITO ]</Text>
+                    <Text style={styles.phaseHeader}>Estaciones del Circuito</Text>
                     {workout.main.map((ex: any, i: number) => {
                       const exGuide = resolveExerciseGuide(ex.exercise || '');
 
@@ -1762,7 +1762,7 @@ export default function WorkoutsScreen() {
                 {/* Directivas CORTEX */}
                 {workout.tips?.length > 0 && (
                   <View style={styles.cortexTipCard}>
-                    <Ionicons name="hardware-chip-outline" size={18} color="#00F0FF" />
+                    <Ionicons name="hardware-chip-outline" size={18} color="#FB6514" />
                     <Text style={styles.cortexTipText}>
                       {workout.tips[0]}
                     </Text>
@@ -1775,7 +1775,7 @@ export default function WorkoutsScreen() {
                   onPress={() => setShowDungeonModal(true)}
                   activeOpacity={0.85}
                 >
-                  <Ionicons name="play" size={18} color="#0A0A0F" />
+                  <Ionicons name="play" size={18} color="#010101" />
                   <Text style={styles.startDungeonCircuitText}>
                     ENTRENAR CIRCUITO DE MAZMORRA
                   </Text>
@@ -1864,14 +1864,14 @@ export default function WorkoutsScreen() {
           <View style={styles.recalibrateModalContent}>
             <View style={styles.recalibrateModalHeader}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <Ionicons name="hardware-chip" size={20} color="#00F0FF" />
-                <Text style={styles.recalibrateModalTitle}>[ RE-CALIBRAR DIRECTIVA CORTEX ]</Text>
+                <Ionicons name="hardware-chip" size={20} color="#FB6514" />
+                <Text style={styles.recalibrateModalTitle}>Re-calibrar Directiva CORTEX</Text>
               </View>
               <TouchableOpacity
                 onPress={() => setShowRecalibrateModal(false)}
                 style={styles.recalibrateCloseBtn}
               >
-                <Ionicons name="close" size={20} color="#94A3B8" />
+                <Ionicons name="close" size={20} color="#98A2B3" />
               </TouchableOpacity>
             </View>
 
@@ -1893,7 +1893,7 @@ export default function WorkoutsScreen() {
                     <Text style={styles.recalibrateOptionLabel}>{opt.label}</Text>
                     <Text style={styles.recalibrateOptionDesc}>{opt.desc}</Text>
                   </View>
-                  <Ionicons name="chevron-forward" size={16} color="#00F0FF" />
+                  <Ionicons name="chevron-forward" size={16} color="#FB6514" />
                 </TouchableOpacity>
               ))}
             </ScrollView>
@@ -1929,31 +1929,30 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: 'rgba(168, 85, 247, 0.1)',
-    borderRadius: Radius.lg,
-    borderWidth: 1.5,
-    borderColor: 'rgba(192, 132, 252, 0.35)',
-    paddingVertical: 12,
+    backgroundColor: Colors.bg.deepCard,
+    borderRadius: Radius.xl,
+    borderWidth: 1,
+    borderColor: 'rgba(251, 101, 20, 0.4)',
+    paddingVertical: 13,
     paddingHorizontal: 14,
     marginBottom: 16,
   },
   shadowArmyBannerIcon: {
     width: 38,
     height: 38,
-    borderRadius: 19,
-    backgroundColor: 'rgba(168, 85, 247, 0.2)',
+    borderRadius: 12,
+    backgroundColor: 'rgba(251, 101, 20, 0.14)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   shadowArmyBannerTitle: {
-    color: '#C084FC',
-    fontSize: 12.5,
-    fontWeight: '800',
-    letterSpacing: 0.5,
+    color: '#FFFFFF',
+    fontSize: 13.5,
+    fontFamily: Fonts.bold,
   },
   shadowArmyBannerSub: {
-    color: '#94A3B8',
-    fontSize: 11,
+    color: Colors.text.secondary,
+    fontSize: 11.5,
     marginTop: 2,
     lineHeight: 15,
   },
@@ -1977,77 +1976,65 @@ const styles = StyleSheet.create({
     width: 7,
     height: 7,
     borderRadius: 3.5,
-    backgroundColor: '#00F0FF',
+    backgroundColor: '#FB6514',
   },
   headerSystemTag: {
-    color: '#00F0FF',
-    fontSize: 10.5,
-    fontWeight: '800',
-    letterSpacing: 0.8,
+    color: '#FB6514',
+    fontSize: 11,
+    fontFamily: Fonts.bold,
   },
   headerRankSubTag: {
-    color: '#64748B',
-    fontSize: 9.5,
-    fontWeight: '700',
-    letterSpacing: 0.5,
+    color: Colors.text.muted,
+    fontSize: 10,
+    fontFamily: Fonts.semibold,
   },
   headerTitle: {
-    color: '#F8FAFC',
-    fontSize: 21,
-    fontWeight: 'bold',
+    color: '#FFFFFF',
+    fontSize: 22,
+    fontFamily: Fonts.bold,
   },
   headerSubtitle: {
-    color: '#94A3B8',
-    fontSize: 12,
+    color: Colors.text.secondary,
+    fontSize: 12.5,
   },
   topTabs: {
     flexDirection: 'row',
-    backgroundColor: '#0F121E',
+    backgroundColor: Colors.bg.deepCard,
     padding: 4,
     marginHorizontal: 16,
     marginTop: 6,
     marginBottom: 10,
-    borderRadius: 16,
-    borderWidth: 1.5,
-    borderColor: 'rgba(0, 240, 255, 0.2)',
+    borderRadius: Radius.full,
+    borderWidth: 1,
+    borderColor: Colors.border,
   },
   topTabBtn: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 5,
-    paddingVertical: 9,
-    borderRadius: 12,
+    gap: 6,
+    paddingVertical: 10,
+    borderRadius: Radius.full,
   },
   topTabBtnActive: {
-    backgroundColor: '#00F0FF',
-    shadowColor: '#00F0FF',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.5,
-    shadowRadius: 8,
-    elevation: 4,
+    backgroundColor: '#FB6514',
   },
   topTabBtnActiveBoss: {
-    backgroundColor: '#EF4444',
-    shadowColor: '#EF4444',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.6,
-    shadowRadius: 8,
-    elevation: 4,
+    backgroundColor: '#DC2626',
   },
   topTabText: {
-    color: '#94A3B8',
-    fontSize: 11,
-    fontWeight: '700',
+    color: Colors.text.secondary,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   topTabTextActive: {
-    color: '#07090E',
-    fontWeight: '900',
+    color: '#010101',
+    fontFamily: Fonts.bold,
   },
   topTabTextActiveBoss: {
     color: '#FFFFFF',
-    fontWeight: '900',
+    fontFamily: Fonts.bold,
   },
   container: {
     paddingHorizontal: 16,
@@ -2057,11 +2044,11 @@ const styles = StyleSheet.create({
 
   // Plan Conquistado (100% Completado)
   conqueredPlanCard: {
-    backgroundColor: '#0F121E',
-    borderRadius: 20,
+    backgroundColor: Colors.bg.deepCard,
+    borderRadius: Radius.xl,
     padding: 16,
     borderWidth: 1.5,
-    borderColor: '#F59E0B',
+    borderColor: '#FB6514',
     gap: 12,
   },
   conqueredHeaderRow: {
@@ -2072,40 +2059,39 @@ const styles = StyleSheet.create({
   conqueredTrophyBox: {
     width: 44,
     height: 44,
-    borderRadius: 22,
-    backgroundColor: 'rgba(245, 158, 11, 0.15)',
-    borderWidth: 1.5,
-    borderColor: '#F59E0B',
+    borderRadius: 14,
+    backgroundColor: 'rgba(251, 101, 20, 0.14)',
+    borderWidth: 1,
+    borderColor: '#FB6514',
     alignItems: 'center',
     justifyContent: 'center',
   },
   conqueredPill: {
-    backgroundColor: 'rgba(245, 158, 11, 0.15)',
-    paddingHorizontal: 8,
+    backgroundColor: 'rgba(251, 101, 20, 0.14)',
+    paddingHorizontal: 9,
     paddingVertical: 3,
-    borderRadius: 8,
+    borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: 'rgba(245, 158, 11, 0.4)',
+    borderColor: 'rgba(251, 101, 20, 0.4)',
   },
   conqueredPillText: {
-    color: '#F59E0B',
+    color: '#FB6514',
     fontSize: 10,
-    fontWeight: '800',
-    letterSpacing: 0.8,
+    fontFamily: Fonts.bold,
   },
   conqueredDaysCount: {
-    color: '#00F0FF',
+    color: '#FD853A',
     fontSize: 11,
-    fontWeight: '700',
+    fontFamily: Fonts.bold,
   },
   conqueredDesc: {
-    color: '#94A3B8',
-    fontSize: 12,
+    color: Colors.text.secondary,
+    fontSize: 12.5,
     lineHeight: 18,
   },
   cortexNextPlanBox: {
     backgroundColor: 'rgba(16, 185, 129, 0.08)',
-    borderRadius: 12,
+    borderRadius: 14,
     borderWidth: 1,
     borderColor: 'rgba(16, 185, 129, 0.3)',
     padding: 12,
@@ -2114,13 +2100,13 @@ const styles = StyleSheet.create({
   cortexNextPlanLabel: {
     color: '#10B981',
     fontSize: 10,
-    fontWeight: '800',
-    letterSpacing: 0.8,
+    fontFamily: Fonts.bold,
+    letterSpacing: 0.6,
   },
   cortexNextPlanTitle: {
-    color: '#F8FAFC',
-    fontSize: 13,
-    fontWeight: '700',
+    color: '#FFFFFF',
+    fontSize: 13.5,
+    fontFamily: Fonts.bold,
   },
   selectNewPlanBtn: {
     backgroundColor: '#10B981',
@@ -2128,14 +2114,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    paddingVertical: 10,
-    borderRadius: 10,
+    paddingVertical: 11,
+    borderRadius: Radius.full,
     marginTop: 4,
   },
   selectNewPlanBtnText: {
-    color: '#0A0A0F',
-    fontSize: 12,
-    fontWeight: '800',
+    color: '#010101',
+    fontSize: 12.5,
+    fontFamily: Fonts.bold,
   },
   conqueredActionsRow: {
     flexDirection: 'row',
@@ -2149,15 +2135,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     paddingVertical: 10,
-    backgroundColor: 'rgba(0, 240, 255, 0.1)',
-    borderRadius: 10,
+    backgroundColor: 'rgba(251, 101, 20, 0.12)',
+    borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.3)',
+    borderColor: 'rgba(251, 101, 20, 0.4)',
   },
   browseCatalogBtnText: {
-    color: '#00F0FF',
-    fontSize: 11,
-    fontWeight: '700',
+    color: '#FB6514',
+    fontSize: 11.5,
+    fontFamily: Fonts.bold,
   },
   repeatCycleBtn: {
     flex: 1,
@@ -2166,22 +2152,22 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 5,
     paddingVertical: 10,
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-    borderRadius: 10,
+    backgroundColor: Colors.bg.card,
+    borderRadius: Radius.full,
   },
   repeatCycleBtnText: {
-    color: '#94A3B8',
-    fontSize: 11,
-    fontWeight: '600',
+    color: Colors.text.secondary,
+    fontSize: 11.5,
+    fontFamily: Fonts.semibold,
   },
 
-  // Plan Activo (Estética idéntica a Misiones Diarias)
+  // Plan Activo
   activePlanCard: {
-    backgroundColor: '#0F121E',
-    borderRadius: 20,
+    backgroundColor: Colors.bg.deepCard,
+    borderRadius: Radius.xl,
     padding: 16,
-    borderWidth: 1.5,
-    borderColor: 'rgba(0, 240, 255, 0.35)',
+    borderWidth: 1.2,
+    borderColor: 'rgba(251, 101, 20, 0.4)',
     gap: 12,
   },
   activePlanTopRow: {
@@ -2199,8 +2185,8 @@ const styles = StyleSheet.create({
   planTitleIconBox: {
     width: 28,
     height: 28,
-    borderRadius: 14,
-    backgroundColor: 'rgba(0, 240, 255, 0.14)',
+    borderRadius: 10,
+    backgroundColor: 'rgba(251, 101, 20, 0.14)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -2209,9 +2195,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 5,
     backgroundColor: 'rgba(16, 185, 129, 0.12)',
-    paddingHorizontal: 7,
-    paddingVertical: 2.5,
-    borderRadius: 8,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: Radius.full,
     borderWidth: 1,
     borderColor: 'rgba(16, 185, 129, 0.3)',
   },
@@ -2224,47 +2210,47 @@ const styles = StyleSheet.create({
   activeStatusText: {
     color: '#10B981',
     fontSize: 9.5,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   questProgressBadge: {
-    backgroundColor: 'rgba(0, 240, 255, 0.12)',
+    backgroundColor: 'rgba(251, 101, 20, 0.12)',
     paddingHorizontal: 8,
-    paddingVertical: 2.5,
+    paddingVertical: 3,
     borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.3)',
+    borderColor: 'rgba(251, 101, 20, 0.35)',
   },
   questProgressText: {
-    color: '#00F0FF',
+    color: '#FB6514',
     fontSize: 10,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   activePlanTitle: {
-    color: '#F8FAFC',
-    fontSize: 17,
-    fontWeight: 'bold',
+    color: '#FFFFFF',
+    fontSize: 17.5,
+    fontFamily: Fonts.bold,
   },
   activePlanTapHint: {
-    color: '#00F0FF',
-    fontSize: 11,
-    fontWeight: '600',
+    color: '#FD853A',
+    fontSize: 11.5,
+    fontFamily: Fonts.semibold,
     marginTop: 3,
   },
   alarmPillBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: 'rgba(0, 240, 255, 0.08)',
+    backgroundColor: 'rgba(251, 101, 20, 0.1)',
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 12,
+    borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.25)',
+    borderColor: 'rgba(251, 101, 20, 0.35)',
   },
   alarmPillText: {
-    color: '#00F0FF',
+    color: '#FB6514',
     fontSize: 11,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   segmentedProgressBar: {
     flexDirection: 'row',
@@ -2275,58 +2261,58 @@ const styles = StyleSheet.create({
   progressSegment: {
     flex: 1,
     height: '100%',
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: Colors.bg.elevated,
     borderRadius: 2.5,
   },
   progressSegmentDone: {
-    backgroundColor: '#10B981',
+    backgroundColor: '#FB6514',
   },
   nextDayBox: {
-    backgroundColor: 'rgba(0, 240, 255, 0.04)',
-    borderRadius: 16,
+    backgroundColor: Colors.bg.card,
+    borderRadius: 18,
     padding: 14,
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.2)',
+    borderColor: Colors.border,
     gap: 8,
   },
   hunterTelemetryPillCyan: {
-    backgroundColor: 'rgba(0, 240, 255, 0.12)',
-    paddingHorizontal: 7,
-    paddingVertical: 2,
-    borderRadius: 6,
+    backgroundColor: 'rgba(251, 101, 20, 0.14)',
+    paddingHorizontal: 8,
+    paddingVertical: 2.5,
+    borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.25)',
+    borderColor: 'rgba(251, 101, 20, 0.35)',
   },
   hunterTelemetryTextCyan: {
-    color: '#00F0FF',
+    color: '#FD853A',
     fontSize: 9.5,
-    fontWeight: '700',
+    fontFamily: Fonts.bold,
   },
   hunterTelemetryPillPurple: {
-    backgroundColor: 'rgba(139, 92, 246, 0.12)',
-    paddingHorizontal: 7,
-    paddingVertical: 2,
-    borderRadius: 6,
+    backgroundColor: Colors.bg.elevated,
+    paddingHorizontal: 8,
+    paddingVertical: 2.5,
+    borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: 'rgba(139, 92, 246, 0.25)',
+    borderColor: Colors.border,
   },
   hunterTelemetryTextPurple: {
-    color: '#A78BFA',
+    color: '#F2F2F2',
     fontSize: 9.5,
-    fontWeight: '700',
+    fontFamily: Fonts.semibold,
   },
   hunterTelemetryPillGreen: {
     backgroundColor: 'rgba(16, 185, 129, 0.12)',
-    paddingHorizontal: 7,
-    paddingVertical: 2,
-    borderRadius: 6,
+    paddingHorizontal: 8,
+    paddingVertical: 2.5,
+    borderRadius: Radius.full,
     borderWidth: 1,
     borderColor: 'rgba(16, 185, 129, 0.25)',
   },
   hunterTelemetryTextGreen: {
     color: '#10B981',
     fontSize: 9.5,
-    fontWeight: '700',
+    fontFamily: Fonts.bold,
   },
   nextDayHeaderRow: {
     flexDirection: 'row',
@@ -2334,31 +2320,28 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   nextDayHeader: {
-    color: '#00F0FF',
-    fontSize: 10.5,
-    fontWeight: 'bold',
-    letterSpacing: 0.8,
+    color: '#FB6514',
+    fontSize: 11,
+    fontFamily: Fonts.bold,
   },
   stationsBadge: {
-    color: '#00F0FF',
+    color: '#FD853A',
     fontSize: 10,
-    fontWeight: 'bold',
-    backgroundColor: 'rgba(0, 240, 255, 0.12)',
-    paddingHorizontal: 7,
+    fontFamily: Fonts.bold,
+    backgroundColor: 'rgba(251, 101, 20, 0.14)',
+    paddingHorizontal: 8,
     paddingVertical: 2,
-    borderRadius: Radius.sm,
-    borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.25)',
+    borderRadius: Radius.full,
   },
   nextDayTitle: {
-    color: '#F8FAFC',
-    fontSize: 15,
-    fontWeight: 'bold',
+    color: '#FFFFFF',
+    fontSize: 15.5,
+    fontFamily: Fonts.bold,
     marginTop: 2,
   },
   nextDayFocus: {
-    color: '#94A3B8',
-    fontSize: 11.5,
+    color: Colors.text.secondary,
+    fontSize: 12,
     marginTop: 1,
   },
   nextDayActionsRow: {
@@ -2373,35 +2356,35 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: '#00F0FF',
-    borderRadius: 12,
-    paddingVertical: 10,
+    backgroundColor: '#FB6514',
+    borderRadius: Radius.full,
+    paddingVertical: 11,
   },
   startCircuitBtnText: {
-    color: '#0A0A0F',
-    fontSize: 12,
-    fontWeight: 'bold',
+    color: '#010101',
+    fontSize: 12.5,
+    fontFamily: Fonts.bold,
   },
   completeDayBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: 'rgba(0, 240, 255, 0.15)',
-    borderRadius: 12,
+    backgroundColor: Colors.bg.elevated,
+    borderRadius: Radius.full,
     paddingHorizontal: 14,
-    paddingVertical: 10,
+    paddingVertical: 11,
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.35)',
+    borderColor: 'rgba(251, 101, 20, 0.45)',
   },
   completeDayBtnDone: {
     backgroundColor: 'rgba(16, 185, 129, 0.15)',
     borderColor: '#10B981',
   },
   completeDayBtnText: {
-    color: '#00F0FF',
+    color: '#FB6514',
     fontSize: 12,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   completeDayBtnTextDone: {
     color: '#10B981',
@@ -2411,37 +2394,37 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   toggleDaysText: {
-    color: '#94A3B8',
-    fontSize: 11,
-    fontWeight: '600',
+    color: Colors.text.secondary,
+    fontSize: 11.5,
+    fontFamily: Fonts.semibold,
   },
   allDaysList: {
     gap: 8,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.08)',
+    borderTopColor: Colors.borderSubtle,
     paddingTop: 10,
   },
   miniDayCard: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: 'rgba(255, 255, 255, 0.025)',
-    borderRadius: 14,
+    backgroundColor: Colors.bg.card,
+    borderRadius: 16,
     paddingHorizontal: 10,
-    paddingVertical: 9,
+    paddingVertical: 10,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.05)',
+    borderColor: Colors.borderSubtle,
   },
   miniDayCardDone: {
-    backgroundColor: 'rgba(16, 185, 129, 0.04)',
-    borderColor: 'rgba(16, 185, 129, 0.2)',
+    backgroundColor: 'rgba(16, 185, 129, 0.05)',
+    borderColor: 'rgba(16, 185, 129, 0.25)',
   },
   miniCheckButton: {
     width: 26,
     height: 26,
     borderRadius: 13,
     borderWidth: 1.5,
-    borderColor: '#00F0FF',
+    borderColor: '#FB6514',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -2453,51 +2436,51 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: 'rgba(0, 240, 255, 0.5)',
+    backgroundColor: 'rgba(251, 101, 20, 0.5)',
   },
   miniDayIconBox: {
     width: 32,
     height: 32,
-    borderRadius: 8,
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+    borderRadius: 9,
+    backgroundColor: Colors.bg.elevated,
     alignItems: 'center',
     justifyContent: 'center',
   },
   miniDayIconText: {
-    color: '#94A3B8',
+    color: Colors.text.secondary,
     fontSize: 10.5,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   miniDayName: {
-    color: '#F8FAFC',
+    color: '#FFFFFF',
     fontSize: 13,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   miniDayNameDone: {
     textDecorationLine: 'line-through',
-    color: '#64748B',
+    color: Colors.text.muted,
   },
   miniDaySub: {
-    color: '#94A3B8',
+    color: Colors.text.secondary,
     fontSize: 11,
     marginTop: 1,
   },
   questRewardPill: {
-    backgroundColor: 'rgba(0, 240, 255, 0.1)',
-    paddingHorizontal: 7,
-    paddingVertical: 3,
+    backgroundColor: 'rgba(251, 101, 20, 0.14)',
+    paddingHorizontal: 8,
+    paddingVertical: 3.5,
     borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.25)',
+    borderColor: 'rgba(251, 101, 20, 0.35)',
   },
   questRewardPillDone: {
-    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+    backgroundColor: 'rgba(16, 185, 129, 0.12)',
     borderColor: 'rgba(16, 185, 129, 0.3)',
   },
   questRewardPillText: {
-    color: '#00F0FF',
+    color: '#FD853A',
     fontSize: 10,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   questRewardPillTextDone: {
     color: '#10B981',
@@ -2506,27 +2489,27 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 14,
-    backgroundColor: '#0F121E',
-    borderRadius: 20,
+    backgroundColor: Colors.bg.deepCard,
+    borderRadius: Radius.xl,
     padding: 18,
-    borderWidth: 1.5,
-    borderColor: 'rgba(0, 240, 255, 0.25)',
+    borderWidth: 1,
+    borderColor: Colors.border,
   },
   noPlanIconBox: {
     width: 44,
     height: 44,
-    borderRadius: 22,
-    backgroundColor: 'rgba(0, 240, 255, 0.12)',
+    borderRadius: 14,
+    backgroundColor: 'rgba(251, 101, 20, 0.14)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   noPlanTitle: {
-    color: '#F8FAFC',
+    color: '#FFFFFF',
     fontSize: 14,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   noPlanDesc: {
-    color: '#94A3B8',
+    color: Colors.text.secondary,
     fontSize: 11.5,
     marginTop: 2,
     lineHeight: 16,
@@ -2539,42 +2522,42 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
   },
   catPill: {
-    backgroundColor: '#0F121E',
+    backgroundColor: Colors.bg.deepCard,
     borderRadius: Radius.full,
-    paddingHorizontal: 13,
-    paddingVertical: 7,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: Colors.border,
   },
   catPillActive: {
-    backgroundColor: 'rgba(0, 240, 255, 0.15)',
-    borderColor: '#00F0FF',
+    backgroundColor: '#FB6514',
+    borderColor: '#FB6514',
   },
   catPillText: {
-    color: '#94A3B8',
-    fontSize: 11,
-    fontWeight: '600',
+    color: Colors.text.secondary,
+    fontSize: 11.5,
+    fontFamily: Fonts.semibold,
   },
   catPillTextActive: {
-    color: '#00F0FF',
-    fontWeight: 'bold',
+    color: '#010101',
+    fontFamily: Fonts.bold,
   },
 
   // Catálogo de Planes
   plansList: {
-    gap: 10,
+    gap: 12,
   },
   planCardItem: {
-    backgroundColor: '#0F121E',
-    borderRadius: 18,
-    padding: 14,
-    borderWidth: 1.5,
-    borderColor: 'rgba(255, 255, 255, 0.07)',
+    backgroundColor: Colors.bg.deepCard,
+    borderRadius: Radius.xl,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: Colors.border,
     gap: 8,
   },
   planCardItemActive: {
-    borderColor: 'rgba(0, 240, 255, 0.45)',
-    backgroundColor: 'rgba(0, 240, 255, 0.03)',
+    borderColor: '#FB6514',
+    backgroundColor: 'rgba(251, 101, 20, 0.04)',
   },
   planCardHeaderRow: {
     flexDirection: 'row',
@@ -2582,10 +2565,10 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   planItemEmojiBox: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    backgroundColor: Colors.bg.card,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -2593,69 +2576,68 @@ const styles = StyleSheet.create({
     fontSize: 20,
   },
   planTitle: {
-    color: '#F8FAFC',
-    fontSize: 14.5,
-    fontWeight: 'bold',
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontFamily: Fonts.bold,
   },
   planSub: {
-    color: '#94A3B8',
-    fontSize: 11,
+    color: Colors.text.secondary,
+    fontSize: 11.5,
   },
   attrBadge: {
     borderWidth: 1,
-    borderRadius: 6,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
+    borderRadius: Radius.full,
+    paddingHorizontal: 8,
+    paddingVertical: 2.5,
   },
   attrBadgeText: {
     fontSize: 9.5,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   planDesc: {
-    color: '#CBD5E1',
-    fontSize: 11.5,
+    color: Colors.text.secondary,
+    fontSize: 12,
     lineHeight: 17,
   },
   planFooterRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    marginTop: 2,
+    marginTop: 4,
   },
   metaBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 3,
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-    borderRadius: 6,
-    paddingHorizontal: 7,
-    paddingVertical: 3,
+    gap: 4,
+    backgroundColor: Colors.bg.card,
+    borderRadius: Radius.full,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
   },
   metaBadgeText: {
-    color: '#94A3B8',
+    color: Colors.text.secondary,
     fontSize: 10,
-    fontWeight: '600',
+    fontFamily: Fonts.semibold,
   },
   selectBtn: {
-    backgroundColor: 'rgba(0, 240, 255, 0.15)',
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.35)',
+    backgroundColor: '#FB6514',
+    borderRadius: Radius.full,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
     marginLeft: 'auto',
   },
   selectBtnActive: {
-    backgroundColor: '#00F0FF',
-    borderColor: '#00F0FF',
+    backgroundColor: Colors.bg.card,
+    borderWidth: 1,
+    borderColor: '#FB6514',
   },
   selectBtnText: {
-    color: '#00F0FF',
-    fontSize: 11,
-    fontWeight: 'bold',
+    color: '#010101',
+    fontSize: 11.5,
+    fontFamily: Fonts.bold,
   },
   selectBtnTextActive: {
-    color: '#0A0A0F',
+    color: '#FB6514',
   },
 
   // Mazmorra IA & Asalto Semanal
@@ -2663,11 +2645,11 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   dungeonIntroCard: {
-    backgroundColor: '#0F121E',
-    borderRadius: 20,
+    backgroundColor: Colors.bg.deepCard,
+    borderRadius: Radius.xl,
     padding: 16,
-    borderWidth: 1.5,
-    borderColor: 'rgba(0, 240, 255, 0.25)',
+    borderWidth: 1,
+    borderColor: Colors.border,
     gap: 12,
   },
   dungeonTitleRow: {
@@ -2681,10 +2663,10 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   questsTitleIconBox: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    backgroundColor: 'rgba(0, 240, 255, 0.14)',
+    width: 32,
+    height: 32,
+    borderRadius: 11,
+    backgroundColor: 'rgba(251, 101, 20, 0.14)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -2695,40 +2677,40 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(245, 158, 11, 0.15)',
     borderWidth: 1,
     borderColor: 'rgba(245, 158, 11, 0.5)',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
+    paddingHorizontal: 9,
+    paddingVertical: 4,
     borderRadius: Radius.full,
   },
   dungeonManaBadgeUnlimitedText: {
     color: '#F59E0B',
     fontSize: 9.5,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
     letterSpacing: 0.5,
   },
   dungeonManaBadgeStandard: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: 'rgba(0, 240, 255, 0.12)',
+    backgroundColor: 'rgba(251, 101, 20, 0.12)',
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.35)',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
+    borderColor: 'rgba(251, 101, 20, 0.4)',
+    paddingHorizontal: 9,
+    paddingVertical: 4,
     borderRadius: Radius.full,
   },
   dungeonManaBadgeStandardText: {
-    color: '#00F0FF',
+    color: '#FB6514',
     fontSize: 9.5,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
     letterSpacing: 0.5,
   },
   dungeonTitle: {
-    color: '#F8FAFC',
-    fontSize: 15.5,
-    fontWeight: 'bold',
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontFamily: Fonts.bold,
   },
   dungeonSubtitle: {
-    color: '#94A3B8',
+    color: Colors.text.secondary,
     fontSize: 12,
   },
   focusGrid: {
@@ -2738,40 +2720,35 @@ const styles = StyleSheet.create({
   },
   focusCard: {
     width: '48.5%',
-    backgroundColor: 'rgba(255, 255, 255, 0.025)',
-    borderRadius: 14,
+    backgroundColor: Colors.bg.card,
+    borderRadius: 16,
     padding: 12,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.06)',
+    borderColor: Colors.borderSubtle,
     gap: 4,
   },
   focusCardSelected: {
-    borderColor: '#00F0FF',
-    backgroundColor: 'rgba(0, 240, 255, 0.1)',
+    borderColor: '#FB6514',
+    backgroundColor: 'rgba(251, 101, 20, 0.12)',
   },
   focusLabel: {
-    color: '#CBD5E1',
-    fontSize: 12,
-    fontWeight: 'bold',
+    color: Colors.text.light,
+    fontSize: 12.5,
+    fontFamily: Fonts.bold,
   },
   focusLabelSelected: {
-    color: '#00F0FF',
+    color: '#FB6514',
   },
   focusDuration: {
-    color: '#64748B',
-    fontSize: 10,
+    color: Colors.text.muted,
+    fontSize: 10.5,
   },
   invokeBtn: {
-    backgroundColor: '#00F0FF',
-    borderRadius: 14,
-    paddingVertical: 13,
+    backgroundColor: '#FB6514',
+    borderRadius: Radius.full,
+    paddingVertical: 14,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#00F0FF',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 4,
   },
   loadingRow: {
     flexDirection: 'row',
@@ -2779,16 +2756,16 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   invokeBtnText: {
-    color: '#0A0A0F',
-    fontSize: 13,
-    fontWeight: 'bold',
+    color: '#010101',
+    fontSize: 13.5,
+    fontFamily: Fonts.bold,
   },
   generatedWorkoutBox: {
-    backgroundColor: '#0F121E',
-    borderRadius: 20,
+    backgroundColor: Colors.bg.deepCard,
+    borderRadius: Radius.xl,
     padding: 16,
-    borderWidth: 1.5,
-    borderColor: 'rgba(0, 240, 255, 0.3)',
+    borderWidth: 1,
+    borderColor: '#FB6514',
     gap: 12,
   },
   workoutHeaderRow: {
@@ -2797,72 +2774,71 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   workoutMainTitle: {
-    color: '#F8FAFC',
-    fontSize: 15,
-    fontWeight: 'bold',
+    color: '#FFFFFF',
+    fontSize: 15.5,
+    fontFamily: Fonts.bold,
   },
   workoutRewardText: {
-    color: '#00F0FF',
-    fontSize: 11,
-    fontWeight: 'bold',
+    color: '#FD853A',
+    fontSize: 11.5,
+    fontFamily: Fonts.bold,
     marginTop: 2,
   },
   reRollBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: 'rgba(0, 240, 255, 0.1)',
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: 'rgba(251, 101, 20, 0.14)',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.25)',
+    borderColor: 'rgba(251, 101, 20, 0.4)',
   },
   exerciseSection: {
     gap: 8,
   },
   phaseHeader: {
-    color: '#94A3B8',
-    fontSize: 11,
-    fontWeight: 'bold',
-    letterSpacing: 0.5,
+    color: Colors.text.secondary,
+    fontSize: 11.5,
+    fontFamily: Fonts.bold,
   },
   exerciseCard: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: 'rgba(255, 255, 255, 0.025)',
-    borderRadius: 14,
+    backgroundColor: Colors.bg.card,
+    borderRadius: 16,
     padding: 10,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.05)',
+    borderColor: Colors.borderSubtle,
   },
   exIndexCircle: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    backgroundColor: 'rgba(0, 240, 255, 0.15)',
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: 'rgba(251, 101, 20, 0.16)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   exIndexText: {
-    color: '#00F0FF',
-    fontSize: 10.5,
-    fontWeight: 'bold',
+    color: '#FB6514',
+    fontSize: 11,
+    fontFamily: Fonts.bold,
   },
   exThumbMini: {
     width: 52,
     height: 52,
-    borderRadius: 10,
+    borderRadius: 12,
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.25)',
+    borderColor: 'rgba(251, 101, 20, 0.35)',
   },
   exName: {
-    color: '#F8FAFC',
+    color: '#FFFFFF',
     fontSize: 12.5,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   exDetails: {
-    color: '#94A3B8',
+    color: Colors.text.secondary,
     fontSize: 10.5,
     marginTop: 2,
   },
@@ -2870,16 +2846,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: 'rgba(0, 240, 255, 0.05)',
-    borderRadius: 12,
+    backgroundColor: Colors.bg.card,
+    borderRadius: 14,
     padding: 10,
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.2)',
+    borderColor: 'rgba(251, 101, 20, 0.3)',
   },
   cortexTipText: {
     flex: 1,
-    color: '#CBD5E1',
-    fontSize: 11,
+    color: Colors.text.light,
+    fontSize: 11.5,
     lineHeight: 16,
   },
   startDungeonCircuitBtn: {
@@ -2887,27 +2863,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: '#00F0FF',
-    borderRadius: 14,
-    paddingVertical: 12,
-    shadowColor: '#00F0FF',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.35,
-    shadowRadius: 8,
-    elevation: 4,
+    backgroundColor: '#FB6514',
+    borderRadius: Radius.full,
+    paddingVertical: 14,
   },
   startDungeonCircuitText: {
-    color: '#0A0A0F',
-    fontSize: 12.5,
-    fontWeight: 'bold',
-    letterSpacing: 0.5,
+    color: '#010101',
+    fontSize: 13,
+    fontFamily: Fonts.bold,
   },
 
-  // Boss Raid / Puerta Roja (Estilo Anime Solo Leveling)
+  // Boss Raid / Puerta Roja
   bossTeaserBanner: {
-    backgroundColor: '#0F121E',
-    borderWidth: 1.5,
-    borderRadius: 18,
+    backgroundColor: Colors.bg.deepCard,
+    borderWidth: 1,
+    borderRadius: Radius.xl,
     padding: 14,
     marginBottom: 4,
   },
@@ -2965,9 +2935,9 @@ const styles = StyleSheet.create({
   },
 
   bossCard: {
-    backgroundColor: '#0D0E17',
-    borderWidth: 2,
-    borderRadius: 22,
+    backgroundColor: Colors.bg.deepCard,
+    borderWidth: 1.5,
+    borderRadius: Radius.xl,
     padding: 18,
     gap: 12,
   },
@@ -2977,30 +2947,30 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   bossTag: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
+    paddingHorizontal: 9,
+    paddingVertical: 3.5,
+    borderRadius: Radius.full,
   },
   bossTagText: {
     fontSize: 10,
-    fontWeight: 'bold',
-    letterSpacing: 0.8,
+    fontFamily: Fonts.bold,
+    letterSpacing: 0.5,
   },
   bossRewardBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: 'rgba(245, 158, 11, 0.15)',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
+    backgroundColor: 'rgba(251, 101, 20, 0.14)',
+    paddingHorizontal: 9,
+    paddingVertical: 3.5,
+    borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: 'rgba(245, 158, 11, 0.3)',
+    borderColor: 'rgba(251, 101, 20, 0.35)',
   },
   bossRewardText: {
-    color: '#F59E0B',
+    color: '#FD853A',
     fontSize: 11,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   bossHeader: {
     flexDirection: 'row',
@@ -3010,8 +2980,8 @@ const styles = StyleSheet.create({
   bossAvatarCircle: {
     width: 52,
     height: 52,
-    borderRadius: 26,
-    backgroundColor: '#161824',
+    borderRadius: 16,
+    backgroundColor: Colors.bg.card,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
@@ -3020,13 +2990,13 @@ const styles = StyleSheet.create({
     fontSize: 26,
   },
   bossName: {
-    color: '#F8FAFC',
+    color: '#FFFFFF',
     fontSize: 18,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   bossTitle: {
-    color: '#94A3B8',
-    fontSize: 11.5,
+    color: Colors.text.secondary,
+    fontSize: 12,
     marginTop: 2,
   },
   bossHpContainer: {
@@ -3038,18 +3008,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   bossHpLabel: {
-    color: '#94A3B8',
+    color: Colors.text.secondary,
     fontSize: 9.5,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
     letterSpacing: 0.8,
   },
   bossHpValue: {
     fontSize: 11,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   bossHpTrack: {
     height: 7,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: Colors.bg.elevated,
     borderRadius: 3.5,
     overflow: 'hidden',
   },
@@ -3058,15 +3028,15 @@ const styles = StyleSheet.create({
     borderRadius: 3.5,
   },
   bossLoreBox: {
-    backgroundColor: 'rgba(255, 255, 255, 0.03)',
-    borderRadius: 12,
-    padding: 10,
+    backgroundColor: Colors.bg.card,
+    borderRadius: 14,
+    padding: 12,
     borderLeftWidth: 2,
-    borderLeftColor: '#EF4444',
+    borderLeftColor: '#FB6514',
     gap: 2,
   },
   bossLore: {
-    color: '#CBD5E1',
+    color: Colors.text.light,
     fontSize: 11.5,
     lineHeight: 17,
     fontStyle: 'italic',
@@ -3077,7 +3047,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   bossStationsText: {
-    color: '#94A3B8',
+    color: Colors.text.secondary,
     fontSize: 11,
   },
   bossBattleBtn: {
@@ -3085,26 +3055,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    paddingVertical: 13,
-    borderRadius: 14,
-    shadowColor: '#EF4444',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.4,
-    shadowRadius: 8,
-    elevation: 4,
+    paddingVertical: 14,
+    borderRadius: Radius.full,
   },
   bossBattleBtnText: {
-    color: '#0A0A0F',
+    color: '#010101',
     fontSize: 13,
-    fontWeight: 'bold',
-    letterSpacing: 0.8,
+    fontFamily: Fonts.bold,
+    letterSpacing: 0.4,
   },
   bossCountdownBox: {
-    backgroundColor: '#121422',
-    borderRadius: 14,
+    backgroundColor: Colors.bg.card,
+    borderRadius: 16,
     padding: 12,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: Colors.border,
     alignItems: 'center',
   },
   bossCountdownHeader: {
@@ -3114,36 +3079,36 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   bossCountdownLabel: {
-    color: '#94A3B8',
+    color: Colors.text.secondary,
     fontSize: 10,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
     letterSpacing: 0.8,
   },
   bossCountdownClock: {
     fontSize: 22,
-    fontWeight: '900',
-    letterSpacing: 1.5,
+    fontFamily: Fonts.extrabold,
+    letterSpacing: 1.2,
     marginVertical: 2,
   },
   bossCountdownSub: {
-    color: '#64748B',
-    fontSize: 10,
+    color: Colors.text.muted,
+    fontSize: 10.5,
     marginTop: 1,
   },
   newWeekOpportunityCard: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 8,
-    backgroundColor: 'rgba(0, 240, 255, 0.06)',
-    borderRadius: 12,
-    padding: 10,
+    backgroundColor: Colors.bg.card,
+    borderRadius: 14,
+    padding: 12,
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.2)',
+    borderColor: 'rgba(251, 101, 20, 0.3)',
   },
   newWeekOpportunityText: {
     flex: 1,
-    color: '#CBD5E1',
-    fontSize: 11,
+    color: Colors.text.light,
+    fontSize: 11.5,
     lineHeight: 16,
   },
   bossDefeatedBanner: {
@@ -3151,7 +3116,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     backgroundColor: 'rgba(16, 185, 129, 0.12)',
-    borderRadius: 12,
+    borderRadius: 14,
     padding: 10,
     borderWidth: 1,
     borderColor: 'rgba(16, 185, 129, 0.35)',
@@ -3159,18 +3124,18 @@ const styles = StyleSheet.create({
   bossDefeatedBannerText: {
     flex: 1,
     color: '#10B981',
-    fontSize: 11,
-    fontWeight: '600',
+    fontSize: 11.5,
+    fontFamily: Fonts.semibold,
     lineHeight: 16,
   },
 
   // Selector de Entorno de Combate de Asalto (Casa vs Gym)
   bossLocationContainer: {
-    backgroundColor: '#0F121E',
-    borderRadius: 14,
+    backgroundColor: Colors.bg.card,
+    borderRadius: 16,
     padding: 10,
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.25)',
+    borderColor: Colors.border,
     gap: 8,
   },
   bossLocationHeaderRow: {
@@ -3179,10 +3144,10 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   bossLocationHeaderTitle: {
-    color: '#00F0FF',
+    color: '#FB6514',
     fontSize: 10,
-    fontWeight: 'bold',
-    letterSpacing: 0.8,
+    fontFamily: Fonts.bold,
+    letterSpacing: 0.6,
   },
   bossLocationSwitcherRow: {
     flexDirection: 'row',
@@ -3193,30 +3158,30 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: 'rgba(255, 255, 255, 0.03)',
-    borderRadius: 10,
+    backgroundColor: Colors.bg.deepCard,
+    borderRadius: 12,
     paddingVertical: 8,
     paddingHorizontal: 8,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: Colors.borderSubtle,
   },
   bossLocationTabActive: {
-    backgroundColor: 'rgba(0, 240, 255, 0.12)',
-    borderColor: '#00F0FF',
+    backgroundColor: 'rgba(251, 101, 20, 0.12)',
+    borderColor: '#FB6514',
   },
   bossLocationTabEmoji: {
     fontSize: 16,
   },
   bossLocationTabText: {
-    color: '#94A3B8',
+    color: Colors.text.secondary,
     fontSize: 11,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   bossLocationTabTextActive: {
-    color: '#F8FAFC',
+    color: '#FFFFFF',
   },
   bossLocationTabSub: {
-    color: '#64748B',
+    color: Colors.text.muted,
     fontSize: 8.5,
     marginTop: 1,
   },
@@ -3226,33 +3191,31 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     backgroundColor: 'rgba(16, 185, 129, 0.15)',
-    borderRadius: 14,
-    paddingVertical: 12,
+    borderRadius: Radius.full,
+    paddingVertical: 13,
     borderWidth: 1,
     borderColor: '#10B981',
   },
   bossDefeatedButtonText: {
     color: '#10B981',
-    fontSize: 13,
-    fontWeight: 'bold',
-    letterSpacing: 0.8,
+    fontSize: 12.5,
+    fontFamily: Fonts.bold,
   },
   bossLockedBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: '#1E2433',
-    borderRadius: 14,
-    paddingVertical: 12,
+    backgroundColor: Colors.bg.elevated,
+    borderRadius: Radius.full,
+    paddingVertical: 13,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
+    borderColor: Colors.border,
   },
   bossLockedBtnText: {
-    color: '#94A3B8',
+    color: Colors.text.secondary,
     fontSize: 12,
-    fontWeight: 'bold',
-    letterSpacing: 0.8,
+    fontFamily: Fonts.bold,
   },
   sectionDivider: {
     flexDirection: 'row',
@@ -3263,28 +3226,27 @@ const styles = StyleSheet.create({
   dividerLine: {
     flex: 1,
     height: 1,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: Colors.border,
   },
   dividerText: {
-    color: '#64748B',
-    fontSize: 10,
-    fontWeight: 'bold',
-    letterSpacing: 1,
+    color: Colors.text.muted,
+    fontSize: 11,
+    fontFamily: Fonts.semibold,
   },
   recoveryCardBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: '#0F121E',
-    borderWidth: 1.5,
-    borderColor: 'rgba(16, 185, 129, 0.3)',
-    borderRadius: 18,
+    backgroundColor: Colors.bg.deepCard,
+    borderWidth: 1,
+    borderColor: 'rgba(16, 185, 129, 0.35)',
+    borderRadius: Radius.xl,
     padding: 14,
   },
   recoveryCardIconBox: {
     width: 38,
     height: 38,
-    borderRadius: 19,
+    borderRadius: 12,
     backgroundColor: 'rgba(16, 185, 129, 0.15)',
     alignItems: 'center',
     justifyContent: 'center',
@@ -3292,19 +3254,19 @@ const styles = StyleSheet.create({
   recoveryCardTitle: {
     color: '#10B981',
     fontSize: 13.5,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   recoveryCardSub: {
-    color: '#94A3B8',
+    color: Colors.text.secondary,
     fontSize: 11,
     marginTop: 2,
   },
 
   smartwatchWorkoutBanner: {
-    backgroundColor: '#0F121E',
-    borderRadius: 18,
+    backgroundColor: Colors.bg.deepCard,
+    borderRadius: Radius.xl,
     padding: 14,
-    borderWidth: 1.5,
+    borderWidth: 1,
     gap: 6,
   },
   smartwatchWorkoutBannerHeader: {
@@ -3319,21 +3281,21 @@ const styles = StyleSheet.create({
   },
   smartwatchWorkoutBadgeText: {
     fontSize: 9.5,
-    fontWeight: 'bold',
-    letterSpacing: 0.8,
+    fontFamily: Fonts.bold,
+    letterSpacing: 0.6,
   },
   smartwatchWorkoutMetricsTag: {
-    color: '#94A3B8',
+    color: Colors.text.secondary,
     fontSize: 10,
-    fontWeight: '600',
+    fontFamily: Fonts.semibold,
   },
   smartwatchWorkoutTitle: {
-    color: '#F8FAFC',
+    color: '#FFFFFF',
     fontSize: 15,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   smartwatchWorkoutDiagnosis: {
-    color: '#CBD5E1',
+    color: Colors.text.light,
     fontSize: 11.5,
     lineHeight: 16,
   },
@@ -3342,30 +3304,24 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    paddingVertical: 9,
-    borderRadius: 10,
+    paddingVertical: 10,
+    borderRadius: Radius.full,
     marginTop: 4,
   },
   smartwatchWorkoutLaunchBtnText: {
-    color: '#07090E',
-    fontSize: 11,
-    fontWeight: 'bold',
-    letterSpacing: 0.5,
+    color: '#010101',
+    fontSize: 11.5,
+    fontFamily: Fonts.bold,
   },
 
   // ================= CORTEX HERO BANNER & PRESCRIPCIÓN =================
   cortexHeroBanner: {
-    backgroundColor: '#0A0F1D',
-    borderRadius: 20,
+    backgroundColor: Colors.bg.deepCard,
+    borderRadius: Radius.xl,
     padding: 16,
     borderWidth: 1.5,
-    borderColor: 'rgba(0, 240, 255, 0.4)',
+    borderColor: '#FB6514',
     gap: 12,
-    shadowColor: '#00F0FF',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.25,
-    shadowRadius: 10,
-    elevation: 4,
   },
   cortexHeroHeader: {
     flexDirection: 'row',
@@ -3378,26 +3334,26 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   cortexSystemTag: {
-    color: '#00F0FF',
+    color: '#FB6514',
     fontSize: 10.5,
-    fontWeight: 'bold',
-    letterSpacing: 0.8,
+    fontFamily: Fonts.bold,
+    letterSpacing: 0.6,
   },
   cortexRecalibratePill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: 'rgba(0, 240, 255, 0.1)',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 8,
+    backgroundColor: 'rgba(251, 101, 20, 0.12)',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.3)',
+    borderColor: 'rgba(251, 101, 20, 0.35)',
   },
   cortexRecalibratePillText: {
-    color: '#00F0FF',
-    fontSize: 10,
-    fontWeight: 'bold',
+    color: '#FB6514',
+    fontSize: 10.5,
+    fontFamily: Fonts.bold,
   },
   cortexHeroTitleRow: {
     flexDirection: 'row',
@@ -3408,28 +3364,28 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 12,
-    backgroundColor: 'rgba(0, 240, 255, 0.1)',
+    backgroundColor: Colors.bg.card,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.25)',
+    borderColor: Colors.border,
   },
   cortexHeroTitle: {
-    color: '#F8FAFC',
-    fontSize: 15,
-    fontWeight: 'bold',
+    color: '#FFFFFF',
+    fontSize: 15.5,
+    fontFamily: Fonts.bold,
   },
   cortexHeroSubtitle: {
-    color: '#94A3B8',
-    fontSize: 11,
+    color: Colors.text.secondary,
+    fontSize: 11.5,
     marginTop: 2,
   },
   cortexSpeechBox: {
-    backgroundColor: 'rgba(15, 23, 42, 0.85)',
-    borderRadius: 12,
-    padding: 10,
+    backgroundColor: Colors.bg.card,
+    borderRadius: 14,
+    padding: 11,
     borderLeftWidth: 3,
-    borderLeftColor: '#00F0FF',
+    borderLeftColor: '#FB6514',
     gap: 4,
   },
   cortexSpeechHeader: {
@@ -3438,38 +3394,36 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   cortexSpeechSender: {
-    color: '#00F0FF',
-    fontSize: 9.5,
-    fontWeight: 'bold',
-    letterSpacing: 0.6,
+    color: '#FB6514',
+    fontSize: 10,
+    fontFamily: Fonts.bold,
+    letterSpacing: 0.5,
   },
   cortexOverriddenBadge: {
-    backgroundColor: 'rgba(245, 158, 11, 0.15)',
-    paddingHorizontal: 5,
-    paddingVertical: 1,
-    borderRadius: 4,
-    borderWidth: 0.5,
-    borderColor: 'rgba(245, 158, 11, 0.4)',
+    backgroundColor: 'rgba(253, 133, 58, 0.16)',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: Radius.full,
   },
   cortexOverriddenText: {
-    color: '#F59E0B',
-    fontSize: 8,
-    fontWeight: 'bold',
+    color: '#FD853A',
+    fontSize: 8.5,
+    fontFamily: Fonts.bold,
   },
   cortexSpeechText: {
-    color: '#E2E8F0',
-    fontSize: 11.5,
+    color: Colors.text.light,
+    fontSize: 12,
     fontStyle: 'italic',
-    lineHeight: 16,
+    lineHeight: 17,
   },
   cortexPrescriptionChain: {
     flexDirection: 'row',
-    backgroundColor: '#070A14',
-    borderRadius: 12,
-    paddingVertical: 8,
+    backgroundColor: Colors.bg.card,
+    borderRadius: 14,
+    paddingVertical: 9,
     paddingHorizontal: 8,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.06)',
+    borderColor: Colors.borderSubtle,
     alignItems: 'center',
   },
   prescriptionStep: {
@@ -3479,47 +3433,41 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
   },
   prescriptionStepLabel: {
-    color: '#64748B',
-    fontSize: 8,
-    fontWeight: 'bold',
+    color: Colors.text.muted,
+    fontSize: 8.5,
+    fontFamily: Fonts.bold,
     letterSpacing: 0.5,
   },
   prescriptionStepVal: {
-    color: '#00F0FF',
-    fontSize: 10,
-    fontWeight: 'bold',
+    color: '#FB6514',
+    fontSize: 10.5,
+    fontFamily: Fonts.bold,
     textAlign: 'center',
   },
   prescriptionDivider: {
     width: 1,
     height: 18,
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    backgroundColor: Colors.border,
   },
   cortexLaunchBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: '#00F0FF',
-    paddingVertical: 11,
-    borderRadius: 12,
-    shadowColor: '#00F0FF',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.4,
-    shadowRadius: 8,
-    elevation: 4,
+    backgroundColor: '#FB6514',
+    paddingVertical: 13,
+    borderRadius: Radius.full,
   },
   cortexLaunchBtnText: {
-    color: '#07090E',
-    fontSize: 12,
-    fontWeight: '900',
-    letterSpacing: 0.6,
+    color: '#010101',
+    fontSize: 12.5,
+    fontFamily: Fonts.bold,
   },
 
   // Cabecera Catálogo de Protocolos
   catalogSectionHeader: {
     marginTop: 6,
-    gap: 2,
+    gap: 3,
   },
   catalogTitleRow: {
     flexDirection: 'row',
@@ -3527,27 +3475,24 @@ const styles = StyleSheet.create({
     gap: 7,
   },
   catalogTitleText: {
-    color: '#00F0FF',
-    fontSize: 12.5,
-    fontWeight: 'bold',
-    letterSpacing: 0.7,
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontFamily: Fonts.bold,
   },
   catalogCountBadge: {
-    backgroundColor: 'rgba(0, 240, 255, 0.12)',
-    paddingHorizontal: 6,
+    backgroundColor: 'rgba(251, 101, 20, 0.14)',
+    paddingHorizontal: 8,
     paddingVertical: 2,
-    borderRadius: 6,
-    borderWidth: 0.8,
-    borderColor: 'rgba(0, 240, 255, 0.3)',
+    borderRadius: Radius.full,
   },
   catalogCountBadgeText: {
-    color: '#00F0FF',
-    fontSize: 9,
-    fontWeight: 'bold',
+    color: '#FB6514',
+    fontSize: 9.5,
+    fontFamily: Fonts.bold,
   },
   catalogSubtitleText: {
-    color: '#94A3B8',
-    fontSize: 10.5,
+    color: Colors.text.secondary,
+    fontSize: 11.5,
   },
 
   // Modal de Re-Calibración
@@ -3557,11 +3502,11 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   recalibrateModalContent: {
-    backgroundColor: '#0B0E17',
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    backgroundColor: Colors.bg.card,
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
     borderTopWidth: 1.5,
-    borderTopColor: '#00F0FF',
+    borderTopColor: '#FB6514',
     maxHeight: '80%',
     padding: 18,
     gap: 12,
@@ -3572,18 +3517,17 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   recalibrateModalTitle: {
-    color: '#00F0FF',
-    fontSize: 13,
-    fontWeight: 'bold',
-    letterSpacing: 0.8,
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontFamily: Fonts.bold,
   },
   recalibrateCloseBtn: {
     padding: 4,
   },
   recalibrateModalDesc: {
-    color: '#94A3B8',
-    fontSize: 11.5,
-    lineHeight: 16,
+    color: Colors.text.secondary,
+    fontSize: 12,
+    lineHeight: 17,
   },
   recalibrateList: {
     maxHeight: 400,
@@ -3592,23 +3536,23 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: '#0F1322',
-    borderRadius: 12,
+    backgroundColor: Colors.bg.deepCard,
+    borderRadius: 16,
     padding: 12,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: Colors.border,
     marginBottom: 8,
   },
   recalibrateOptionEmoji: {
     fontSize: 22,
   },
   recalibrateOptionLabel: {
-    color: '#F8FAFC',
-    fontSize: 12.5,
-    fontWeight: 'bold',
+    color: '#FFFFFF',
+    fontSize: 13,
+    fontFamily: Fonts.bold,
   },
   recalibrateOptionDesc: {
-    color: '#64748B',
-    fontSize: 10.5,
+    color: Colors.text.muted,
+    fontSize: 11,
   },
 });

@@ -195,7 +195,7 @@ export function WeeklyWeightModal({
               disabled={isSubmitting}
               activeOpacity={0.85}
             >
-              <Ionicons name="checkmark-sharp" size={18} color="#0A0A0F" />
+              <Ionicons name="checkmark-sharp" size={18} color={Colors.text.inverse} />
               <Text style={styles.saveBtnText}>CALIBRAR PESO</Text>
             </TouchableOpacity>
           </View>
@@ -216,11 +216,11 @@ const styles = StyleSheet.create({
   card: {
     width: '100%',
     maxWidth: 360,
-    backgroundColor: Colors.bg.card,
+    backgroundColor: Colors.bg.deepCard,
     borderRadius: Radius.xl,
     padding: Spacing.base,
     borderWidth: 1.5,
-    borderColor: 'rgba(6, 182, 212, 0.45)',
+    borderColor: Colors.brand.primary,
     gap: Spacing.sm,
   },
   badgeRow: {
@@ -232,12 +232,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: 'rgba(6, 182, 212, 0.15)',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: Radius.sm,
+    backgroundColor: 'rgba(251, 101, 20, 0.14)',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: 'rgba(6, 182, 212, 0.35)',
+    borderColor: 'rgba(251, 101, 20, 0.4)',
   },
   badgeText: {
     color: Colors.brand.accent,
@@ -338,11 +338,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: 'rgba(6, 182, 212, 0.08)',
+    backgroundColor: Colors.bg.card,
     borderRadius: Radius.md,
     padding: Spacing.sm,
     borderWidth: 1,
-    borderColor: 'rgba(6, 182, 212, 0.3)',
+    borderColor: 'rgba(251, 101, 20, 0.35)',
   },
   cortexAdviceText: {
     flex: 1,
@@ -371,8 +371,8 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.sm,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.bg.secondary,
-    borderRadius: Radius.md,
+    backgroundColor: Colors.bg.card,
+    borderRadius: Radius.full,
     borderWidth: 1,
     borderColor: Colors.border,
   },
@@ -387,12 +387,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: Colors.brand.accent,
-    borderRadius: Radius.md,
+    backgroundColor: Colors.brand.primary,
+    borderRadius: Radius.full,
     paddingVertical: Spacing.sm,
   },
   saveBtnText: {
-    color: '#0A0A0F',
+    color: Colors.text.inverse,
     fontSize: 11,
     fontWeight: 'bold',
   },

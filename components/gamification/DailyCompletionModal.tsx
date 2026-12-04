@@ -195,7 +195,7 @@ const styles = StyleSheet.create({
   modalCard: {
     width: '100%',
     maxWidth: 380,
-    backgroundColor: '#0F1322',
+    backgroundColor: Colors.bg.deepCard,
     borderRadius: Radius.xl,
     padding: Spacing.xl,
     alignItems: 'center',

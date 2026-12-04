@@ -64,7 +64,7 @@ export function ExerciseLogbookCard({
     <View style={styles.card}>
       <View style={styles.headerRow}>
         <View style={styles.titleBadge}>
-          <Ionicons name="barbell-outline" size={13} color="#00F0FF" />
+          <Ionicons name="barbell-outline" size={13} color={Colors.brand.primary} />
           <Text style={styles.titleBadgeText}>LOGBOOK TÁCTICO • SERIE {currentSet}/{totalSets}</Text>
         </View>
 
@@ -129,7 +129,7 @@ export function ExerciseLogbookCard({
           <Ionicons
             name={isSaved ? 'checkmark-circle' : 'save-outline'}
             size={16}
-            color={isSaved ? '#10B981' : '#0A0A0F'}
+            color={isSaved ? '#10B981' : Colors.text.inverse}
           />
           <Text style={[styles.saveBtnText, isSaved && styles.saveBtnTextSuccess]}>
             {isSaved ? 'OK' : 'ANOTAR'}
@@ -142,9 +142,9 @@ export function ExerciseLogbookCard({
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#0F121E',
+    backgroundColor: Colors.bg.deepCard,
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.2)',
+    borderColor: 'rgba(251, 101, 20, 0.3)',
     borderRadius: Radius.md,
     padding: Spacing.sm,
     marginVertical: 4,
@@ -161,7 +161,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   titleBadgeText: {
-    color: '#00F0FF',
+    color: Colors.brand.primary,
     fontSize: 10,
     fontWeight: '800',
     letterSpacing: 0.5,
@@ -178,7 +178,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   noLastSessionText: {
-    color: '#64748B',
+    color: Colors.text.muted,
     fontSize: 9,
   },
   inputsRow: {
@@ -199,9 +199,9 @@ const styles = StyleSheet.create({
   stepperBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#070A14',
+    backgroundColor: Colors.bg.card,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
+    borderColor: Colors.border,
     borderRadius: Radius.sm,
     height: 36,
   },
@@ -213,7 +213,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.04)',
   },
   stepBtnText: {
-    color: '#00F0FF',
+    color: Colors.brand.primary,
     fontSize: 14,
     fontWeight: '800',
   },
@@ -226,10 +226,10 @@ const styles = StyleSheet.create({
     padding: 0,
   },
   saveBtn: {
-    backgroundColor: '#00F0FF',
+    backgroundColor: Colors.brand.primary,
     height: 36,
-    paddingHorizontal: 12,
-    borderRadius: Radius.sm,
+    paddingHorizontal: 14,
+    borderRadius: Radius.full,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -241,7 +241,7 @@ const styles = StyleSheet.create({
     borderColor: '#10B981',
   },
   saveBtnText: {
-    color: '#0A0A0F',
+    color: Colors.text.inverse,
     fontSize: 10,
     fontWeight: '900',
     letterSpacing: 0.5,

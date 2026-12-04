@@ -668,9 +668,9 @@ function QuestDetailContent({
                         transform: [{ scale: countdownScaleAnim }],
                         color:
                           preCountdown === 3
-                            ? '#00F0FF'
+                            ? Colors.brand.primary
                             : preCountdown === 2
-                            ? '#A855F7'
+                            ? Colors.brand.secondary
                             : '#10B981',
                       },
                     ]}
@@ -696,7 +696,7 @@ function QuestDetailContent({
                 onPress={executeStartCadence}
                 activeOpacity={0.8}
               >
-                <Ionicons name="flash" size={13} color="#0A0A0F" />
+                <Ionicons name="flash" size={13} color={Colors.text.inverse} />
                 <Text style={styles.countdownSkipBtnText}>Comenzar de Inmediato</Text>
               </TouchableOpacity>
             </View>
@@ -845,7 +845,7 @@ function QuestDetailContent({
         <View style={[styles.sectionCard, isBriefing && styles.sectionCardBriefing]}>
           <View style={styles.sectionTitleRow}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1 }}>
-              <Ionicons name="list" size={18} color={isBriefing ? '#00F0FF' : Colors.brand.primary} />
+              <Ionicons name="list" size={18} color={Colors.brand.primary} />
               <Text style={styles.sectionTitle}>Guía de Ejecución Táctica</Text>
               {isBriefing && (
                 <View style={styles.briefingActiveBadge}>
@@ -865,7 +865,7 @@ function QuestDetailContent({
               <Ionicons
                 name={isBriefing ? 'stop-circle' : 'volume-high'}
                 size={14}
-                color={isBriefing ? '#EF4444' : '#00F0FF'}
+                color={isBriefing ? '#EF4444' : Colors.brand.primary}
               />
               <Text style={[styles.tourBtnText, isBriefing && styles.tourBtnTextActive]}>
                 {isBriefing ? 'Detener' : 'Explicar Técnica'}
@@ -890,7 +890,7 @@ function QuestDetailContent({
                   <Ionicons
                     name={isStepActive ? 'volume-high' : 'volume-medium-outline'}
                     size={16}
-                    color={isStepActive ? '#00F0FF' : '#475569'}
+                    color={isStepActive ? Colors.brand.primary : Colors.text.muted}
                   />
                 </TouchableOpacity>
               );
@@ -981,7 +981,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   rankBadge: {
-    backgroundColor: 'rgba(124, 58, 237, 0.2)',
+    backgroundColor: 'rgba(251, 101, 20, 0.16)',
     paddingHorizontal: Spacing.sm,
     paddingVertical: 4,
     borderRadius: Radius.full,
@@ -1028,14 +1028,14 @@ const styles = StyleSheet.create({
   robotCard: {
     borderRadius: Radius.xl,
     overflow: 'hidden',
-    backgroundColor: '#0a0d16',
+    backgroundColor: Colors.bg.deepCard,
     height: 315,
     position: 'relative',
     borderWidth: 1,
-    borderColor: 'rgba(6, 182, 212, 0.4)',
-    shadowColor: Colors.brand.accent,
+    borderColor: 'rgba(251, 101, 20, 0.4)',
+    shadowColor: Colors.brand.primary,
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
+    shadowOpacity: 0.25,
     shadowRadius: 10,
     elevation: 6,
   },
@@ -1060,8 +1060,8 @@ const styles = StyleSheet.create({
   },
   laserCore: {
     height: 3,
-    backgroundColor: Colors.brand.accent,
-    shadowColor: '#00F5FF',
+    backgroundColor: Colors.brand.primary,
+    shadowColor: Colors.brand.primary,
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 1,
     shadowRadius: 8,
@@ -1080,12 +1080,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: 'rgba(10, 15, 30, 0.85)',
+    backgroundColor: 'rgba(1, 1, 1, 0.85)',
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: 'rgba(6, 182, 212, 0.4)',
+    borderColor: 'rgba(251, 101, 20, 0.4)',
   },
   statusDot: {
     width: 7,
@@ -1103,12 +1103,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: 'rgba(10, 15, 30, 0.85)',
+    backgroundColor: 'rgba(1, 1, 1, 0.85)',
     paddingHorizontal: 8,
     paddingVertical: 5,
     borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: 'rgba(124, 58, 237, 0.4)',
+    borderColor: 'rgba(251, 101, 20, 0.4)',
   },
   modelPillSpeaking: {
     borderColor: 'rgba(16, 185, 129, 0.6)',
@@ -1142,7 +1142,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   metricTagValue: {
-    color: '#38BDF8',
+    color: Colors.brand.secondary,
     fontSize: 10,
     fontWeight: 'bold',
   },
@@ -1171,7 +1171,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.xl,
     padding: Spacing.base,
     borderWidth: 1,
-    borderColor: 'rgba(6, 182, 212, 0.3)',
+    borderColor: 'rgba(251, 101, 20, 0.35)',
     gap: Spacing.md,
   },
   cadenceHeader: {
@@ -1226,19 +1226,19 @@ const styles = StyleSheet.create({
     borderColor: Colors.border,
   },
   voiceBtnActive: {
-    borderColor: Colors.brand.accent,
-    backgroundColor: 'rgba(6, 182, 212, 0.15)',
+    borderColor: Colors.brand.primary,
+    backgroundColor: 'rgba(251, 101, 20, 0.16)',
   },
   cadenceToggleBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: 'rgba(6, 182, 212, 0.15)',
+    backgroundColor: 'rgba(251, 101, 20, 0.16)',
     paddingHorizontal: Spacing.md,
     paddingVertical: 8,
-    borderRadius: Radius.md,
+    borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: Colors.brand.accent,
+    borderColor: Colors.brand.primary,
   },
   cadenceToggleBtnActive: {
     backgroundColor: Colors.brand.primary,
@@ -1266,11 +1266,11 @@ const styles = StyleSheet.create({
 
   // Panel Holográfico de Cuenta Atrás Táctica de 3 Segundos
   countdownBox: {
-    backgroundColor: 'rgba(10, 10, 15, 0.95)',
+    backgroundColor: Colors.bg.deepCard,
     borderRadius: Radius.lg,
     padding: Spacing.lg,
     borderWidth: 1.5,
-    borderColor: 'rgba(0, 240, 255, 0.35)',
+    borderColor: Colors.brand.primary,
     alignItems: 'center',
     marginVertical: Spacing.xs,
   },
@@ -1285,15 +1285,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: 'rgba(0, 240, 255, 0.1)',
+    backgroundColor: 'rgba(251, 101, 20, 0.14)',
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.4)',
+    borderColor: 'rgba(251, 101, 20, 0.45)',
   },
   countdownSystemText: {
-    color: '#00F0FF',
+    color: Colors.brand.primary,
     fontSize: 10,
     fontWeight: 'bold',
     letterSpacing: 1,
@@ -1314,25 +1314,25 @@ const styles = StyleSheet.create({
     height: 110,
     borderRadius: 55,
     borderWidth: 3,
-    borderColor: '#00F0FF',
-    backgroundColor: 'rgba(0, 240, 255, 0.08)',
+    borderColor: Colors.brand.primary,
+    backgroundColor: 'rgba(251, 101, 20, 0.1)',
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#00F0FF',
+    shadowColor: Colors.brand.primary,
     shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.6,
+    shadowOpacity: 0.5,
     shadowRadius: 16,
     elevation: 8,
   },
   countdownRingCyan: {
-    borderColor: '#00F0FF',
-    shadowColor: '#00F0FF',
-    backgroundColor: 'rgba(0, 240, 255, 0.08)',
+    borderColor: Colors.brand.primary,
+    shadowColor: Colors.brand.primary,
+    backgroundColor: 'rgba(251, 101, 20, 0.1)',
   },
   countdownRingViolet: {
-    borderColor: '#A855F7',
-    shadowColor: '#A855F7',
-    backgroundColor: 'rgba(168, 85, 247, 0.08)',
+    borderColor: Colors.brand.secondary,
+    shadowColor: Colors.brand.secondary,
+    backgroundColor: 'rgba(253, 133, 58, 0.1)',
   },
   countdownRingEmerald: {
     borderColor: '#10B981',
@@ -1364,13 +1364,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: Colors.brand.accent,
+    backgroundColor: Colors.brand.primary,
     paddingHorizontal: Spacing.md,
     paddingVertical: 9,
-    borderRadius: Radius.md,
+    borderRadius: Radius.full,
   },
   countdownSkipBtnText: {
-    color: '#0A0A0F',
+    color: Colors.text.inverse,
     fontSize: 12,
     fontWeight: 'bold',
     letterSpacing: 0.5,
@@ -1388,12 +1388,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   phaseStepBoxActive: {
-    borderColor: Colors.brand.accent,
-    backgroundColor: 'rgba(6, 182, 212, 0.2)',
+    borderColor: Colors.brand.primary,
+    backgroundColor: 'rgba(251, 101, 20, 0.18)',
   },
   phaseStepBoxActiveHold: {
-    borderColor: Colors.brand.primary,
-    backgroundColor: 'rgba(124, 58, 237, 0.2)',
+    borderColor: Colors.brand.secondary,
+    backgroundColor: 'rgba(253, 133, 58, 0.18)',
   },
   phaseStepBoxActiveUp: {
     borderColor: '#10B981',
@@ -1431,16 +1431,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 3,
     marginTop: 4,
-    backgroundColor: 'rgba(6, 182, 212, 0.25)',
+    backgroundColor: 'rgba(251, 101, 20, 0.22)',
     paddingHorizontal: 8,
     paddingVertical: 2,
-    borderRadius: Radius.sm,
+    borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: Colors.brand.accent,
+    borderColor: Colors.brand.primary,
   },
   countdownBadgeHold: {
-    backgroundColor: 'rgba(124, 58, 237, 0.25)',
-    borderColor: Colors.brand.primary,
+    backgroundColor: 'rgba(253, 133, 58, 0.22)',
+    borderColor: Colors.brand.secondary,
   },
   countdownBadgeUp: {
     backgroundColor: 'rgba(16, 185, 129, 0.25)',
@@ -1515,15 +1515,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: 'rgba(0, 240, 255, 0.15)',
+    backgroundColor: 'rgba(251, 101, 20, 0.14)',
     paddingHorizontal: 8,
     paddingVertical: 2,
-    borderRadius: Radius.sm,
+    borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: '#00F0FF',
+    borderColor: Colors.brand.primary,
   },
   briefingActiveText: {
-    color: '#00F0FF',
+    color: Colors.brand.primary,
     fontSize: 9,
     fontWeight: 'bold',
   },
@@ -1531,11 +1531,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: 'rgba(0, 240, 255, 0.12)',
+    backgroundColor: 'rgba(251, 101, 20, 0.12)',
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.4)',
-    paddingHorizontal: 9,
-    paddingVertical: 4,
+    borderColor: 'rgba(251, 101, 20, 0.45)',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
     borderRadius: Radius.full,
   },
   tourBtnActive: {
@@ -1543,7 +1543,7 @@ const styles = StyleSheet.create({
     borderColor: '#EF4444',
   },
   tourBtnText: {
-    color: '#00F0FF',
+    color: Colors.brand.primary,
     fontSize: 11,
     fontWeight: 'bold',
   },
@@ -1567,12 +1567,12 @@ const styles = StyleSheet.create({
     marginTop: Spacing.xs,
   },
   muscleBadge: {
-    backgroundColor: 'rgba(6, 182, 212, 0.15)',
+    backgroundColor: 'rgba(251, 101, 20, 0.14)',
     paddingHorizontal: Spacing.sm,
     paddingVertical: 4,
-    borderRadius: Radius.sm,
+    borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: 'rgba(6, 182, 212, 0.3)',
+    borderColor: 'rgba(251, 101, 20, 0.35)',
   },
   muscleText: {
     color: Colors.brand.accent,
@@ -1593,8 +1593,8 @@ const styles = StyleSheet.create({
     borderColor: Colors.border,
   },
   xpParamCard: {
-    borderColor: 'rgba(124, 58, 237, 0.4)',
-    backgroundColor: 'rgba(124, 58, 237, 0.1)',
+    borderColor: 'rgba(251, 101, 20, 0.45)',
+    backgroundColor: 'rgba(251, 101, 20, 0.1)',
   },
   paramLabel: {
     color: Colors.text.muted,
@@ -1652,24 +1652,24 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
   stepItemActive: {
-    backgroundColor: 'rgba(0, 240, 255, 0.08)',
+    backgroundColor: 'rgba(251, 101, 20, 0.1)',
     borderRadius: Radius.md,
     padding: 6,
     marginHorizontal: -6,
   },
   stepNumberBadgeActive: {
-    backgroundColor: '#00F0FF',
+    backgroundColor: Colors.brand.primary,
   },
   stepTextActive: {
-    color: '#00F0FF',
+    color: Colors.brand.primary,
     fontWeight: 'bold',
   },
   cortexCard: {
-    backgroundColor: 'rgba(6, 182, 212, 0.08)',
+    backgroundColor: Colors.bg.deepCard,
     borderRadius: Radius.xl,
     padding: Spacing.base,
-    borderWidth: 1,
-    borderColor: 'rgba(6, 182, 212, 0.3)',
+    borderWidth: 1.5,
+    borderColor: Colors.brand.primary,
     gap: Spacing.sm,
   },
   cortexHeader: {

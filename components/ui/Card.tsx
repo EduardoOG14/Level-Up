@@ -5,7 +5,7 @@ import { Colors, Radius, Spacing } from '../../constants/theme';
 interface CardProps {
   children: React.ReactNode;
   style?: ViewStyle;
-  variant?: 'default' | 'elevated' | 'outlined';
+  variant?: 'default' | 'elevated' | 'deep' | 'outlined';
 }
 
 export function Card({ children, style, variant = 'default' }: CardProps) {
@@ -23,13 +23,22 @@ const styles = StyleSheet.create({
   },
   default: {
     backgroundColor: Colors.bg.card,
+    borderWidth: 1,
+    borderColor: Colors.border,
   },
   elevated: {
     backgroundColor: Colors.bg.elevated,
+    borderWidth: 1,
+    borderColor: Colors.borderSubtle,
+  },
+  deep: {
+    backgroundColor: Colors.bg.deepCard,
+    borderWidth: 1,
+    borderColor: Colors.borderSubtle,
   },
   outlined: {
-    backgroundColor: 'transparent',
+    backgroundColor: Colors.bg.deepCard,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: Colors.brand.primary,
   },
 });

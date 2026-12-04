@@ -553,9 +553,9 @@ export function getAdaptedPlansForUser(
       let suitabilityScore = 50;
       let statusBadge = {
         text: '⚡ PLAN DISPONIBLE',
-        color: '#94A3B8',
-        borderColor: '#475569',
-        bgColor: 'rgba(71, 85, 105, 0.15)',
+        color: '#A6AFBE',
+        borderColor: '#2A2A2E',
+        bgColor: 'rgba(166, 175, 190, 0.12)',
         isRecommended: false,
         isLocked: false,
       };
@@ -582,9 +582,9 @@ export function getAdaptedPlansForUser(
           suitabilityScore += 50;
           statusBadge = {
             text: '⚡ CALIBRADO A TU RANGO (E-RANK)',
-            color: '#00F0FF',
-            borderColor: '#00F0FF',
-            bgColor: 'rgba(0, 240, 255, 0.12)',
+            color: '#FB6514',
+            borderColor: '#FB6514',
+            bgColor: 'rgba(251, 101, 20, 0.14)',
             isRecommended: true,
             isLocked: false,
           };
@@ -592,9 +592,9 @@ export function getAdaptedPlansForUser(
           suitabilityScore += 20;
           statusBadge = {
             text: '⚔️ DESAFÍO DE ASCENSO (RANGO D)',
-            color: '#A855F7',
-            borderColor: '#A855F7',
-            bgColor: 'rgba(168, 85, 247, 0.12)',
+            color: '#FD853A',
+            borderColor: '#FD853A',
+            bgColor: 'rgba(253, 133, 58, 0.14)',
             isRecommended: false,
             isLocked: false,
           };
@@ -616,9 +616,9 @@ export function getAdaptedPlansForUser(
           suitabilityScore += 50;
           statusBadge = {
             text: '⚡ CALIBRADO A TU RANGO (D-RANK)',
-            color: '#00F0FF',
-            borderColor: '#00F0FF',
-            bgColor: 'rgba(0, 240, 255, 0.12)',
+            color: '#FB6514',
+            borderColor: '#FB6514',
+            bgColor: 'rgba(251, 101, 20, 0.14)',
             isRecommended: true,
             isLocked: false,
           };
@@ -650,9 +650,9 @@ export function getAdaptedPlansForUser(
           suitabilityScore += 45;
           statusBadge = {
             text: `⚡ CALIBRADO A TU RANGO (${userRank.name})`,
-            color: '#00F0FF',
-            borderColor: '#00F0FF',
-            bgColor: 'rgba(0, 240, 255, 0.12)',
+            color: '#FB6514',
+            borderColor: '#FB6514',
+            bgColor: 'rgba(251, 101, 20, 0.14)',
             isRecommended: true,
             isLocked: false,
           };
@@ -674,9 +674,9 @@ export function getAdaptedPlansForUser(
           suitabilityScore += 60;
           statusBadge = {
             text: '👑 CALIBRADO PARA MONARCA (RANGO S)',
-            color: '#9333EA',
-            borderColor: '#9333EA',
-            bgColor: 'rgba(147, 51, 234, 0.16)',
+            color: '#FB6514',
+            borderColor: '#FB6514',
+            bgColor: 'rgba(251, 101, 20, 0.16)',
             isRecommended: true,
             isLocked: false,
           };
@@ -684,9 +684,9 @@ export function getAdaptedPlansForUser(
           suitabilityScore -= 20;
           statusBadge = {
             text: '✓ RANGO SUPERADO',
-            color: '#64748B',
-            borderColor: '#475569',
-            bgColor: 'rgba(71, 85, 105, 0.15)',
+            color: '#98A2B3',
+            borderColor: '#33363F',
+            bgColor: 'rgba(51, 54, 63, 0.25)',
             isRecommended: false,
             isLocked: false,
           };
@@ -710,9 +710,9 @@ export function getAdaptedPlansForUser(
           suitabilityScore -= 30;
           statusBadge = {
             text: '🏠 ADAPTADO A PESO CORPORAL (CASA)',
-            color: '#06B6D4',
-            borderColor: '#06B6D4',
-            bgColor: 'rgba(6, 182, 212, 0.12)',
+            color: '#FD853A',
+            borderColor: '#FD853A',
+            bgColor: 'rgba(253, 133, 58, 0.12)',
             isRecommended: false,
             isLocked: false,
           };

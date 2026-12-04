@@ -167,7 +167,7 @@ export function PlanAlarmModal({ visible, onClose }: PlanAlarmModalProps) {
               <Switch
                 value={enabled}
                 onValueChange={setEnabled}
-                trackColor={{ false: Colors.bg.elevated, true: '#06B6D4' }}
+                trackColor={{ false: Colors.bg.elevated, true: Colors.brand.primary }}
                 thumbColor={enabled ? '#FFFFFF' : Colors.text.muted}
               />
             </View>
@@ -256,7 +256,7 @@ export function PlanAlarmModal({ visible, onClose }: PlanAlarmModalProps) {
               <Switch
                 value={hydration}
                 onValueChange={setHydration}
-                trackColor={{ false: Colors.bg.elevated, true: '#38BDF8' }}
+                trackColor={{ false: Colors.bg.elevated, true: Colors.brand.primary }}
                 thumbColor={hydration ? '#FFFFFF' : Colors.text.muted}
               />
             </View>
@@ -309,13 +309,13 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   modalCard: {
-    backgroundColor: Colors.bg.secondary,
+    backgroundColor: Colors.bg.deepCard,
     borderTopLeftRadius: Radius.xl,
     borderTopRightRadius: Radius.xl,
     padding: Spacing.base,
     maxHeight: '85%',
     borderWidth: 1,
-    borderColor: 'rgba(6, 182, 212, 0.3)',
+    borderColor: Colors.border,
   },
   header: {
     flexDirection: 'row',
@@ -332,7 +332,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   subtitle: {
-    color: '#38BDF8',
+    color: Colors.brand.primary,
     fontSize: Fonts.sizes.xs,
     marginTop: 2,
   },
@@ -381,7 +381,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.lg,
     paddingVertical: Spacing.md,
     borderWidth: 1,
-    borderColor: 'rgba(6, 182, 212, 0.25)',
+    borderColor: Colors.border,
   },
   timeBox: {
     alignItems: 'center',
@@ -391,7 +391,7 @@ const styles = StyleSheet.create({
     padding: 6,
   },
   arrowText: {
-    color: '#06B6D4',
+    color: Colors.brand.primary,
     fontSize: 14,
   },
   timeDigit: {
@@ -401,7 +401,7 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
   },
   colon: {
-    color: '#06B6D4',
+    color: Colors.brand.primary,
     fontSize: 32,
     fontWeight: 'bold',
     marginHorizontal: 10,
@@ -420,8 +420,8 @@ const styles = StyleSheet.create({
     borderColor: Colors.border,
   },
   quickHourBtnActive: {
-    backgroundColor: 'rgba(6, 182, 212, 0.2)',
-    borderColor: '#06B6D4',
+    backgroundColor: 'rgba(251, 101, 20, 0.16)',
+    borderColor: Colors.brand.primary,
   },
   quickHourText: {
     color: Colors.text.secondary,
@@ -429,7 +429,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   quickHourTextActive: {
-    color: '#38BDF8',
+    color: Colors.brand.primary,
     fontWeight: 'bold',
   },
   subLabel: {
@@ -471,16 +471,16 @@ const styles = StyleSheet.create({
     marginVertical: Spacing.xs,
   },
   testBtn: {
-    backgroundColor: 'rgba(6, 182, 212, 0.15)',
-    borderRadius: Radius.md,
+    backgroundColor: 'rgba(251, 101, 20, 0.14)',
+    borderRadius: Radius.full,
     paddingVertical: Spacing.md,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(6, 182, 212, 0.4)',
+    borderColor: 'rgba(251, 101, 20, 0.45)',
     marginTop: Spacing.xs,
   },
   testBtnText: {
-    color: '#38BDF8',
+    color: Colors.brand.primary,
     fontSize: Fonts.sizes.sm,
     fontWeight: '600',
   },
@@ -494,7 +494,7 @@ const styles = StyleSheet.create({
   cancelBtn: {
     flex: 1,
     backgroundColor: Colors.bg.card,
-    borderRadius: Radius.md,
+    borderRadius: Radius.full,
     paddingVertical: Spacing.base,
     alignItems: 'center',
   },
@@ -504,13 +504,13 @@ const styles = StyleSheet.create({
   },
   saveBtn: {
     flex: 2,
-    backgroundColor: '#06B6D4',
-    borderRadius: Radius.md,
+    backgroundColor: Colors.brand.primary,
+    borderRadius: Radius.full,
     paddingVertical: Spacing.base,
     alignItems: 'center',
   },
   saveText: {
-    color: '#0A0A0F',
+    color: Colors.text.inverse,
     fontWeight: 'bold',
     fontSize: Fonts.sizes.base,
   },

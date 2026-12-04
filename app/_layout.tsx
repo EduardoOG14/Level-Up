@@ -5,6 +5,15 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { Platform, BackHandler, ToastAndroid } from 'react-native';
 import { NavigationBar } from 'expo-navigation-bar';
 import { SafeAreaProvider, initialWindowMetrics } from 'react-native-safe-area-context';
+import {
+  useFonts,
+  Inter_300Light,
+  Inter_400Regular,
+  Inter_500Medium,
+  Inter_600SemiBold,
+  Inter_700Bold,
+  Inter_800ExtraBold,
+} from '@expo-google-fonts/inter';
 import { useUserStore } from '../stores/userStore';
 import { useUpdateStore } from '../stores/updateStore';
 import { UpdateModal } from '../components/system/UpdateModal';
@@ -12,6 +21,14 @@ import { Colors } from '../constants/theme';
 import { setupNotificationChannels } from '../services/notifications';
 
 export default function RootLayout() {
+  useFonts({
+    Inter_300Light,
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
+    Inter_800ExtraBold,
+  });
   const { loadLocalUser } = useUserStore();
   const { checkUpdate } = useUpdateStore();
   const pathname = usePathname();

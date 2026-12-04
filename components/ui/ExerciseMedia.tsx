@@ -89,7 +89,7 @@ export function ExerciseMedia({
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#040711',
+    backgroundColor: Colors.bg.deepCard,
     overflow: 'hidden',
     position: 'relative',
     alignItems: 'center',
@@ -102,11 +102,11 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(4, 7, 17, 0.4)',
   },
   placeholderBox: {
-    backgroundColor: '#0A0E1A',
+    backgroundColor: Colors.bg.deepCard,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.2)',
+    borderColor: Colors.border,
   },
   placeholderEmoji: {
     fontSize: 28,

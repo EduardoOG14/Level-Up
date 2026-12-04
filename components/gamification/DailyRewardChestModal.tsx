@@ -112,10 +112,10 @@ export function DailyRewardChestModal({
           {/* Header */}
           <View style={styles.headerRow}>
             <View style={styles.systemTag}>
-              <Text style={styles.systemTagText}>[ SUMINISTROS DEL SISTEMA ]</Text>
+              <Text style={styles.systemTagText}>Suministros del Sistema</Text>
             </View>
             <TouchableOpacity onPress={onClose} style={styles.closeBtn} activeOpacity={0.7}>
-              <Ionicons name="close" size={20} color="#94A3B8" />
+              <Ionicons name="close" size={20} color={Colors.text.secondary} />
             </TouchableOpacity>
           </View>
 
@@ -154,8 +154,8 @@ export function DailyRewardChestModal({
           {isOpened ? (
             <View style={styles.adviceBox}>
               <View style={styles.adviceHeaderRow}>
-                <Ionicons name="sparkles" size={14} color="#00F0FF" />
-                <Text style={styles.adviceHeaderLabel}>DIRECTIVA BIOMECÁNICA CORTEX</Text>
+                <Ionicons name="sparkles" size={14} color={Colors.brand.primary} />
+                <Text style={styles.adviceHeaderLabel}>Directiva Biomecánica CORTEX</Text>
               </View>
               <Text style={styles.adviceText}>{selectedQuote}</Text>
             </View>
@@ -168,8 +168,8 @@ export function DailyRewardChestModal({
               onPress={onClose}
               activeOpacity={0.85}
             >
-              <Ionicons name="checkmark-done" size={18} color="#0A0A0F" />
-              <Text style={styles.actionBtnDoneText}>REGRESAR AL CENTRO DE MANDO</Text>
+              <Ionicons name="checkmark-done" size={18} color={Colors.text.inverse} />
+              <Text style={styles.actionBtnDoneText}>Regresar al Centro de Mando</Text>
             </TouchableOpacity>
           ) : (
             <TouchableOpacity
@@ -177,8 +177,8 @@ export function DailyRewardChestModal({
               onPress={handleOpenChest}
               activeOpacity={0.85}
             >
-              <Ionicons name="key-outline" size={18} color="#0A0A0F" />
-              <Text style={styles.actionBtnOpenText}>ABRIR COFRE (+50 XP)</Text>
+              <Ionicons name="key-outline" size={18} color={Colors.text.inverse} />
+              <Text style={styles.actionBtnOpenText}>Abrir Cofre (+50 XP)</Text>
             </TouchableOpacity>
           )}
         </Animated.View>
@@ -198,14 +198,14 @@ const styles = StyleSheet.create({
   modalCard: {
     width: '100%',
     maxWidth: 380,
-    backgroundColor: '#0F121E',
+    backgroundColor: Colors.bg.deepCard,
     borderRadius: Radius.xl,
     padding: Spacing.xl,
     borderWidth: 1.5,
-    borderColor: 'rgba(0, 240, 255, 0.4)',
+    borderColor: Colors.brand.primary,
     alignItems: 'center',
-    shadowColor: '#00F0FF',
-    shadowOpacity: 0.25,
+    shadowColor: Colors.brand.primary,
+    shadowOpacity: 0.2,
     shadowRadius: 20,
     elevation: 8,
   },
@@ -217,16 +217,16 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.md,
   },
   systemTag: {
-    backgroundColor: 'rgba(0, 240, 255, 0.1)',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: Radius.sm,
+    backgroundColor: 'rgba(251, 101, 20, 0.14)',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: Radius.full,
   },
   systemTagText: {
-    color: '#00F0FF',
-    fontSize: 10,
-    fontWeight: '900',
-    letterSpacing: 0.5,
+    color: Colors.brand.primary,
+    fontSize: 11,
+    fontWeight: '800',
+    letterSpacing: 0.3,
   },
   closeBtn: {
     padding: 4,
@@ -244,7 +244,7 @@ const styles = StyleSheet.create({
     width: 120,
     height: 120,
     borderRadius: 60,
-    backgroundColor: 'rgba(0, 240, 255, 0.2)',
+    backgroundColor: 'rgba(251, 101, 20, 0.2)',
   },
   chestTouch: {
     alignItems: 'center',
@@ -254,14 +254,14 @@ const styles = StyleSheet.create({
     fontSize: 72,
   },
   title: {
-    color: '#F8FAFC',
+    color: Colors.text.primary,
     fontSize: 18,
     fontWeight: '900',
     textAlign: 'center',
-    letterSpacing: 0.3,
+    letterSpacing: 0.2,
   },
   subtitle: {
-    color: '#94A3B8',
+    color: Colors.text.secondary,
     fontSize: 12,
     textAlign: 'center',
     marginTop: 4,
@@ -269,9 +269,9 @@ const styles = StyleSheet.create({
   },
   adviceBox: {
     width: '100%',
-    backgroundColor: 'rgba(0, 240, 255, 0.05)',
+    backgroundColor: Colors.bg.card,
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.2)',
+    borderColor: 'rgba(251, 101, 20, 0.3)',
     borderRadius: Radius.md,
     padding: Spacing.md,
     marginBottom: Spacing.lg,
@@ -283,35 +283,34 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   adviceHeaderLabel: {
-    color: '#00F0FF',
-    fontSize: 10,
+    color: Colors.brand.primary,
+    fontSize: 11,
     fontWeight: '800',
-    letterSpacing: 0.5,
+    letterSpacing: 0.2,
   },
   adviceText: {
-    color: '#CBD5E1',
+    color: Colors.text.light,
     fontSize: 12,
     lineHeight: 17,
   },
   actionBtnOpen: {
     width: '100%',
-    backgroundColor: '#00F0FF',
+    backgroundColor: Colors.brand.primary,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    paddingVertical: 13,
-    borderRadius: Radius.lg,
-    shadowColor: '#00F0FF',
-    shadowOpacity: 0.3,
+    paddingVertical: 14,
+    borderRadius: Radius.full,
+    shadowColor: Colors.brand.primary,
+    shadowOpacity: 0.28,
     shadowRadius: 10,
     elevation: 4,
   },
   actionBtnOpenText: {
-    color: '#0A0A0F',
-    fontSize: 13,
-    fontWeight: '900',
-    letterSpacing: 0.5,
+    color: Colors.text.inverse,
+    fontSize: 14,
+    fontWeight: '800',
   },
   actionBtnDone: {
     width: '100%',
@@ -320,13 +319,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    paddingVertical: 13,
-    borderRadius: Radius.lg,
+    paddingVertical: 14,
+    borderRadius: Radius.full,
   },
   actionBtnDoneText: {
-    color: '#0A0A0F',
-    fontSize: 12,
-    fontWeight: '900',
-    letterSpacing: 0.5,
+    color: Colors.text.inverse,
+    fontSize: 13,
+    fontWeight: '800',
   },
 });

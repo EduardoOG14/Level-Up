@@ -310,7 +310,7 @@ export default function HomeScreen() {
 
   const borderPulse = pulseAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: ['rgba(0, 240, 255, 0.25)', 'rgba(0, 240, 255, 0.65)'],
+    outputRange: ['rgba(251, 101, 20, 0.25)', 'rgba(251, 101, 20, 0.65)'],
   });
 
   const {
@@ -769,8 +769,7 @@ export default function HomeScreen() {
         <View style={styles.systemHeader}>
           <View style={styles.systemBadgeRow}>
             <Animated.View style={[styles.systemLiveDot, { transform: [{ scale: liveScale }] }]} />
-            <Text style={styles.systemBadgeTag}>[ SISTEMA: ESTADO DEL CAZADOR ]</Text>
-            <Text style={styles.systemBadgeSub}>CORTEX V1.0</Text>
+            <Text style={styles.systemBadgeTag}>Estado del Cazador</Text>
           </View>
 
           {/* Acciones Rápidas del Cazador: CORTEX Bubble, Cofre Diario y Audio Mute */}
@@ -793,7 +792,7 @@ export default function HomeScreen() {
               <Ionicons
                 name="chatbubble-ellipses"
                 size={13}
-                color={showCortexBubble ? '#0A0A0F' : '#00F0FF'}
+                color={showCortexBubble ? '#010101' : '#FB6514'}
               />
               <Text
                 style={[
@@ -836,7 +835,7 @@ export default function HomeScreen() {
               <Ionicons
                 name={isSoundMuted ? 'volume-mute' : 'volume-high'}
                 size={15}
-                color={isSoundMuted ? '#64748B' : '#00F0FF'}
+                color={isSoundMuted ? '#6F6F6F' : '#FB6514'}
               />
             </TouchableOpacity>
           </View>
@@ -956,9 +955,9 @@ export default function HomeScreen() {
           <View style={styles.questsHeader}>
             <View style={styles.questsTitleWrapper}>
               <View style={styles.questsTitleIconBox}>
-                <Ionicons name="shield-checkmark" size={18} color="#00F0FF" />
+                <Ionicons name="shield-checkmark" size={18} color="#FB6514" />
               </View>
-              <Text style={styles.questsTitle}>[ DIRECTIVAS DE MISIÓN DIARIA ]</Text>
+              <Text style={styles.questsTitle}>Misiones Diarias</Text>
               <View
                 style={[
                   styles.questProgressBadge,
@@ -1012,7 +1011,7 @@ export default function HomeScreen() {
           {/* Lista de Misiones */}
           {loadingQuests ? (
             <View style={styles.questsLoadingBox}>
-              <ActivityIndicator color="#00F0FF" size="small" />
+              <ActivityIndicator color="#FB6514" size="small" />
               <Text style={styles.questsLoadingText}>Sincronizando directivas con CORTEX...</Text>
             </View>
           ) : (
@@ -1038,7 +1037,7 @@ export default function HomeScreen() {
                       ]}
                     >
                       {quest.completed ? (
-                        <Ionicons name="checkmark" size={18} color="#0A0A0F" />
+                        <Ionicons name="checkmark" size={18} color="#010101" />
                       ) : (
                         <View style={styles.questCheckInnerRing} />
                       )}
@@ -1096,7 +1095,7 @@ export default function HomeScreen() {
                       <Ionicons
                         name="information-circle-outline"
                         size={20}
-                        color={quest.completed ? '#64748B' : '#00F0FF'}
+                        color={quest.completed ? '#6F6F6F' : '#FB6514'}
                       />
                     </TouchableOpacity>
                   </TouchableOpacity>
@@ -1127,14 +1126,14 @@ export default function HomeScreen() {
           >
             <View style={styles.telemetryCardTop}>
               <View style={styles.telemetryIconContainerWater}>
-                <Ionicons name="water" size={18} color="#00F0FF" />
+                <Ionicons name="water" size={18} color="#FB6514" />
               </View>
               <View style={styles.telemetryTagWater}>
                 <Text style={styles.telemetryTagWaterText}>{waterProgress}%</Text>
               </View>
             </View>
 
-            <Text style={styles.telemetryCardLabel}>[ HIDRATACIÓN ]</Text>
+            <Text style={styles.telemetryCardLabel}>Hidratación</Text>
 
             <View style={styles.telemetryMetricRow}>
               <Text style={styles.telemetryPrimaryValue}>{currentMl.toLocaleString()}</Text>
@@ -1157,7 +1156,7 @@ export default function HomeScreen() {
                 }}
                 activeOpacity={0.7}
               >
-                <Ionicons name="water-outline" size={12} color="#00F0FF" />
+                <Ionicons name="water-outline" size={12} color="#FB6514" />
                 <Text style={styles.hydrationChipText}>+250 ml</Text>
               </TouchableOpacity>
 
@@ -1171,7 +1170,7 @@ export default function HomeScreen() {
                 }}
                 activeOpacity={0.7}
               >
-                <Ionicons name="flask-outline" size={12} color="#00F0FF" />
+                <Ionicons name="flask-outline" size={12} color="#FB6514" />
                 <Text style={styles.hydrationChipText}>+500 ml</Text>
               </TouchableOpacity>
             </View>
@@ -1195,7 +1194,7 @@ export default function HomeScreen() {
               </View>
             </View>
 
-            <Text style={styles.telemetryCardLabel}>[ BIO-NEXO SMARTWATCH ]</Text>
+            <Text style={styles.telemetryCardLabel}>Bio-Nexo Reloj</Text>
 
             {isWatchConnected ? (
               <>
@@ -1301,7 +1300,7 @@ export default function HomeScreen() {
 
               {/* Footer con llamada a la acción */}
               <View style={styles.floatingBubbleFooter}>
-                <Ionicons name="chatbubbles-outline" size={12} color="#00F0FF" />
+                <Ionicons name="chatbubbles-outline" size={12} color="#FB6514" />
                 <Text style={styles.floatingBubbleHint}>Toca para abrir Tutor ›</Text>
               </View>
             </TouchableOpacity>
@@ -1408,53 +1407,53 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#0F121E',
+    backgroundColor: Colors.bg.deepCard,
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.35)',
+    borderColor: 'rgba(251, 101, 20, 0.45)',
     borderRadius: Radius.full,
-    paddingHorizontal: 8,
+    paddingHorizontal: 10,
     paddingVertical: 5,
   },
   systemCortexBtnActive: {
-    backgroundColor: '#00F0FF',
-    borderColor: '#00F0FF',
+    backgroundColor: '#FB6514',
+    borderColor: '#FB6514',
   },
   systemCortexBtnText: {
-    color: '#00F0FF',
-    fontSize: 10,
-    fontWeight: '800',
+    color: '#FB6514',
+    fontSize: 10.5,
+    fontFamily: Fonts.bold,
     letterSpacing: 0.3,
   },
   systemCortexBtnTextActive: {
-    color: '#0A0A0F',
+    color: '#010101',
   },
   systemChestBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#0F121E',
+    backgroundColor: Colors.bg.deepCard,
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.3)',
+    borderColor: 'rgba(251, 101, 20, 0.4)',
     borderRadius: Radius.full,
-    paddingHorizontal: 9,
+    paddingHorizontal: 10,
     paddingVertical: 5,
   },
   systemChestBtnClaimed: {
-    borderColor: 'rgba(16, 185, 129, 0.3)',
+    borderColor: 'rgba(16, 185, 129, 0.35)',
   },
   systemChestBtnEmoji: {
     fontSize: 12,
   },
   systemChestBtnText: {
-    color: '#00F0FF',
-    fontSize: 10,
-    fontWeight: '800',
+    color: '#FD853A',
+    fontSize: 10.5,
+    fontFamily: Fonts.bold,
     letterSpacing: 0.3,
   },
   systemAudioToggleBtn: {
-    backgroundColor: '#0F121E',
+    backgroundColor: Colors.bg.deepCard,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
+    borderColor: Colors.border,
     borderRadius: Radius.full,
     padding: 6,
     justifyContent: 'center',
@@ -1471,24 +1470,24 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 4,
-    backgroundColor: 'rgba(0, 240, 255, 0.08)',
+    backgroundColor: 'rgba(251, 101, 20, 0.1)',
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.25)',
-    borderRadius: Radius.sm,
-    paddingVertical: 4,
+    borderColor: 'rgba(251, 101, 20, 0.35)',
+    borderRadius: Radius.full,
+    paddingVertical: 5,
   },
   hydrationChipText: {
-    color: '#00F0FF',
-    fontSize: 10,
-    fontWeight: '800',
+    color: '#FD853A',
+    fontSize: 10.5,
+    fontFamily: Fonts.bold,
   },
   systemBadgeRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#0F121E',
+    backgroundColor: Colors.bg.deepCard,
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.25)',
+    borderColor: Colors.border,
     borderRadius: Radius.full,
     paddingHorizontal: 12,
     paddingVertical: 6,
@@ -1498,28 +1497,27 @@ const styles = StyleSheet.create({
     width: 7,
     height: 7,
     borderRadius: 3.5,
-    backgroundColor: '#00F0FF',
+    backgroundColor: '#FB6514',
   },
   systemBadgeTag: {
-    color: '#00F0FF',
-    fontSize: 11,
-    fontWeight: 'bold',
-    letterSpacing: 0.8,
+    color: '#FFFFFF',
+    fontSize: 11.5,
+    fontFamily: Fonts.bold,
   },
   systemBadgeSub: {
-    color: '#64748B',
+    color: Colors.text.muted,
     fontSize: 10,
-    fontWeight: '600',
+    fontFamily: Fonts.medium,
   },
 
-  // 1. HERO HUD DEL CAZADOR (Compacto para Máximo Espacio)
+  // 1. HERO HUD DEL CAZADOR (Estilo Tarjeta #010101 Figma)
   heroCard: {
-    backgroundColor: '#0F121E',
-    borderRadius: 20,
+    backgroundColor: Colors.bg.deepCard,
+    borderRadius: Radius.xl,
     paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderWidth: 1.5,
-    borderColor: 'rgba(0, 240, 255, 0.25)',
+    paddingVertical: 14,
+    borderWidth: 1.2,
+    borderColor: 'rgba(251, 101, 20, 0.35)',
   },
   heroTopRow: {
     flexDirection: 'row',
@@ -1539,39 +1537,39 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: -4,
     right: -4,
-    backgroundColor: '#00F0FF',
+    backgroundColor: '#FB6514',
     borderRadius: 12,
     paddingHorizontal: 7,
     paddingVertical: 2,
     borderWidth: 2,
-    borderColor: '#0A0A0F',
+    borderColor: '#010101',
   },
   avatarLevelText: {
-    color: '#0A0A0F',
+    color: '#010101',
     fontSize: 11,
-    fontWeight: '900',
+    fontFamily: Fonts.extrabold,
   },
   heroUserTexts: {
     flex: 1,
     gap: 3,
   },
   greetingText: {
-    color: '#94A3B8',
+    color: Colors.text.secondary,
     fontSize: 13,
-    fontWeight: '600',
+    fontFamily: Fonts.medium,
   },
   userNameText: {
-    color: '#F8FAFC',
-    fontSize: 20,
-    fontWeight: 'bold',
+    color: '#FFFFFF',
+    fontSize: 21,
+    fontFamily: Fonts.bold,
   },
   hunterTitlePill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-    borderRadius: 12,
-    paddingHorizontal: 8,
+    backgroundColor: Colors.bg.card,
+    borderRadius: Radius.full,
+    paddingHorizontal: 9,
     paddingVertical: 3,
     borderWidth: 1,
     alignSelf: 'flex-start',
@@ -1581,8 +1579,8 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   hunterTitleLabel: {
-    fontSize: 12,
-    fontWeight: '700',
+    fontSize: 11.5,
+    fontFamily: Fonts.semibold,
   },
   heroBadgesCol: {
     alignItems: 'flex-end',
@@ -1592,25 +1590,25 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: 'rgba(239, 68, 68, 0.14)',
-    borderRadius: 16,
+    backgroundColor: 'rgba(251, 101, 20, 0.14)',
+    borderRadius: Radius.full,
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderWidth: 1.5,
-    borderColor: 'rgba(239, 68, 68, 0.4)',
+    borderWidth: 1,
+    borderColor: 'rgba(251, 101, 20, 0.45)',
   },
-  streakIcon: { fontSize: 16 },
-  streakCount: { color: '#EF4444', fontSize: 15, fontWeight: 'bold' },
-  streakUnit: { color: '#94A3B8', fontSize: 11 },
+  streakIcon: { fontSize: 15 },
+  streakCount: { color: '#FB6514', fontSize: 15, fontFamily: Fonts.bold },
+  streakUnit: { color: Colors.text.secondary, fontSize: 11, fontFamily: Fonts.medium },
 
   // Barra XP
   xpSection: {
-    backgroundColor: 'rgba(255, 255, 255, 0.035)',
+    backgroundColor: Colors.bg.card,
     borderRadius: 14,
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.07)',
+    borderColor: Colors.border,
     gap: 8,
   },
   xpHeaderRow: {
@@ -1619,24 +1617,24 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   xpRankLabel: {
-    color: '#CBD5E1',
+    color: Colors.text.light,
     fontSize: 12.5,
-    fontWeight: '700',
+    fontFamily: Fonts.semibold,
   },
   xpPointsValue: {
-    color: '#00F0FF',
+    color: '#FB6514',
     fontSize: 12.5,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   xpTrack: {
     height: 8,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: Colors.bg.elevated,
     borderRadius: 4,
     overflow: 'hidden',
   },
   xpFill: {
     height: '100%',
-    backgroundColor: '#00F0FF',
+    backgroundColor: '#FB6514',
     borderRadius: 4,
   },
 
@@ -1709,7 +1707,7 @@ const styles = StyleSheet.create({
     lineHeight: 15,
   },
 
-  // 3. BURBUJA FLOTANTE TÁCTICA CORTEX (Esquina Superior Derecha)
+  // 3. BURBUJA FLOTANTE TÁCTICA CORTEX (Estilo FAQ Card Borde Naranja Figma)
   floatingCortexBubble: {
     position: 'absolute',
     top: 50,
@@ -1728,25 +1726,25 @@ const styles = StyleSheet.create({
     right: 36,
     width: 12,
     height: 12,
-    backgroundColor: '#0F162A',
+    backgroundColor: '#010101',
     borderTopWidth: 1.5,
     borderLeftWidth: 1.5,
-    borderColor: 'rgba(0, 240, 255, 0.6)',
+    borderColor: '#FB6514',
     transform: [{ rotate: '45deg' }],
     zIndex: 10,
   },
   floatingBubbleCard: {
-    backgroundColor: '#0F162A',
-    borderRadius: 16,
+    backgroundColor: '#010101',
+    borderRadius: 20,
     borderTopRightRadius: 4,
     borderWidth: 1.5,
-    borderColor: 'rgba(0, 240, 255, 0.55)',
-    paddingHorizontal: 13,
-    paddingVertical: 10,
-    shadowColor: '#00F0FF',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.35,
-    shadowRadius: 10,
+    borderColor: '#FB6514',
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    shadowColor: '#FB6514',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.25,
+    shadowRadius: 12,
     gap: 6,
   },
   floatingBubbleHeader: {
@@ -1763,41 +1761,40 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#00F0FF',
+    backgroundColor: '#FB6514',
   },
   floatingBubbleTitle: {
-    color: '#00F0FF',
-    fontSize: 10,
-    fontWeight: '900',
-    letterSpacing: 0.8,
+    color: '#FB6514',
+    fontSize: 10.5,
+    fontFamily: Fonts.bold,
+    letterSpacing: 0.6,
   },
   floatingBubbleCloseBtn: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    backgroundColor: 'rgba(255, 255, 255, 0.06)',
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: Colors.bg.card,
     alignItems: 'center',
     justifyContent: 'center',
   },
   floatingBubbleBody: {
-    color: '#E2E8F0',
-    fontSize: 11.5,
-    lineHeight: 16.5,
-    fontWeight: '500',
+    color: '#FFFFFF',
+    fontSize: 12,
+    lineHeight: 17,
+    fontFamily: Fonts.regular,
   },
   floatingBubbleFooter: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    paddingTop: 4,
+    paddingTop: 5,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.06)',
+    borderTopColor: Colors.borderSubtle,
   },
   floatingBubbleHint: {
-    color: '#00F0FF',
-    fontSize: 9.5,
-    fontWeight: '700',
-    letterSpacing: 0.3,
+    color: '#FD853A',
+    fontSize: 10,
+    fontFamily: Fonts.semibold,
   },
 
   // 4. TELEMETRÍA TÁCTICA: HIDRATACIÓN + SMARTWATCH
@@ -1807,11 +1804,11 @@ const styles = StyleSheet.create({
   },
   telemetryCard: {
     flex: 1,
-    backgroundColor: '#0F121E',
-    borderRadius: 18,
+    backgroundColor: Colors.bg.deepCard,
+    borderRadius: Radius.xl,
     padding: 15,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: Colors.border,
     gap: 7,
   },
   telemetryCardTop: {
@@ -1822,37 +1819,37 @@ const styles = StyleSheet.create({
   telemetryIconContainerWater: {
     width: 36,
     height: 36,
-    borderRadius: 18,
-    backgroundColor: 'rgba(0, 240, 255, 0.14)',
+    borderRadius: 12,
+    backgroundColor: 'rgba(251, 101, 20, 0.14)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   telemetryIconContainerWatch: {
     width: 36,
     height: 36,
-    borderRadius: 18,
+    borderRadius: 12,
     backgroundColor: 'rgba(16, 185, 129, 0.14)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   telemetryTagWater: {
-    backgroundColor: 'rgba(0, 240, 255, 0.16)',
-    borderRadius: 8,
-    paddingHorizontal: 7,
+    backgroundColor: 'rgba(251, 101, 20, 0.16)',
+    borderRadius: Radius.full,
+    paddingHorizontal: 8,
     paddingVertical: 2.5,
   },
   telemetryTagWaterText: {
-    color: '#00F0FF',
+    color: '#FB6514',
     fontSize: 11.5,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   watchStatusPill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: 'rgba(100, 116, 139, 0.18)',
-    borderRadius: 8,
-    paddingHorizontal: 7,
+    backgroundColor: Colors.bg.elevated,
+    borderRadius: Radius.full,
+    paddingHorizontal: 8,
     paddingVertical: 2.5,
   },
   watchStatusPillActive: {
@@ -1862,24 +1859,23 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#64748B',
+    backgroundColor: Colors.text.muted,
   },
   watchStatusDotActive: {
     backgroundColor: '#10B981',
   },
   watchStatusText: {
-    color: '#64748B',
+    color: Colors.text.secondary,
     fontSize: 10,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   watchStatusTextActive: {
     color: '#10B981',
   },
   telemetryCardLabel: {
-    color: '#94A3B8',
-    fontSize: 11,
-    fontWeight: 'bold',
-    letterSpacing: 0.7,
+    color: Colors.text.secondary,
+    fontSize: 11.5,
+    fontFamily: Fonts.semibold,
     marginTop: 2,
   },
   telemetryMetricRow: {
@@ -1887,24 +1883,24 @@ const styles = StyleSheet.create({
     alignItems: 'baseline',
   },
   telemetryPrimaryValue: {
-    color: '#F8FAFC',
-    fontSize: 18,
-    fontWeight: 'bold',
+    color: '#FFFFFF',
+    fontSize: 19,
+    fontFamily: Fonts.bold,
   },
   telemetrySecondaryValue: {
-    color: '#94A3B8',
+    color: Colors.text.secondary,
     fontSize: 12,
   },
   telemetryProgressBarTrack: {
     height: 6,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: Colors.bg.elevated,
     borderRadius: 3,
     overflow: 'hidden',
     marginVertical: 3,
   },
   telemetryProgressBarFillWater: {
     height: '100%',
-    backgroundColor: '#00F0FF',
+    backgroundColor: '#FB6514',
     borderRadius: 3,
   },
   telemetryProgressBarFillWatch: {
@@ -1916,25 +1912,25 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: 'rgba(255, 255, 255, 0.03)',
-    paddingHorizontal: 8,
+    backgroundColor: Colors.bg.card,
+    paddingHorizontal: 9,
     paddingVertical: 5,
-    borderRadius: 8,
+    borderRadius: Radius.full,
     marginTop: 2,
   },
   telemetryActionBtnText: {
-    color: '#00F0FF',
+    color: '#FD853A',
     fontSize: 11,
-    fontWeight: '600',
+    fontFamily: Fonts.semibold,
   },
 
-  // 5. PROTOCOLO DE MISIONES DIARIAS
+  // 5. PROTOCOLO DE MISIONES DIARIAS (Contenedor #181818 + Tiles #010101)
   questsCard: {
-    backgroundColor: '#0F121E',
-    borderRadius: 20,
+    backgroundColor: Colors.bg.card,
+    borderRadius: Radius.xl,
     padding: 16,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: Colors.border,
     gap: 12,
   },
   questsHeader: {
@@ -1948,57 +1944,57 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   questsTitleIconBox: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    backgroundColor: 'rgba(0, 240, 255, 0.14)',
+    width: 32,
+    height: 32,
+    borderRadius: 11,
+    backgroundColor: 'rgba(251, 101, 20, 0.14)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   questsTitle: {
-    color: '#F8FAFC',
-    fontSize: 15.5,
-    fontWeight: 'bold',
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontFamily: Fonts.bold,
   },
   questProgressBadge: {
-    backgroundColor: 'rgba(0, 240, 255, 0.12)',
-    paddingHorizontal: 8,
+    backgroundColor: 'rgba(251, 101, 20, 0.14)',
+    paddingHorizontal: 9,
     paddingVertical: 3,
     borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.3)',
+    borderColor: 'rgba(251, 101, 20, 0.4)',
   },
   questProgressBadgeComplete: {
-    backgroundColor: 'rgba(245, 158, 11, 0.15)',
-    borderColor: 'rgba(245, 158, 11, 0.5)',
+    backgroundColor: 'rgba(16, 185, 129, 0.15)',
+    borderColor: 'rgba(16, 185, 129, 0.5)',
   },
   questProgressText: {
-    color: '#00F0FF',
+    color: '#FB6514',
     fontSize: 11,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   questProgressTextComplete: {
-    color: '#F59E0B',
+    color: '#10B981',
   },
   bonusBadge: {
-    backgroundColor: 'rgba(0, 240, 255, 0.1)',
+    backgroundColor: 'rgba(251, 101, 20, 0.12)',
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.3)',
+    borderColor: 'rgba(251, 101, 20, 0.4)',
   },
   bonusBadgeClaimed: {
-    backgroundColor: 'rgba(245, 158, 11, 0.15)',
-    borderColor: 'rgba(245, 158, 11, 0.5)',
+    backgroundColor: 'rgba(16, 185, 129, 0.15)',
+    borderColor: 'rgba(16, 185, 129, 0.5)',
   },
   bonusBadgeText: {
-    color: '#00F0FF',
+    color: '#FD853A',
     fontSize: 11,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   bonusBadgeTextClaimed: {
-    color: '#F59E0B',
+    color: '#10B981',
   },
   segmentedProgressBar: {
     flexDirection: 'row',
@@ -2009,11 +2005,11 @@ const styles = StyleSheet.create({
   progressSegment: {
     flex: 1,
     height: '100%',
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: Colors.bg.elevated,
     borderRadius: 2.5,
   },
   progressSegmentDone: {
-    backgroundColor: '#10B981',
+    backgroundColor: '#FB6514',
   },
   questsLoadingBox: {
     paddingVertical: 24,
@@ -2021,7 +2017,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   questsLoadingText: {
-    color: '#64748B',
+    color: Colors.text.muted,
     fontSize: 12,
   },
   questsList: {
@@ -2031,23 +2027,23 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: 'rgba(255, 255, 255, 0.025)',
-    borderRadius: 16,
+    backgroundColor: Colors.bg.deepCard,
+    borderRadius: 18,
     paddingHorizontal: 12,
-    paddingVertical: 11,
+    paddingVertical: 12,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.05)',
+    borderColor: Colors.borderSubtle,
   },
   questItemDone: {
-    backgroundColor: 'rgba(16, 185, 129, 0.04)',
-    borderColor: 'rgba(16, 185, 129, 0.2)',
+    backgroundColor: 'rgba(16, 185, 129, 0.05)',
+    borderColor: 'rgba(16, 185, 129, 0.25)',
   },
   questCheckButton: {
     width: 30,
     height: 30,
     borderRadius: 15,
     borderWidth: 2,
-    borderColor: '#00F0FF',
+    borderColor: '#FB6514',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -2059,7 +2055,7 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: 'rgba(0, 240, 255, 0.5)',
+    backgroundColor: 'rgba(251, 101, 20, 0.55)',
   },
   questContent: {
     flex: 1,
@@ -2070,8 +2066,8 @@ const styles = StyleSheet.create({
   questIconBox: {
     width: 38,
     height: 38,
-    borderRadius: 11,
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+    borderRadius: 12,
+    backgroundColor: Colors.bg.card,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -2082,35 +2078,35 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   questTitleText: {
-    color: '#F8FAFC',
+    color: '#FFFFFF',
     fontSize: 14,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   questTitleTextDone: {
-    color: '#64748B',
+    color: Colors.text.muted,
     textDecorationLine: 'line-through',
   },
   questSubtitleText: {
-    color: '#94A3B8',
+    color: Colors.text.secondary,
     fontSize: 12,
     marginTop: 2,
   },
   questRewardPill: {
-    backgroundColor: 'rgba(0, 240, 255, 0.1)',
-    paddingHorizontal: 7,
-    paddingVertical: 3.5,
+    backgroundColor: 'rgba(251, 101, 20, 0.12)',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
     borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.25)',
+    borderColor: 'rgba(251, 101, 20, 0.35)',
   },
   questRewardPillDone: {
-    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+    backgroundColor: 'rgba(16, 185, 129, 0.12)',
     borderColor: 'rgba(16, 185, 129, 0.3)',
   },
   questRewardPillText: {
-    color: '#00F0FF',
+    color: '#FD853A',
     fontSize: 10.5,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   questRewardPillTextDone: {
     color: '#10B981',

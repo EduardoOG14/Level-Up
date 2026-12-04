@@ -143,12 +143,12 @@ export function PlanCompletedModal({
             <View style={styles.divider} />
 
             <View style={styles.rewardRow}>
-              <View style={[styles.rewardIconBg, { backgroundColor: 'rgba(0, 240, 255, 0.15)' }]}>
-                <Ionicons name="shield-checkmark" size={20} color="#00F0FF" />
+              <View style={[styles.rewardIconBg, { backgroundColor: 'rgba(251, 101, 20, 0.14)' }]}>
+                <Ionicons name="shield-checkmark" size={20} color={Colors.brand.primary} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.rewardLabel}>ESTADO DE CICLO</Text>
-                <Text style={[styles.rewardValue, { color: '#00F0FF' }]}>
+                <Text style={[styles.rewardValue, { color: Colors.brand.primary }]}>
                   {plan.daysSchedule.length}/{plan.daysSchedule.length} Días Conquistados (100%)
                 </Text>
               </View>
@@ -179,7 +179,7 @@ export function PlanCompletedModal({
                 }}
                 activeOpacity={0.85}
               >
-                <Ionicons name="play" size={16} color="#0A0A0F" />
+                <Ionicons name="play" size={16} color={Colors.text.inverse} />
                 <Text style={styles.startNextPlanBtnText}>
                   Activar este Programa ({recommendedNextPlan.difficulty})
                 </Text>
@@ -194,7 +194,7 @@ export function PlanCompletedModal({
               onPress={onClose}
               activeOpacity={0.75}
             >
-              <Ionicons name="list" size={16} color="#00F0FF" />
+              <Ionicons name="list" size={16} color={Colors.brand.primary} />
               <Text style={styles.browsePlansBtnText}>Ver Catálogo de Planes</Text>
             </TouchableOpacity>
 
@@ -227,15 +227,15 @@ const styles = StyleSheet.create({
   modalCard: {
     width: '100%',
     maxWidth: 390,
-    backgroundColor: '#0D111D',
+    backgroundColor: Colors.bg.deepCard,
     borderRadius: Radius.xl,
     padding: Spacing.lg,
     borderWidth: 1.5,
-    borderColor: 'rgba(245, 158, 11, 0.45)',
+    borderColor: 'rgba(251, 101, 20, 0.5)',
     alignItems: 'center',
-    shadowColor: '#F59E0B',
+    shadowColor: Colors.brand.primary,
     shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.35,
+    shadowOpacity: 0.25,
     shadowRadius: 20,
     elevation: 12,
   },
@@ -279,17 +279,17 @@ const styles = StyleSheet.create({
     letterSpacing: 0.8,
   },
   planNameBadge: {
-    backgroundColor: 'rgba(0, 240, 255, 0.12)',
-    borderColor: 'rgba(0, 240, 255, 0.35)',
+    backgroundColor: 'rgba(251, 101, 20, 0.14)',
+    borderColor: 'rgba(251, 101, 20, 0.4)',
     borderWidth: 1,
     paddingHorizontal: 14,
     paddingVertical: 4,
-    borderRadius: Radius.md,
+    borderRadius: Radius.full,
     marginTop: 6,
     marginBottom: Spacing.xs,
   },
   planNameBadgeText: {
-    color: '#00F0FF',
+    color: Colors.brand.primary,
     fontSize: 12,
     fontWeight: '700',
     letterSpacing: 0.5,
@@ -373,16 +373,16 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   startNextPlanBtn: {
-    backgroundColor: '#10B981',
+    backgroundColor: Colors.brand.primary,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    paddingVertical: 9,
-    borderRadius: Radius.sm,
+    paddingVertical: 11,
+    borderRadius: Radius.full,
   },
   startNextPlanBtnText: {
-    color: '#0A0A0F',
+    color: Colors.text.inverse,
     fontSize: 12,
     fontWeight: '800',
   },
@@ -399,13 +399,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     paddingVertical: 10,
-    backgroundColor: 'rgba(0, 240, 255, 0.1)',
-    borderRadius: Radius.md,
+    backgroundColor: 'rgba(251, 101, 20, 0.12)',
+    borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.3)',
+    borderColor: 'rgba(251, 101, 20, 0.4)',
   },
   browsePlansBtnText: {
-    color: '#00F0FF',
+    color: Colors.brand.primary,
     fontSize: 11,
     fontWeight: '700',
   },
@@ -416,8 +416,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 5,
     paddingVertical: 10,
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-    borderRadius: Radius.md,
+    backgroundColor: Colors.bg.card,
+    borderRadius: Radius.full,
+    borderWidth: 1,
+    borderColor: Colors.border,
   },
   repeatPlanBtnText: {
     color: '#94A3B8',

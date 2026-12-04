@@ -112,20 +112,20 @@ const styles = StyleSheet.create({
   glowRing: {
     position: 'absolute',
     borderWidth: 2,
-    borderColor: '#06B6D4', // Cyan hologram
-    backgroundColor: 'rgba(6, 182, 212, 0.25)',
-    shadowColor: '#06B6D4',
+    borderColor: '#FB6514',
+    backgroundColor: 'rgba(251, 101, 20, 0.22)',
+    shadowColor: '#FB6514',
     shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.9,
+    shadowOpacity: 0.85,
     shadowRadius: 10,
     elevation: 8,
   },
   core: {
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#0F172A',
+    backgroundColor: '#010101',
     borderWidth: 1.5,
-    borderColor: '#38BDF8',
+    borderColor: '#FD853A',
     overflow: 'hidden',
   },
 });

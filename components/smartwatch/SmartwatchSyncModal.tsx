@@ -131,7 +131,7 @@ export function SmartwatchSyncModal({
         {/* Header */}
         <View style={styles.header}>
           <View style={styles.headerTitleRow}>
-            <Ionicons name="watch" size={20} color="#00F0FF" />
+            <Ionicons name="watch" size={20} color={Colors.brand.primary} />
             <Text style={styles.headerTitle}>NEXO SMARTWATCH & BIOMETRÍA</Text>
           </View>
           <TouchableOpacity onPress={onClose} style={styles.closeBtn} activeOpacity={0.7}>
@@ -220,7 +220,7 @@ export function SmartwatchSyncModal({
                       <Text
                         style={[
                           styles.modelPillText,
-                          selectedModel === model && { color: '#07090E', fontWeight: 'bold' },
+                          selectedModel === model && { color: Colors.text.inverse, fontWeight: 'bold' },
                         ]}
                       >
                         {model}
@@ -242,7 +242,7 @@ export function SmartwatchSyncModal({
                     activeOpacity={0.8}
                   >
                     <Animated.View style={{ transform: [{ rotate: spin }] }}>
-                      <Ionicons name="sync" size={18} color="#07090E" />
+                      <Ionicons name="sync" size={18} color={Colors.text.inverse} />
                     </Animated.View>
                     <Text style={styles.syncNowBtnText}>
                       {isSyncing ? 'SINCRONIZANDO...' : 'SINCRONIZAR DATOS'}
@@ -264,7 +264,7 @@ export function SmartwatchSyncModal({
                   onPress={handleConnect}
                   activeOpacity={0.85}
                 >
-                  <Ionicons name="bluetooth" size={18} color="#07090E" />
+                  <Ionicons name="bluetooth" size={18} color={Colors.text.inverse} />
                   <Text style={styles.connectDeviceBtnText}>
                     VINCULAR CON {activeBrandConfig.name.toUpperCase()}
                   </Text>
@@ -341,7 +341,7 @@ export function SmartwatchSyncModal({
                       <Text style={styles.metricBigNumber}>{metrics.steps.toLocaleString()}</Text>
                       <Text style={styles.metricLabel}>Pasos Hoy ({metrics.stepGoal.toLocaleString()} meta)</Text>
                       <View style={styles.metricMiniTrack}>
-                        <View style={[styles.metricMiniFill, { width: `${stepProgress}%`, backgroundColor: '#00F0FF' }]} />
+                        <View style={[styles.metricMiniFill, { width: `${stepProgress}%`, backgroundColor: Colors.brand.primary }]} />
                       </View>
                     </View>
 
@@ -394,7 +394,7 @@ export function SmartwatchSyncModal({
                   {/* Simulador Biométrico para Probar Adaptabilidad y Felicitaciones */}
                   <View style={styles.simulatorCard}>
                     <View style={styles.simulatorHeader}>
-                      <Ionicons name="flask-outline" size={16} color="#00F0FF" />
+                      <Ionicons name="flask-outline" size={16} color={Colors.brand.primary} />
                       <Text style={styles.simulatorTitle}>CALIBRADOR / SIMULADOR DE BIOMETRÍA</Text>
                     </View>
                     <Text style={styles.simulatorSub}>
@@ -454,7 +454,7 @@ export function SmartwatchSyncModal({
                   <View style={styles.workoutAssignedCard}>
                     <View style={styles.workoutBadgeRow}>
                       <View style={styles.cortexBrainIcon}>
-                        <Ionicons name="hardware-chip-outline" size={16} color="#00F0FF" />
+                        <Ionicons name="hardware-chip-outline" size={16} color={Colors.brand.primary} />
                       </View>
                       <View style={{ flex: 1 }}>
                         <Text style={styles.workoutAssignedHeader}>DIRECTIVA CORTEX AUTOMATIZADA</Text>
@@ -467,7 +467,7 @@ export function SmartwatchSyncModal({
                     {/* Cuadro de Diagnóstico CORTEX */}
                     <View style={styles.diagnosisBox}>
                       <Text style={styles.diagnosisReasonText}>
-                        <Text style={{ fontWeight: 'bold', color: '#00F0FF' }}>Parámetro disparador:{' '}</Text>
+                        <Text style={{ fontWeight: 'bold', color: Colors.brand.primary }}>Parámetro disparador:{' '}</Text>
                         {adaptiveWorkout.triggerReason}
                       </Text>
                       <Text style={styles.diagnosisBodyText}>{adaptiveWorkout.cortexDiagnosis}</Text>
@@ -498,7 +498,7 @@ export function SmartwatchSyncModal({
                         <Text style={styles.rewardSummaryText}>+{adaptiveWorkout.vitalityGain} Vitalidad</Text>
                       </View>
                       <View style={styles.rewardSummaryPill}>
-                        <Ionicons name="flash" size={14} color="#00F0FF" />
+                        <Ionicons name="flash" size={14} color={Colors.brand.primary} />
                         <Text style={styles.rewardSummaryText}>+{adaptiveWorkout.strengthGain} Fuerza</Text>
                       </View>
                     </View>
@@ -512,7 +512,7 @@ export function SmartwatchSyncModal({
                         }}
                         activeOpacity={0.85}
                       >
-                        <Ionicons name="play" size={18} color="#07090E" />
+                        <Ionicons name="play" size={18} color={Colors.text.inverse} />
                         <Text style={styles.startWorkoutBtnText}>INICIAR ESTE ENTRENAMIENTO ADAPTADO</Text>
                       </TouchableOpacity>
                     )}
@@ -545,7 +545,7 @@ export function SmartwatchSyncModal({
                             onPress={() => playCongratulationVoice(congrat.id)}
                             activeOpacity={0.7}
                           >
-                            <Ionicons name="volume-high" size={18} color="#00F0FF" />
+                            <Ionicons name="volume-high" size={18} color={Colors.brand.primary} />
                           </TouchableOpacity>
                         </View>
                         <Text style={styles.congratMessage}>{congrat.message}</Text>
@@ -565,7 +565,7 @@ export function SmartwatchSyncModal({
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
-    backgroundColor: '#07090E',
+    backgroundColor: Colors.bg.primary,
   },
   header: {
     flexDirection: 'row',
@@ -613,11 +613,11 @@ const styles = StyleSheet.create({
   },
   brandCard: {
     width: '48%',
-    backgroundColor: '#0D111A',
-    borderRadius: Radius.md,
+    backgroundColor: Colors.bg.card,
+    borderRadius: Radius.lg,
     padding: Spacing.md,
     borderWidth: 1.5,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: Colors.border,
     position: 'relative',
   },
   brandIconWrap: {
@@ -661,7 +661,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   connectionCard: {
-    backgroundColor: '#0A0E17',
+    backgroundColor: Colors.bg.deepCard,
     borderRadius: Radius.lg,
     padding: Spacing.lg,
     borderWidth: 1.5,
@@ -718,9 +718,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.md,
     paddingVertical: 6,
     borderRadius: Radius.full,
-    backgroundColor: '#141A26',
+    backgroundColor: Colors.bg.elevated,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
+    borderColor: Colors.border,
   },
   modelPillText: {
     color: Colors.text.secondary,
@@ -738,10 +738,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     paddingVertical: 12,
-    borderRadius: Radius.md,
+    borderRadius: Radius.full,
   },
   connectDeviceBtnText: {
-    color: '#07090E',
+    color: Colors.text.inverse,
     fontSize: 12,
     fontWeight: 'bold',
     letterSpacing: 0.5,
@@ -753,10 +753,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     paddingVertical: 12,
-    borderRadius: Radius.md,
+    borderRadius: Radius.full,
   },
   syncNowBtnText: {
-    color: '#07090E',
+    color: Colors.text.inverse,
     fontSize: 12,
     fontWeight: 'bold',
     letterSpacing: 0.5,
@@ -800,7 +800,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 4,
     borderRadius: Radius.full,
-    backgroundColor: '#1E293B',
+    backgroundColor: Colors.bg.elevated,
   },
   autoSyncToggleActive: {
     backgroundColor: '#10B981',
@@ -814,8 +814,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: Spacing.xs,
     marginBottom: Spacing.md,
-    backgroundColor: '#0D111A',
-    borderRadius: Radius.md,
+    backgroundColor: Colors.bg.deepCard,
+    borderRadius: Radius.full,
     padding: 4,
   },
   tabNavBtn: {
@@ -825,7 +825,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.sm,
   },
   tabNavBtnActive: {
-    backgroundColor: '#1A2333',
+    backgroundColor: Colors.bg.elevated,
   },
   tabNavBtnText: {
     color: Colors.text.muted,
@@ -833,7 +833,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   tabNavBtnTextActive: {
-    color: '#00F0FF',
+    color: Colors.brand.primary,
     fontWeight: 'bold',
   },
   tabContentContainer: {
@@ -847,11 +847,11 @@ const styles = StyleSheet.create({
   },
   metricCard: {
     width: '48%',
-    backgroundColor: '#0D111A',
-    borderRadius: Radius.md,
+    backgroundColor: Colors.bg.deepCard,
+    borderRadius: Radius.lg,
     padding: Spacing.md,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: Colors.border,
   },
   metricHeaderRow: {
     flexDirection: 'row',
@@ -886,7 +886,7 @@ const styles = StyleSheet.create({
   metricMiniTrack: {
     width: '100%',
     height: 4,
-    backgroundColor: '#1A2333',
+    backgroundColor: Colors.bg.elevated,
     borderRadius: 2,
     marginTop: 8,
     overflow: 'hidden',
@@ -896,11 +896,11 @@ const styles = StyleSheet.create({
     borderRadius: 2,
   },
   simulatorCard: {
-    backgroundColor: '#0A0E17',
+    backgroundColor: Colors.bg.deepCard,
     borderRadius: Radius.lg,
     padding: Spacing.md,
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.25)',
+    borderColor: 'rgba(251, 101, 20, 0.3)',
   },
   simulatorHeader: {
     flexDirection: 'row',
@@ -909,7 +909,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   simulatorTitle: {
-    color: '#00F0FF',
+    color: Colors.brand.primary,
     fontSize: 10,
     fontWeight: 'bold',
     letterSpacing: 0.5,
@@ -927,11 +927,11 @@ const styles = StyleSheet.create({
   },
   simPresetBtn: {
     flex: 1,
-    backgroundColor: '#111827',
+    backgroundColor: Colors.bg.card,
     borderRadius: Radius.md,
     padding: Spacing.sm,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: Colors.border,
   },
   simPresetBtnEmoji: {
     fontSize: 16,
@@ -948,11 +948,11 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   workoutAssignedCard: {
-    backgroundColor: '#0D121D',
+    backgroundColor: Colors.bg.deepCard,
     borderRadius: Radius.lg,
     padding: Spacing.lg,
     borderWidth: 1.5,
-    borderColor: 'rgba(0, 240, 255, 0.3)',
+    borderColor: Colors.brand.primary,
   },
   workoutBadgeRow: {
     flexDirection: 'row',
@@ -964,12 +964,12 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: 'rgba(0, 240, 255, 0.15)',
+    backgroundColor: 'rgba(251, 101, 20, 0.16)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   workoutAssignedHeader: {
-    color: '#00F0FF',
+    color: Colors.brand.primary,
     fontSize: 9,
     fontWeight: 'bold',
     letterSpacing: 0.8,
@@ -985,11 +985,11 @@ const styles = StyleSheet.create({
     marginVertical: Spacing.sm,
   },
   diagnosisBox: {
-    backgroundColor: 'rgba(0, 240, 255, 0.06)',
+    backgroundColor: Colors.bg.card,
     borderRadius: Radius.md,
     padding: Spacing.md,
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.2)',
+    borderColor: 'rgba(251, 101, 20, 0.28)',
     marginBottom: Spacing.md,
   },
   diagnosisReasonText: {
@@ -1014,7 +1014,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: '#121927',
+    backgroundColor: Colors.bg.card,
     borderRadius: Radius.md,
     padding: Spacing.sm,
     marginBottom: 6,
@@ -1023,12 +1023,12 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: 12,
-    backgroundColor: '#00F0FF22',
+    backgroundColor: 'rgba(251, 101, 20, 0.16)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   exerciseItemIndexText: {
-    color: '#00F0FF',
+    color: Colors.brand.primary,
     fontSize: 11,
     fontWeight: 'bold',
   },
@@ -1054,7 +1054,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#1A2333',
+    backgroundColor: Colors.bg.elevated,
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: Radius.full,
@@ -1069,19 +1069,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: '#00F0FF',
-    borderRadius: Radius.md,
+    backgroundColor: Colors.brand.primary,
+    borderRadius: Radius.full,
     paddingVertical: 14,
     marginTop: 4,
   },
   startWorkoutBtnText: {
-    color: '#07090E',
+    color: Colors.text.inverse,
     fontSize: 12,
     fontWeight: 'bold',
     letterSpacing: 0.5,
   },
   congratCard: {
-    backgroundColor: '#0D111A',
+    backgroundColor: Colors.bg.deepCard,
     borderRadius: Radius.md,
     padding: Spacing.md,
     borderWidth: 1,
@@ -1110,7 +1110,7 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: 'rgba(0, 240, 255, 0.15)',
+    backgroundColor: 'rgba(251, 101, 20, 0.16)',
     alignItems: 'center',
     justifyContent: 'center',
   },

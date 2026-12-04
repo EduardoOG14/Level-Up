@@ -142,7 +142,7 @@ export function ShadowArmyModal({ visible, onClose, uid }: ShadowArmyModalProps)
                         <Ionicons
                           name={isEquipped ? 'checkmark-circle' : 'flash-outline'}
                           size={13}
-                          color={isEquipped ? '#10B981' : '#0A0A0F'}
+                          color={isEquipped ? '#10B981' : Colors.text.inverse}
                         />
                         <Text style={[styles.equipBtnText, isEquipped && styles.equipBtnTextActive]}>
                           {isEquipped ? 'EQUIPADO' : 'EQUIPAR'}
@@ -168,7 +168,7 @@ const styles = StyleSheet.create({
   },
   card: {
     height: '85%',
-    backgroundColor: '#0A0D18',
+    backgroundColor: Colors.bg.deepCard,
     borderTopLeftRadius: Radius.xl,
     borderTopRightRadius: Radius.xl,
     borderTopWidth: 1.5,
@@ -244,7 +244,7 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   equippedBuff: {
-    color: '#38BDF8',
+    color: Colors.brand.primary,
     fontSize: 10.5,
     fontWeight: '600',
     marginTop: 2,
@@ -298,16 +298,16 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   emptyDesc: {
-    color: '#64748B',
+    color: Colors.text.muted,
     fontSize: 12,
     textAlign: 'center',
     lineHeight: 18,
   },
   soldierCard: {
-    backgroundColor: '#0F121E',
+    backgroundColor: Colors.bg.deepCard,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
-    borderRadius: Radius.md,
+    borderColor: Colors.border,
+    borderRadius: Radius.lg,
     padding: 12,
   },
   soldierCardEquipped: {
@@ -323,13 +323,13 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 8,
-    backgroundColor: '#070A14',
+    backgroundColor: Colors.bg.card,
   },
   soldierAvatarPlaceholder: {
     width: 44,
     height: 44,
     borderRadius: 8,
-    backgroundColor: '#1E1B4B',
+    backgroundColor: Colors.bg.elevated,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -361,7 +361,7 @@ const styles = StyleSheet.create({
     marginTop: 1,
   },
   soldierBuffText: {
-    color: '#00F0FF',
+    color: Colors.brand.primary,
     fontSize: 11,
     fontWeight: '700',
     marginTop: 4,
@@ -380,13 +380,13 @@ const styles = StyleSheet.create({
     fontSize: 9.5,
   },
   equipBtn: {
-    backgroundColor: '#00F0FF',
+    backgroundColor: Colors.brand.primary,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-    borderRadius: Radius.sm,
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    borderRadius: Radius.full,
   },
   equipBtnActive: {
     backgroundColor: 'rgba(16, 185, 129, 0.15)',
@@ -394,7 +394,7 @@ const styles = StyleSheet.create({
     borderColor: '#10B981',
   },
   equipBtnText: {
-    color: '#0A0A0F',
+    color: Colors.text.inverse,
     fontSize: 10,
     fontWeight: '900',
     letterSpacing: 0.5,

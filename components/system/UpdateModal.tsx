@@ -55,7 +55,7 @@ export function UpdateModal() {
 
   const borderPulse = pulseAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: ['rgba(0, 240, 255, 0.35)', 'rgba(0, 240, 255, 0.85)'],
+    outputRange: ['rgba(251, 101, 20, 0.45)', 'rgba(251, 101, 20, 0.95)'],
   });
 
   const glowScale = pulseAnim.interpolate({
@@ -79,18 +79,18 @@ export function UpdateModal() {
                 <Ionicons
                   name={isInstalling ? 'checkmark-circle' : 'cloud-download'}
                   size={20}
-                  color={isInstalling ? '#10B981' : '#00F0FF'}
+                  color={isInstalling ? '#10B981' : Colors.brand.primary}
                 />
               </Animated.View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.systemTag}>
                   {isInstalling
-                    ? '[ SISTEMA: INSTALADOR ACTIVO ]'
+                    ? 'Sistema: Instalador Activo'
                     : isDownloading
-                    ? '[ SISTEMA: DESCARGANDO PARCHE ]'
-                    : '[ SISTEMA: ACTUALIZACIÓN DISPONIBLE ]'}
+                    ? 'Sistema: Descargando Parche'
+                    : 'Sistema: Actualización Disponible'}
                 </Text>
-                <Text style={styles.systemSub}>ACTUALIZACIÓN DIRECTA EN LA APP</Text>
+                <Text style={styles.systemSub}>Actualización directa en la app</Text>
               </View>
             </View>
           </View>
@@ -103,7 +103,7 @@ export function UpdateModal() {
             </View>
 
             <View style={styles.arrowBox}>
-              <Ionicons name="arrow-forward" size={18} color="#00F0FF" />
+              <Ionicons name="arrow-forward" size={18} color={Colors.brand.primary} />
             </View>
 
             <View style={[styles.versionBox, styles.versionBoxNew]}>
@@ -125,7 +125,7 @@ export function UpdateModal() {
             <View style={styles.progressContainer}>
               <View style={styles.progressHeader}>
                 <View style={styles.downloadStatusRow}>
-                  <ActivityIndicator size="small" color="#00F0FF" />
+                  <ActivityIndicator size="small" color={Colors.brand.primary} />
                   <Text style={styles.progressStatusText}>DESCARGANDO PARCHE CORTEX...</Text>
                 </View>
                 <Text style={styles.progressPercentText}>{Math.round(downloadProgress * 100)}%</Text>
@@ -181,9 +181,9 @@ export function UpdateModal() {
           <View style={styles.actionsContainer}>
             {isDownloading ? (
               <View style={[styles.downloadBtn, styles.downloadBtnActive]}>
-                <ActivityIndicator size="small" color="#0A0A0F" />
+                <ActivityIndicator size="small" color={Colors.text.inverse} />
                 <Text style={styles.downloadBtnText}>
-                  [ DESCARGANDO... {Math.round(downloadProgress * 100)}% ]
+                  Descargando... {Math.round(downloadProgress * 100)}%
                 </Text>
               </View>
             ) : isInstalling ? (
@@ -193,8 +193,8 @@ export function UpdateModal() {
                   onPress={startInAppUpdate}
                   activeOpacity={0.8}
                 >
-                  <Ionicons name="refresh" size={18} color="#0A0A0F" />
-                  <Text style={styles.downloadBtnText}>[ REABRIR INSTALADOR ]</Text>
+                  <Ionicons name="refresh" size={18} color={Colors.text.inverse} />
+                  <Text style={styles.downloadBtnText}>Reabrir Instalador</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
@@ -212,8 +212,8 @@ export function UpdateModal() {
                   onPress={startInAppUpdate}
                   activeOpacity={0.8}
                 >
-                  <Ionicons name="refresh" size={18} color="#0A0A0F" />
-                  <Text style={styles.downloadBtnText}>[ REINTENTAR EN LA APP ]</Text>
+                  <Ionicons name="refresh" size={18} color={Colors.text.inverse} />
+                  <Text style={styles.downloadBtnText}>Reintentar en la App</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
@@ -239,8 +239,8 @@ export function UpdateModal() {
                   onPress={startInAppUpdate}
                   activeOpacity={0.8}
                 >
-                  <Ionicons name="flash" size={18} color="#0A0A0F" />
-                  <Text style={styles.downloadBtnText}>[ ACTUALIZAR DIRECTO EN LA APP ]</Text>
+                  <Ionicons name="flash" size={18} color={Colors.text.inverse} />
+                  <Text style={styles.downloadBtnText}>Actualizar Directo en la App</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
@@ -270,14 +270,14 @@ const styles = StyleSheet.create({
   modalBox: {
     width: '100%',
     maxWidth: 390,
-    backgroundColor: '#0F121E',
-    borderRadius: 22,
-    borderWidth: 1.8,
+    backgroundColor: Colors.bg.deepCard,
+    borderRadius: Radius.xl,
+    borderWidth: 1.5,
     padding: 20,
     gap: 14,
-    shadowColor: '#00F0FF',
+    shadowColor: Colors.brand.primary,
     shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.35,
+    shadowOpacity: 0.28,
     shadowRadius: 15,
     elevation: 12,
   },
@@ -293,20 +293,20 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 14,
-    backgroundColor: 'rgba(0, 240, 255, 0.15)',
+    backgroundColor: 'rgba(251, 101, 20, 0.14)',
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.4)',
+    borderColor: 'rgba(251, 101, 20, 0.45)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   systemTag: {
-    color: '#00F0FF',
-    fontSize: 12,
-    fontWeight: '900',
-    letterSpacing: 0.8,
+    color: Colors.brand.primary,
+    fontSize: 13,
+    fontWeight: '800',
+    letterSpacing: 0.2,
   },
   systemSub: {
-    color: '#64748B',
+    color: Colors.text.muted,
     fontSize: 9.5,
     fontWeight: '700',
     marginTop: 2,
@@ -335,7 +335,7 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(16, 185, 129, 0.25)',
   },
   versionBoxLabel: {
-    color: '#64748B',
+    color: Colors.text.muted,
     fontSize: 9.5,
     fontWeight: 'bold',
     letterSpacing: 0.5,
@@ -371,11 +371,11 @@ const styles = StyleSheet.create({
     lineHeight: 17,
   },
   progressContainer: {
-    backgroundColor: 'rgba(0, 240, 255, 0.06)',
+    backgroundColor: Colors.bg.card,
     borderRadius: 14,
     padding: 12,
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.25)',
+    borderColor: 'rgba(251, 101, 20, 0.3)',
     gap: 8,
   },
   progressHeader: {
@@ -389,13 +389,13 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   progressStatusText: {
-    color: '#00F0FF',
+    color: Colors.brand.primary,
     fontSize: 10.5,
     fontWeight: 'bold',
     letterSpacing: 0.5,
   },
   progressPercentText: {
-    color: '#00F0FF',
+    color: Colors.brand.primary,
     fontSize: 13,
     fontWeight: '900',
   },
@@ -407,7 +407,7 @@ const styles = StyleSheet.create({
   },
   progressFill: {
     height: '100%',
-    backgroundColor: '#00F0FF',
+    backgroundColor: Colors.brand.primary,
     borderRadius: 4,
   },
   progressBytesText: {
@@ -478,30 +478,29 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: '#00F0FF',
+    backgroundColor: Colors.brand.primary,
     paddingVertical: 14,
-    borderRadius: 14,
-    shadowColor: '#00F0FF',
+    borderRadius: Radius.full,
+    shadowColor: Colors.brand.primary,
     shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.5,
+    shadowOpacity: 0.35,
     shadowRadius: 10,
     elevation: 4,
   },
   downloadBtnActive: {
-    backgroundColor: '#38BDF8',
+    backgroundColor: Colors.brand.secondary,
   },
   downloadBtnText: {
-    color: '#0A0A0F',
-    fontSize: 12.5,
-    fontWeight: '900',
-    letterSpacing: 0.5,
+    color: Colors.text.inverse,
+    fontSize: 13,
+    fontWeight: '800',
   },
   secondaryBtn: {
     alignItems: 'center',
     paddingVertical: 8,
   },
   secondaryBtnText: {
-    color: '#00F0FF',
+    color: Colors.brand.primary,
     fontSize: 11.5,
     fontWeight: '600',
     textDecorationLine: 'underline',
@@ -511,7 +510,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   postponeBtnText: {
-    color: '#64748B',
+    color: Colors.text.muted,
     fontSize: 11.5,
     fontWeight: '600',
   },

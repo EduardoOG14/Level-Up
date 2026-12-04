@@ -82,7 +82,7 @@ export function GymFocusControls({
           onPress={handleOpenMusic}
           activeOpacity={0.7}
         >
-          <Ionicons name="musical-notes" size={14} color="#00F0FF" />
+          <Ionicons name="musical-notes" size={14} color={Colors.brand.primary} />
           <Text style={styles.musicBtnText}>App Música</Text>
         </TouchableOpacity>
       </View>
@@ -136,12 +136,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#0A0E1A',
+    backgroundColor: Colors.bg.deepCard,
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: Radius.sm,
+    borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.06)',
+    borderColor: Colors.border,
   },
   musicBtnText: {
     color: '#CBD5E1',

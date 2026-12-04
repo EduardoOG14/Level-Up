@@ -15,18 +15,18 @@ export function HunterHexagonRadar({ stats, hunterLevel, combatPower }: HexagonR
   const attributes = [
     { label: 'FUERZA', val: stats.strength || 10, max: 100, color: '#EF4444', icon: 'barbell' },
     { label: 'AGILIDAD', val: stats.agility || 10, max: 100, color: '#10B981', icon: 'flash' },
-    { label: 'VITALIDAD', val: stats.vitality || 10, max: 100, color: '#00F0FF', icon: 'heart' },
-    { label: 'DISCIPLINA', val: stats.discipline || 10, max: 100, color: '#A855F7', icon: 'shield' },
+    { label: 'VITALIDAD', val: stats.vitality || 10, max: 100, color: '#FB6514', icon: 'heart' },
+    { label: 'DISCIPLINA', val: stats.discipline || 10, max: 100, color: '#FD853A', icon: 'shield' },
     { label: 'PERCEPCIÓN', val: Math.round(((stats.agility + stats.vitality) / 2) + hunterLevel), max: 100, color: '#F59E0B', icon: 'eye' },
-    { label: 'PODER SOMBRÍO', val: Math.round(((stats.strength + stats.discipline) / 2) + hunterLevel * 2), max: 100, color: '#EC4899', icon: 'skull' },
+    { label: 'PODER SOMBRÍO', val: Math.round(((stats.strength + stats.discipline) / 2) + hunterLevel * 2), max: 100, color: '#F2F2F2', icon: 'skull' },
   ];
 
   return (
     <View style={styles.container}>
       <View style={styles.headerRow}>
         <View style={styles.badgeRow}>
-          <Ionicons name="hardware-chip-outline" size={14} color="#00F0FF" />
-          <Text style={styles.badgeText}>TELEMETRÍA HEXAGONAL DEL CAZADOR</Text>
+          <Ionicons name="hardware-chip-outline" size={14} color="#FB6514" />
+          <Text style={styles.badgeText}>TELEMETRÍA HEXAGONAL</Text>
         </View>
         <Text style={styles.combatPowerText}>Poder: {combatPower.toLocaleString()}</Text>
       </View>
@@ -75,10 +75,10 @@ export function HunterHexagonRadar({ stats, hunterLevel, combatPower }: HexagonR
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#0F121E',
-    borderWidth: 1.5,
-    borderColor: 'rgba(0, 240, 255, 0.3)',
-    borderRadius: Radius.lg,
+    backgroundColor: Colors.bg.deepCard,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    borderRadius: Radius.xl,
     padding: Spacing.md,
     marginVertical: Spacing.sm,
   },
@@ -94,14 +94,14 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   badgeText: {
-    color: '#00F0FF',
-    fontSize: 10,
-    fontWeight: '900',
-    letterSpacing: 0.8,
+    color: '#FFFFFF',
+    fontSize: 11,
+    fontWeight: '800',
+    letterSpacing: 0.6,
   },
   combatPowerText: {
-    color: '#F59E0B',
-    fontSize: 11,
+    color: '#FD853A',
+    fontSize: 11.5,
     fontWeight: '800',
   },
   grid: {
@@ -113,10 +113,10 @@ const styles = StyleSheet.create({
   hexItem: {
     width: '48%',
     flexGrow: 1,
-    backgroundColor: '#070A14',
+    backgroundColor: Colors.bg.card,
     borderWidth: 1,
-    borderRadius: Radius.sm,
-    padding: 8,
+    borderRadius: Radius.md,
+    padding: 9,
   },
   hexItemHeader: {
     flexDirection: 'row',
@@ -132,13 +132,13 @@ const styles = StyleSheet.create({
     marginLeft: 4,
   },
   hexValue: {
-    color: '#F8FAFC',
+    color: '#FFFFFF',
     fontSize: 11,
     fontWeight: '900',
   },
   barTrack: {
     height: 4,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: Colors.bg.elevated,
     borderRadius: 2,
     overflow: 'hidden',
   },
@@ -155,24 +155,24 @@ const styles = StyleSheet.create({
     marginTop: 8,
     paddingTop: 8,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.05)',
+    borderTopColor: Colors.borderSubtle,
   },
   classPill: {
-    backgroundColor: 'rgba(0, 240, 255, 0.08)',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
+    backgroundColor: 'rgba(251, 101, 20, 0.12)',
+    paddingHorizontal: 9,
+    paddingVertical: 3.5,
     borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.2)',
+    borderColor: 'rgba(251, 101, 20, 0.35)',
   },
   classPillText: {
-    color: '#00F0FF',
+    color: '#FB6514',
     fontSize: 9,
     fontWeight: '800',
     letterSpacing: 0.4,
   },
   footerNote: {
-    color: '#64748B',
+    color: Colors.text.muted,
     fontSize: 10,
     fontWeight: '600',
   },

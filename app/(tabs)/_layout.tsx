@@ -16,29 +16,29 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarHideOnKeyboard: true,
         tabBarStyle: {
-          backgroundColor: '#0A0C16',
-          borderTopColor: 'rgba(0, 240, 255, 0.25)',
-          borderTopWidth: 1.5,
+          backgroundColor: '#0B0B0B',
+          borderTopColor: '#262629',
+          borderTopWidth: 1,
           height: barHeight,
           paddingBottom: bottomPadding,
           paddingTop: 8,
           elevation: 12,
-          shadowColor: '#00F0FF',
-          shadowOffset: { width: 0, height: -2 },
-          shadowOpacity: 0.15,
-          shadowRadius: 6,
+          shadowColor: '#000000',
+          shadowOffset: { width: 0, height: -3 },
+          shadowOpacity: 0.35,
+          shadowRadius: 8,
         },
         tabBarItemStyle: {
           paddingVertical: 2,
           justifyContent: 'center',
           alignItems: 'center',
         },
-        tabBarActiveTintColor: '#00F0FF',
-        tabBarInactiveTintColor: '#64748B',
+        tabBarActiveTintColor: '#FB6514',
+        tabBarInactiveTintColor: '#98A2B3',
         tabBarLabelStyle: {
           fontSize: 11,
           fontWeight: '700',
-          letterSpacing: 0.3,
+          letterSpacing: 0.2,
           marginTop: 2,
         },
       }}
@@ -52,7 +52,7 @@ export default function TabsLayout() {
             <Ionicons
               name={focused ? 'flash' : 'flash-outline'}
               size={24}
-              color={focused ? '#00F0FF' : '#64748B'}
+              color={focused ? '#FB6514' : '#98A2B3'}
             />
           ),
         }}
@@ -65,7 +65,7 @@ export default function TabsLayout() {
             <Ionicons
               name={focused ? 'barbell' : 'barbell-outline'}
               size={24}
-              color={focused ? '#00F0FF' : '#64748B'}
+              color={focused ? '#FB6514' : '#98A2B3'}
             />
           ),
         }}
@@ -78,7 +78,7 @@ export default function TabsLayout() {
             <Ionicons
               name={focused ? 'hardware-chip' : 'hardware-chip-outline'}
               size={24}
-              color={focused ? '#00F0FF' : '#64748B'}
+              color={focused ? '#FB6514' : '#98A2B3'}
             />
           ),
         }}
@@ -91,7 +91,7 @@ export default function TabsLayout() {
             <Ionicons
               name={focused ? 'shield' : 'shield-outline'}
               size={24}
-              color={focused ? '#00F0FF' : '#64748B'}
+              color={focused ? '#FB6514' : '#98A2B3'}
             />
           ),
         }}

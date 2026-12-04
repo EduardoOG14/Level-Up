@@ -197,19 +197,19 @@ export default function TutorScreen() {
 
   return (
     <SafeScreen style={styles.safe}>
-      {/* Header Estilo Solo Leveling HUD */}
+      {/* Header Estilo Figma MaxFit + CORTEX */}
       <View style={styles.header}>
         <CortexAvatar size="md" showPulse={true} />
         <View style={{ flex: 1, marginLeft: Spacing.sm }}>
           <View style={styles.titleRow}>
-            <Text style={styles.cortexName}>[ CORTEX ]</Text>
+            <Text style={styles.cortexName}>CORTEX</Text>
             <View style={styles.tag}>
               <Animated.View style={[styles.statusDot, { transform: [{ scale: liveScale }] }]} />
               <Text style={styles.tagText}>ONLINE</Text>
             </View>
           </View>
           <View style={styles.statusRow}>
-            <Text style={styles.statusText}>[ ENLACE NEURAL CUÁNTICO ]</Text>
+            <Text style={styles.statusText}>Enlace Neural Táctico</Text>
           </View>
         </View>
 
@@ -222,7 +222,7 @@ export default function TutorScreen() {
           <Ionicons
             name={isUnlimited ? 'key' : 'flash'}
             size={12}
-            color={isUnlimited ? '#F59E0B' : '#00F0FF'}
+            color={isUnlimited ? '#F59E0B' : '#FB6514'}
           />
           <Text style={isUnlimited ? styles.manaBadgeUnlimitedText : styles.manaBadgeStandardText}>
             {isUnlimited ? 'ILIMITADO' : `${dailyManaRemaining}/5 MANÁ`}
@@ -262,7 +262,7 @@ export default function TutorScreen() {
                 <CortexAvatar size="sm" showPulse={true} />
               </View>
               <View style={[styles.bubbleContent, styles.cortexContent]}>
-                <ActivityIndicator size="small" color="#06B6D4" />
+                <ActivityIndicator size="small" color="#FB6514" />
                 <Text style={styles.typingText}>CORTEX procesando telemetría neural...</Text>
               </View>
             </View>
@@ -323,9 +323,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: Spacing.base,
-    borderBottomWidth: 1.5,
-    borderBottomColor: 'rgba(0, 240, 255, 0.3)',
-    backgroundColor: '#0F121E',
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.border,
+    backgroundColor: Colors.bg.deepCard,
   },
   manaBadgeUnlimited: {
     flexDirection: 'row',
@@ -334,32 +334,32 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(245, 158, 11, 0.15)',
     borderWidth: 1,
     borderColor: 'rgba(245, 158, 11, 0.5)',
-    paddingHorizontal: 9,
+    paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: Radius.full,
   },
   manaBadgeUnlimitedText: {
     color: '#F59E0B',
     fontSize: 10,
-    fontWeight: 'bold',
-    letterSpacing: 0.8,
+    fontFamily: Fonts.bold,
+    letterSpacing: 0.6,
   },
   manaBadgeStandard: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: 'rgba(0, 240, 255, 0.12)',
+    backgroundColor: 'rgba(251, 101, 20, 0.12)',
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.35)',
-    paddingHorizontal: 9,
+    borderColor: 'rgba(251, 101, 20, 0.45)',
+    paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: Radius.full,
   },
   manaBadgeStandardText: {
-    color: '#00F0FF',
+    color: '#FB6514',
     fontSize: 10,
-    fontWeight: 'bold',
-    letterSpacing: 0.8,
+    fontFamily: Fonts.bold,
+    letterSpacing: 0.6,
   },
   titleRow: {
     flexDirection: 'row',
@@ -367,31 +367,31 @@ const styles = StyleSheet.create({
     gap: Spacing.xs,
   },
   cortexName: {
-    color: '#00F0FF',
-    fontSize: Fonts.sizes.base,
-    fontWeight: '900',
-    letterSpacing: 1.5,
+    color: '#FFFFFF',
+    fontSize: Fonts.sizes.lg,
+    fontFamily: Fonts.bold,
+    letterSpacing: 0.6,
   },
   tag: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
     backgroundColor: 'rgba(16, 185, 129, 0.15)',
-    paddingHorizontal: 7,
-    paddingVertical: 2,
-    borderRadius: Radius.sm,
+    paddingHorizontal: 8,
+    paddingVertical: 2.5,
+    borderRadius: Radius.full,
     borderWidth: 1,
     borderColor: 'rgba(16, 185, 129, 0.4)',
   },
   tagText: {
     color: '#10B981',
     fontSize: 9,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
     letterSpacing: 0.5,
   },
   statusRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 },
   statusDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#10B981' },
-  statusText: { color: '#64748B', fontSize: 10, fontWeight: 'bold', letterSpacing: 0.5 },
+  statusText: { color: Colors.text.secondary, fontSize: 11, fontFamily: Fonts.medium },
   messageList: { flex: 1 },
   messageListContent: { padding: Spacing.base, gap: Spacing.md },
   bubble: { flexDirection: 'row', gap: Spacing.sm, alignItems: 'flex-end' },
@@ -402,69 +402,62 @@ const styles = StyleSheet.create({
   },
   bubbleContent: {
     maxWidth: '82%',
-    borderRadius: 18,
+    borderRadius: 20,
     padding: Spacing.md,
     gap: 5,
   },
   userContent: {
-    backgroundColor: '#16192E',
+    backgroundColor: '#FB6514',
     borderBottomRightRadius: 4,
-    borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.35)',
   },
   cortexContent: {
-    backgroundColor: '#0F121E',
+    backgroundColor: Colors.bg.deepCard,
     borderBottomLeftRadius: 4,
-    borderWidth: 1.5,
-    borderColor: 'rgba(0, 240, 255, 0.35)',
+    borderWidth: 1,
+    borderColor: Colors.border,
   },
-  bubbleText: { color: '#F1F5F9', fontSize: 13.5, lineHeight: 21 },
-  userText: { color: '#FFFFFF' },
-  bubbleTime: { color: '#64748B', fontSize: 10, alignSelf: 'flex-end' },
-  typingText: { color: '#00F0FF', fontSize: 11, fontStyle: 'italic', marginLeft: Spacing.xs },
+  bubbleText: { color: '#FFFFFF', fontSize: 13.5, lineHeight: 21, fontFamily: Fonts.regular },
+  userText: { color: '#010101', fontFamily: Fonts.medium },
+  bubbleTime: { color: 'rgba(255,255,255,0.55)', fontSize: 10, alignSelf: 'flex-end' },
+  typingText: { color: '#FB6514', fontSize: 11.5, fontStyle: 'italic', marginLeft: Spacing.xs },
   quickActions: { maxHeight: 44, marginBottom: Spacing.sm },
   quickBtn: {
-    backgroundColor: '#0F121E',
+    backgroundColor: Colors.bg.deepCard,
     borderRadius: Radius.full,
     paddingHorizontal: Spacing.base,
-    paddingVertical: Spacing.xs,
+    paddingVertical: Spacing.xs + 2,
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.3)',
+    borderColor: 'rgba(251, 101, 20, 0.45)',
   },
-  quickBtnText: { color: '#00F0FF', fontSize: 11.5, fontWeight: 'bold' },
+  quickBtnText: { color: '#FD853A', fontSize: 11.5, fontFamily: Fonts.bold },
   inputArea: {
     flexDirection: 'row',
     alignItems: 'flex-end',
     padding: Spacing.base,
     gap: Spacing.sm,
-    borderTopWidth: 1.5,
-    borderTopColor: 'rgba(0, 240, 255, 0.25)',
-    backgroundColor: '#0F121E',
+    borderTopWidth: 1,
+    borderTopColor: Colors.border,
+    backgroundColor: Colors.bg.deepCard,
   },
   textInput: {
     flex: 1,
-    backgroundColor: '#131525',
-    borderRadius: 16,
+    backgroundColor: Colors.bg.card,
+    borderRadius: 20,
     paddingHorizontal: Spacing.base,
     paddingVertical: Spacing.md,
-    color: '#F8FAFC',
+    color: '#FFFFFF',
     fontSize: Fonts.sizes.sm,
     maxHeight: 100,
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.3)',
+    borderColor: Colors.border,
   },
   sendBtn: {
     width: 46,
     height: 46,
     borderRadius: Radius.full,
-    backgroundColor: '#00F0FF',
+    backgroundColor: '#FB6514',
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#00F0FF',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.6,
-    shadowRadius: 8,
-    elevation: 4,
   },
   sendBtnDisabled: { opacity: 0.4 },
   sendIcon: { fontSize: 20 },

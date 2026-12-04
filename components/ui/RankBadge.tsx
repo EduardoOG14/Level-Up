@@ -10,14 +10,14 @@ interface RankBadgeProps {
 }
 
 const RANK_DATA: Record<string, { emoji: string; color: string; name: string }> = {
-  E: { emoji: '🪨', color: '#9CA3AF', name: 'E-Rank' },
-  D: { emoji: '🥉', color: '#78716C', name: 'D-Rank' },
-  C: { emoji: '🥈', color: '#C0C0C0', name: 'C-Rank' },
-  B: { emoji: '🥇', color: '#F59E0B', name: 'B-Rank' },
-  A: { emoji: '💎', color: '#10B981', name: 'A-Rank' },
-  S: { emoji: '🔥', color: '#3B82F6', name: 'S-Rank' },
-  SS: { emoji: '⚡', color: '#8B5CF6', name: 'SS-Rank' },
-  SSS: { emoji: '👑', color: '#F97316', name: 'SSS-Rank' },
+  E: { emoji: '🪨', color: Colors.ranks.E, name: 'E-Rank' },
+  D: { emoji: '🥉', color: Colors.ranks.D, name: 'D-Rank' },
+  C: { emoji: '🥈', color: Colors.ranks.C, name: 'C-Rank' },
+  B: { emoji: '🥇', color: Colors.ranks.B, name: 'B-Rank' },
+  A: { emoji: '💎', color: Colors.ranks.A, name: 'A-Rank' },
+  S: { emoji: '🔥', color: Colors.ranks.S, name: 'S-Rank' },
+  SS: { emoji: '⚡', color: Colors.ranks.SS, name: 'SS-Rank' },
+  SSS: { emoji: '👑', color: Colors.ranks.SSS, name: 'SSS-Rank' },
 };
 
 export function RankBadge({ rankKey, size = 'md', showLabel = true }: RankBadgeProps) {

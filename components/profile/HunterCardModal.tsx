@@ -80,11 +80,11 @@ export function HunterCardModal({ visible, onClose }: HunterCardModalProps) {
           {/* Header */}
           <View style={styles.modalHeader}>
             <View style={styles.headerTitleRow}>
-              <Ionicons name="card-outline" size={18} color="#00F0FF" />
-              <Text style={styles.modalTitle}>[ CREDENCIAL DE CAZADOR ]</Text>
+              <Ionicons name="card-outline" size={18} color="#FB6514" />
+              <Text style={styles.modalTitle}>Credencial de Cazador</Text>
             </View>
             <TouchableOpacity onPress={onClose} style={styles.closeBtn} activeOpacity={0.7}>
-              <Ionicons name="close" size={18} color="#94A3B8" />
+              <Ionicons name="close" size={18} color="#98A2B3" />
             </TouchableOpacity>
           </View>
 
@@ -94,7 +94,7 @@ export function HunterCardModal({ visible, onClose }: HunterCardModalProps) {
               {/* Encabezado de la Tarjeta */}
               <View style={styles.cardTopRow}>
                 <View style={styles.watermarkBadge}>
-                  <Ionicons name="shield-checkmark" size={12} color="#00F0FF" />
+                  <Ionicons name="shield-checkmark" size={12} color="#FB6514" />
                   <Text style={styles.watermarkText}>ASOCIACIÓN DE CAZADORES</Text>
                 </View>
                 <Text style={styles.hunterIdText}>{hunterId}</Text>
@@ -204,8 +204,8 @@ export function HunterCardModal({ visible, onClose }: HunterCardModalProps) {
             onPress={handleShare}
             activeOpacity={0.85}
           >
-            <Ionicons name="share-social-outline" size={17} color="#0A0A0F" />
-            <Text style={styles.shareBtnText}>COMPARTIR FICHA</Text>
+            <Ionicons name="share-social-outline" size={17} color="#010101" />
+            <Text style={styles.shareBtnText}>Compartir Ficha</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -222,14 +222,14 @@ const styles = StyleSheet.create({
     padding: Spacing.base,
   },
   modalContent: {
-    backgroundColor: '#0F121E',
-    borderRadius: 20,
+    backgroundColor: Colors.bg.deepCard,
+    borderRadius: Radius.xl,
     width: '100%',
     maxWidth: 390,
     maxHeight: '88%',
     padding: 18,
     borderWidth: 1.5,
-    borderColor: 'rgba(0, 240, 255, 0.35)',
+    borderColor: '#FB6514',
   },
   modalHeader: {
     flexDirection: 'row',
@@ -243,23 +243,23 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   modalTitle: {
-    color: '#F8FAFC',
-    fontSize: 15,
+    color: '#FFFFFF',
+    fontSize: 16,
     fontWeight: 'bold',
   },
   closeBtn: {
     padding: 6,
     borderRadius: 14,
-    backgroundColor: '#1E293B',
+    backgroundColor: Colors.bg.card,
   },
   scrollBody: {
     paddingBottom: 4,
   },
   hunterCard: {
-    backgroundColor: '#141724',
-    borderRadius: 16,
+    backgroundColor: Colors.bg.card,
+    borderRadius: Radius.lg,
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.3)',
+    borderColor: Colors.border,
     padding: 16,
     gap: 13,
   },
@@ -274,13 +274,13 @@ const styles = StyleSheet.create({
     gap: 5,
   },
   watermarkText: {
-    color: '#00F0FF',
+    color: '#FB6514',
     fontSize: 8.5,
     fontWeight: 'bold',
     letterSpacing: 0.8,
   },
   hunterIdText: {
-    color: '#64748B',
+    color: Colors.text.muted,
     fontSize: 9.5,
     fontWeight: '600',
   },
@@ -294,7 +294,7 @@ const styles = StyleSheet.create({
     borderRadius: 36,
     padding: 2,
     borderWidth: 1.5,
-    borderColor: '#00F0FF',
+    borderColor: '#FB6514',
   },
   rankBadgeMini: {
     position: 'absolute',
@@ -306,7 +306,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1.5,
-    borderColor: '#0F111A',
+    borderColor: '#010101',
   },
   rankBadgeMiniText: {
     color: '#FFFFFF',
@@ -317,12 +317,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   hunterName: {
-    color: '#F8FAFC',
+    color: '#FFFFFF',
     fontSize: 17,
     fontWeight: 'bold',
   },
   hunterClass: {
-    color: '#94A3B8',
+    color: Colors.text.secondary,
     fontSize: 11,
     marginTop: 1,
   },
@@ -333,9 +333,9 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   rankPill: {
-    backgroundColor: 'rgba(0, 240, 255, 0.08)',
-    borderRadius: Radius.sm,
-    paddingHorizontal: 7,
+    backgroundColor: 'rgba(251, 101, 20, 0.12)',
+    borderRadius: Radius.full,
+    paddingHorizontal: 8,
     paddingVertical: 2.5,
     borderWidth: 1,
   },
@@ -348,10 +348,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 3,
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-    borderRadius: Radius.sm,
+    backgroundColor: Colors.bg.elevated,
+    borderRadius: Radius.full,
     borderWidth: 1,
-    paddingHorizontal: 7,
+    paddingHorizontal: 8,
     paddingVertical: 2.5,
   },
   titlePillEmoji: {
@@ -369,33 +369,33 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   xpLabel: {
-    color: '#64748B',
+    color: Colors.text.muted,
     fontSize: 10.5,
   },
   xpValue: {
-    color: '#00F0FF',
+    color: '#FD853A',
     fontSize: 10.5,
     fontWeight: 'bold',
   },
   xpTrack: {
-    height: 5,
-    backgroundColor: '#1E293B',
+    height: 6,
+    backgroundColor: Colors.bg.elevated,
     borderRadius: 3,
     overflow: 'hidden',
   },
   xpBar: {
     height: '100%',
-    backgroundColor: '#00F0FF',
+    backgroundColor: '#FB6514',
     borderRadius: 3,
   },
   statsGrid: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    backgroundColor: '#0D0E17',
-    borderRadius: 10,
+    backgroundColor: Colors.bg.deepCard,
+    borderRadius: 12,
     padding: 9,
     borderWidth: 1,
-    borderColor: '#1E293B',
+    borderColor: Colors.borderSubtle,
   },
   statBox: {
     alignItems: 'center',
@@ -430,14 +430,14 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   recordLabel: {
-    color: '#64748B',
+    color: Colors.text.muted,
     fontSize: 9.5,
     marginTop: 1,
   },
   recordDivider: {
     width: 1,
     height: 20,
-    backgroundColor: '#1E293B',
+    backgroundColor: Colors.border,
   },
   cardFooter: {
     flexDirection: 'row',
@@ -445,27 +445,26 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 5,
     borderTopWidth: 1,
-    borderTopColor: '#1E293B',
+    borderTopColor: Colors.border,
     paddingTop: 8,
   },
   footerNote: {
-    color: '#64748B',
+    color: Colors.text.muted,
     fontSize: 8.5,
   },
   shareBtn: {
-    backgroundColor: '#00F0FF',
+    backgroundColor: '#FB6514',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    borderRadius: 12,
-    paddingVertical: 12,
+    borderRadius: Radius.full,
+    paddingVertical: 13,
     marginTop: 12,
   },
   shareBtnText: {
-    color: '#0A0A0F',
-    fontSize: 12.5,
+    color: '#010101',
+    fontSize: 13,
     fontWeight: 'bold',
-    letterSpacing: 0.8,
   },
 });

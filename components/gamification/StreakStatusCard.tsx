@@ -46,7 +46,7 @@ export function StreakStatusCard({
         <View style={styles.headerTexts}>
           <View style={styles.systemTagRow}>
             <View style={[styles.statusDot, isFullDay ? styles.statusDotGreen : isPenaltyActive ? styles.statusDotOrange : isRestDay ? styles.statusDotCyan : styles.statusDotOrange]} />
-            <Text style={[styles.systemTag, isRestDay && !isFullDay && { color: '#00F0FF' }]}>
+            <Text style={[styles.systemTag, isRestDay && !isFullDay && { color: '#FB6514' }]}>
               {isFullDay
                 ? 'RACHA BLINDADA Y AVANZADA'
                 : isPenaltyActive
@@ -84,7 +84,7 @@ export function StreakStatusCard({
             <Ionicons
               name={areQuestsCompleted ? 'checkmark' : 'ellipse-outline'}
               size={15}
-              color={areQuestsCompleted ? '#0A0A0F' : '#64748B'}
+              color={areQuestsCompleted ? '#010101' : '#98A2B3'}
             />
           </View>
           <View style={{ flex: 1 }}>
@@ -114,7 +114,7 @@ export function StreakStatusCard({
             <Ionicons
               name={isRoutineCompleted ? 'checkmark' : 'ellipse-outline'}
               size={15}
-              color={isRoutineCompleted ? '#0A0A0F' : '#64748B'}
+              color={isRoutineCompleted ? '#010101' : '#98A2B3'}
             />
           </View>
           <View style={{ flex: 1 }}>
@@ -138,7 +138,7 @@ export function StreakStatusCard({
       {/* Escudo Protector de Racha */}
       {typeof shieldsCount === 'number' && (
         <View style={styles.shieldRow}>
-          <Ionicons name="shield-checkmark" size={13} color="#00F0FF" />
+          <Ionicons name="shield-checkmark" size={13} color="#FB6514" />
           <Text style={styles.shieldText}>
             {shieldsCount > 0
               ? `${shieldsCount} ${shieldsCount === 1 ? 'Escudo Protector disponible' : 'Escudos Protectores disponibles'}`
@@ -152,14 +152,14 @@ export function StreakStatusCard({
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#0F121E',
-    borderRadius: Radius.lg,
-    padding: Spacing.md,
+    backgroundColor: Colors.bg.deepCard,
+    borderRadius: Radius.xl,
+    padding: Spacing.base,
     borderWidth: 1,
-    marginBottom: Spacing.md,
+    marginBottom: Spacing.xs,
   },
   cardComplete: {
-    borderColor: 'rgba(16, 185, 129, 0.4)',
+    borderColor: 'rgba(16, 185, 129, 0.45)',
     backgroundColor: 'rgba(16, 185, 129, 0.05)',
   },
   cardPenalty: {
@@ -167,11 +167,11 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(239, 68, 68, 0.06)',
   },
   cardRestDay: {
-    borderColor: 'rgba(0, 240, 255, 0.35)',
-    backgroundColor: 'rgba(0, 240, 255, 0.04)',
+    borderColor: 'rgba(251, 101, 20, 0.45)',
+    backgroundColor: 'rgba(251, 101, 20, 0.05)',
   },
   cardPending: {
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: Colors.border,
   },
   headerRow: {
     flexDirection: 'row',
@@ -182,38 +182,38 @@ const styles = StyleSheet.create({
   streakBadge: {
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(239, 68, 68, 0.12)',
+    backgroundColor: 'rgba(251, 101, 20, 0.12)',
     borderWidth: 1,
-    borderColor: 'rgba(239, 68, 68, 0.3)',
+    borderColor: 'rgba(251, 101, 20, 0.35)',
     borderRadius: Radius.md,
     paddingHorizontal: 8,
     paddingVertical: 5,
     minWidth: 50,
   },
   streakBadgeRestDay: {
-    backgroundColor: 'rgba(0, 240, 255, 0.1)',
-    borderColor: 'rgba(0, 240, 255, 0.35)',
+    backgroundColor: 'rgba(251, 101, 20, 0.14)',
+    borderColor: 'rgba(251, 101, 20, 0.45)',
   },
   streakFlame: {
     fontSize: 14,
   },
   streakNumber: {
-    color: '#EF4444',
+    color: '#FB6514',
     fontSize: 16,
-    fontWeight: '900',
+    fontFamily: Fonts.bold,
     lineHeight: 18,
   },
   streakNumberRestDay: {
-    color: '#00F0FF',
+    color: '#FD853A',
   },
   streakUnit: {
-    color: '#F87171',
+    color: '#FD853A',
     fontSize: 8,
-    fontWeight: '800',
+    fontFamily: Fonts.bold,
     letterSpacing: 0.5,
   },
   streakUnitRestDay: {
-    color: '#38BDF8',
+    color: '#FD853A',
   },
   headerTexts: {
     flex: 1,
@@ -233,21 +233,21 @@ const styles = StyleSheet.create({
     backgroundColor: '#10B981',
   },
   statusDotOrange: {
-    backgroundColor: '#F59E0B',
+    backgroundColor: '#FB6514',
   },
   statusDotCyan: {
-    backgroundColor: '#00F0FF',
+    backgroundColor: '#FD853A',
   },
   systemTag: {
-    color: '#94A3B8',
-    fontSize: 10,
-    fontWeight: '800',
-    letterSpacing: 0.8,
+    color: Colors.text.secondary,
+    fontSize: 10.5,
+    fontFamily: Fonts.bold,
+    letterSpacing: 0.5,
   },
   hintText: {
-    color: '#64748B',
-    fontSize: 11,
-    lineHeight: 15,
+    color: Colors.text.muted,
+    fontSize: 11.5,
+    lineHeight: 16,
   },
   criteriaPill: {
     paddingHorizontal: 10,
@@ -260,25 +260,25 @@ const styles = StyleSheet.create({
     borderColor: '#10B981',
   },
   criteriaPillCyan: {
-    backgroundColor: 'rgba(0, 240, 255, 0.15)',
-    borderColor: '#00F0FF',
+    backgroundColor: 'rgba(251, 101, 20, 0.15)',
+    borderColor: '#FB6514',
   },
   criteriaPillNeutral: {
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-    borderColor: 'rgba(255, 255, 255, 0.1)',
+    backgroundColor: Colors.bg.card,
+    borderColor: Colors.border,
   },
   criteriaPillText: {
     fontSize: 12,
-    fontWeight: '800',
+    fontFamily: Fonts.bold,
   },
   criteriaPillTextGreen: {
     color: '#10B981',
   },
   criteriaPillTextCyan: {
-    color: '#00F0FF',
+    color: '#FB6514',
   },
   criteriaPillTextNeutral: {
-    color: '#94A3B8',
+    color: Colors.text.secondary,
   },
   checklist: {
     gap: 8,
@@ -286,23 +286,23 @@ const styles = StyleSheet.create({
   checkItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.03)',
+    backgroundColor: Colors.bg.card,
     borderRadius: Radius.md,
-    padding: 10,
+    padding: 11,
     gap: 10,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.05)',
+    borderColor: Colors.borderSubtle,
   },
   checkItemDone: {
     backgroundColor: 'rgba(16, 185, 129, 0.06)',
-    borderColor: 'rgba(16, 185, 129, 0.25)',
+    borderColor: 'rgba(16, 185, 129, 0.28)',
   },
   checkBox: {
     width: 24,
     height: 24,
     borderRadius: 12,
     borderWidth: 1.5,
-    borderColor: '#64748B',
+    borderColor: Colors.text.muted,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -311,37 +311,37 @@ const styles = StyleSheet.create({
     borderColor: '#10B981',
   },
   checkLabel: {
-    color: '#F8FAFC',
-    fontSize: 12,
-    fontWeight: '700',
+    color: '#FFFFFF',
+    fontSize: 12.5,
+    fontFamily: Fonts.bold,
   },
   checkLabelDone: {
     color: '#10B981',
   },
   checkSub: {
-    color: '#64748B',
-    fontSize: 10,
+    color: Colors.text.muted,
+    fontSize: 10.5,
   },
   statusBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: Radius.sm,
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: Radius.full,
   },
   statusBadgeGreen: {
     backgroundColor: 'rgba(16, 185, 129, 0.15)',
   },
   statusBadgeNeutral: {
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+    backgroundColor: Colors.bg.elevated,
   },
   statusBadgeText: {
     fontSize: 10,
-    fontWeight: '800',
+    fontFamily: Fonts.bold,
   },
   statusBadgeTextGreen: {
     color: '#10B981',
   },
   statusBadgeTextNeutral: {
-    color: '#94A3B8',
+    color: Colors.text.secondary,
   },
   shieldRow: {
     flexDirection: 'row',
@@ -350,12 +350,12 @@ const styles = StyleSheet.create({
     marginTop: 10,
     paddingTop: 8,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.05)',
+    borderTopColor: Colors.borderSubtle,
   },
   shieldText: {
-    color: '#00F0FF',
-    fontSize: 10,
-    fontWeight: '700',
+    color: '#FD853A',
+    fontSize: 10.5,
+    fontFamily: Fonts.semibold,
     letterSpacing: 0.2,
   },
 });

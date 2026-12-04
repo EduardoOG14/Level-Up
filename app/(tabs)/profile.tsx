@@ -411,8 +411,8 @@ export default function ProfileScreen() {
         <View style={styles.header}>
           <View style={styles.headerSystemBadgeRow}>
             <Animated.View style={[styles.headerLiveDot, { transform: [{ scale: auraScale }] }]} />
-            <Text style={styles.headerSystemTag}>[ SISTEMA: ESTADO DEL CAZADOR ]</Text>
-            <Text style={styles.headerRankSubTag}>CORTEX V1.0</Text>
+            <Text style={styles.headerSystemTag}>Estado del Cazador</Text>
+            <Text style={styles.headerRankSubTag}>CORTEX</Text>
           </View>
         </View>
 
@@ -426,7 +426,7 @@ export default function ProfileScreen() {
             >
               {renderAvatarContent(user.avatar, user.name, 90)}
               <View style={styles.avatarCameraBadge}>
-                <Ionicons name="camera" size={13} color="#0A0A0F" />
+                <Ionicons name="camera" size={13} color="#010101" />
               </View>
             </TouchableOpacity>
           </Animated.View>
@@ -438,7 +438,7 @@ export default function ProfileScreen() {
           >
             <Text style={styles.userName}>{user.name}</Text>
             <View style={styles.editNamePill}>
-              <Ionicons name="create-outline" size={13} color="#00F0FF" />
+              <Ionicons name="create-outline" size={13} color="#FB6514" />
             </View>
           </TouchableOpacity>
 
@@ -449,12 +449,12 @@ export default function ProfileScreen() {
             <Text style={styles.memberSince}>En el Sistema desde {memberSince}</Text>
           </View>
 
-          {/* Título Semanal Otorgado por CORTEX (Estilo Pergamino de Rango) */}
+          {/* Título Semanal Otorgado por CORTEX */}
           <View style={[styles.titleDisplayCard, { borderColor: currentTitle.color + '55' }]}>
             <View style={styles.titleDisplayTop}>
               <View style={[styles.titleDisplayTag, { backgroundColor: currentTitle.color + '22' }]}>
                 <Text style={[styles.titleDisplayTagText, { color: currentTitle.color }]}>
-                  [ TÍTULO ACTIVO DEL SISTEMA ]
+                  Título Activo del Sistema
                 </Text>
               </View>
               <Text style={styles.titleAutoText}>Asignado por CORTEX</Text>
@@ -485,13 +485,13 @@ export default function ProfileScreen() {
             <Ionicons
               name="shield-outline"
               size={15}
-              color={hunterViewTab === 'rpg' ? '#0A0A0F' : '#00F0FF'}
+              color={hunterViewTab === 'rpg' ? '#010101' : '#FB6514'}
             />
             <Text
               style={[styles.cazadorSegmentBtnText, hunterViewTab === 'rpg' && styles.cazadorSegmentBtnTextActive]}
               numberOfLines={1}
             >
-              ⚔️ Estado & Rango
+              Estado & Rango
             </Text>
           </TouchableOpacity>
 
@@ -506,13 +506,13 @@ export default function ProfileScreen() {
             <Ionicons
               name="scale-outline"
               size={15}
-              color={hunterViewTab === 'biometrics' ? '#0A0A0F' : '#00F0FF'}
+              color={hunterViewTab === 'biometrics' ? '#010101' : '#FB6514'}
             />
             <Text
               style={[styles.cazadorSegmentBtnText, hunterViewTab === 'biometrics' && styles.cazadorSegmentBtnTextActive]}
               numberOfLines={1}
             >
-              ⚖️ Biometría & Peso
+              Biometría & Peso
             </Text>
           </TouchableOpacity>
         </View>
@@ -528,7 +528,7 @@ export default function ProfileScreen() {
                 activeOpacity={0.8}
               >
                 <View style={styles.hunterCardIconCircle}>
-                  <Ionicons name="card" size={20} color="#00F0FF" />
+                  <Ionicons name="card" size={20} color="#FB6514" />
                 </View>
                 <View style={{ flex: 1 }}>
                   <View style={styles.hunterCardTagRow}>
@@ -539,7 +539,7 @@ export default function ProfileScreen() {
                   </View>
                   <Text style={styles.hunterCardSubtitle}>Licencia oficial, telemetría biométrica y QR ›</Text>
                 </View>
-                <Ionicons name="chevron-forward" size={18} color="#00F0FF" />
+                <Ionicons name="chevron-forward" size={18} color="#FB6514" />
               </TouchableOpacity>
 
               {/* Fila de Módulos: Salón de Logros & Ejército de Sombras */}
@@ -553,13 +553,13 @@ export default function ProfileScreen() {
                   <View
                     style={[
                       styles.tacticalTileIconBox,
-                      { backgroundColor: isAllCompleted() ? 'rgba(245, 158, 11, 0.15)' : 'rgba(0, 240, 255, 0.1)' },
+                      { backgroundColor: isAllCompleted() ? 'rgba(245, 158, 11, 0.15)' : 'rgba(251, 101, 20, 0.14)' },
                     ]}
                   >
                     <Ionicons
                       name={isAllCompleted() ? 'trophy' : 'trophy-outline'}
                       size={18}
-                      color={isAllCompleted() ? '#F59E0B' : '#00F0FF'}
+                      color={isAllCompleted() ? '#F59E0B' : '#FB6514'}
                     />
                   </View>
                   <View style={{ flex: 1 }}>
@@ -581,11 +581,11 @@ export default function ProfileScreen() {
                   onPress={() => setShowShadowArmyModal(true)}
                   activeOpacity={0.8}
                 >
-                  <View style={[styles.tacticalTileIconBox, { backgroundColor: 'rgba(168, 85, 247, 0.15)' }]}>
-                    <Ionicons name="skull" size={18} color="#C084FC" />
+                  <View style={[styles.tacticalTileIconBox, { backgroundColor: 'rgba(253, 133, 58, 0.15)' }]}>
+                    <Ionicons name="skull" size={18} color="#FD853A" />
                   </View>
                   <View style={{ flex: 1 }}>
-                    <Text style={[styles.tacticalTileTitle, { color: '#C084FC' }]} numberOfLines={1}>
+                    <Text style={[styles.tacticalTileTitle, { color: '#FD853A' }]} numberOfLines={1}>
                       Sombras
                     </Text>
                     <Text style={styles.tacticalTileValue} numberOfLines={1}>
@@ -605,11 +605,11 @@ export default function ProfileScreen() {
           <View style={styles.bossTowerHeaderRow}>
             <View style={styles.bossTowerTitleRow}>
               <View style={styles.bossTowerIconBox}>
-                <Ionicons name="shield" size={16} color="#A855F7" />
+                <Ionicons name="shield" size={16} color="#FB6514" />
               </View>
               <View style={{ flex: 1 }}>
                 <View style={styles.bossTowerTitleBadgeRow}>
-                  <Text style={styles.bossTowerTitle}>[ LA TORRE DE JEFES ]</Text>
+                  <Text style={styles.bossTowerTitle}>La Torre de Jefes</Text>
                   <View style={styles.bossTowerFloorTag}>
                     <Text style={styles.bossTowerFloorTagText}>
                       {defeatedBossIds.length}/22 PISOS
@@ -624,7 +624,7 @@ export default function ProfileScreen() {
               </View>
             </View>
             <View style={styles.bossTowerChevronBox}>
-              <Ionicons name="chevron-forward" size={18} color="#C084FC" />
+              <Ionicons name="chevron-forward" size={18} color="#FB6514" />
             </View>
           </View>
 
@@ -652,14 +652,14 @@ export default function ProfileScreen() {
           combatPower={combatPower}
         />
 
-        {/* 2. LA ICÓNICA [ VENTANA DE ESTADO ] DE SOLO LEVELING */}
+        {/* 2. VENTANA DE ESTADO */}
         <View style={styles.statusWindowCard}>
           <View style={styles.statusWindowHeader}>
             <View style={styles.statusWindowTitleRow}>
               <View style={styles.questsTitleIconBox}>
-                <Ionicons name="hardware-chip-outline" size={17} color="#00F0FF" />
+                <Ionicons name="hardware-chip-outline" size={17} color="#FB6514" />
               </View>
-              <Text style={styles.statusWindowTitle}>[ VENTANA DE ESTADO ]</Text>
+              <Text style={styles.statusWindowTitle}>Ventana de Estado</Text>
             </View>
             <View style={styles.combatPowerBadge}>
               <Ionicons name="flash" size={11} color="#F59E0B" />
@@ -712,7 +712,7 @@ export default function ProfileScreen() {
           {/* The 5 Core Solo Leveling Stats */}
           <View style={styles.statsDivider}>
             <View style={styles.statsDividerLine} />
-            <Text style={styles.statsDividerText}>[ ATRIBUTOS DEL CAZADOR ]</Text>
+            <Text style={styles.statsDividerText}>Atributos del Cazador</Text>
             <View style={styles.statsDividerLine} />
           </View>
 
@@ -741,14 +741,14 @@ export default function ProfileScreen() {
           </View>
         </View>
 
-        {/* 3. CALIBRACIÓN DEL AVATAR: ARSENAL & TELEMETRÍA (Estilo Misiones Diarias) */}
+        {/* 3. CALIBRACIÓN DEL AVATAR: ARSENAL & TELEMETRÍA */}
         <View style={styles.cyberCard}>
           <View style={styles.cyberCardHeader}>
             <View style={styles.cyberCardTitleRow}>
               <View style={styles.questsTitleIconBox}>
-                <Ionicons name="barbell-outline" size={17} color="#00F0FF" />
+                <Ionicons name="barbell-outline" size={17} color="#FB6514" />
               </View>
-              <Text style={styles.cyberCardTitle}>[ ARSENAL & TELEMETRÍA ]</Text>
+              <Text style={styles.cyberCardTitle}>Arsenal & Telemetría</Text>
             </View>
             <TouchableOpacity
               onPress={() => {
@@ -795,13 +795,13 @@ export default function ProfileScreen() {
                   key={e}
                   style={[
                     styles.tag,
-                    isNone && { borderColor: '#00F0FF88', backgroundColor: 'rgba(0, 240, 255, 0.12)' },
+                    isNone && { borderColor: '#FB651488', backgroundColor: 'rgba(251, 101, 20, 0.14)' },
                   ]}
                 >
                   <Text
                     style={[
                       styles.tagText,
-                      isNone && { color: '#00F0FF', fontWeight: 'bold' },
+                      isNone && { color: '#FB6514', fontWeight: 'bold' },
                     ]}
                   >
                     {EQUIPMENT_MAP[e] || e}
@@ -828,9 +828,9 @@ export default function ProfileScreen() {
           <View style={styles.cyberCardHeader}>
             <View style={styles.cyberCardTitleRow}>
               <View style={styles.questsTitleIconBox}>
-                <Ionicons name="calendar-outline" size={17} color="#00F0FF" />
+                <Ionicons name="calendar-outline" size={17} color="#FB6514" />
               </View>
-              <Text style={styles.cyberCardTitle}>[ DÍAS DE COMBATE & RACHA ]</Text>
+              <Text style={styles.cyberCardTitle}>Días de Combate & Racha</Text>
             </View>
             <View style={styles.restProtectionBadge}>
               <Ionicons name="shield-checkmark" size={12} color="#10B981" />
@@ -839,7 +839,7 @@ export default function ProfileScreen() {
           </View>
 
           <Text style={styles.scheduleDescText}>
-            Selecciona los días que entrenas. Los días no seleccionados (incluyendo fines de semana con gym cerrado) son <Text style={{ color: '#00F0FF', fontWeight: 'bold' }}>Días de Descanso Táctico</Text> donde tu racha está 100% blindada y jamás se cortará.
+            Selecciona los días que entrenas. Los días no seleccionados (incluyendo fines de semana con gym cerrado) son <Text style={{ color: '#FB6514', fontWeight: 'bold' }}>Días de Descanso Táctico</Text> donde tu racha está 100% blindada y jamás se cortará.
           </Text>
 
           {/* Selector de los 7 Días */}
@@ -904,7 +904,7 @@ export default function ProfileScreen() {
               <View style={[styles.questsTitleIconBox, { backgroundColor: 'rgba(16, 185, 129, 0.14)' }]}>
                 <Ionicons name="watch-outline" size={17} color="#10B981" />
               </View>
-              <Text style={styles.cyberCardTitle}>[ BIO-NEXO SMARTWATCH ]</Text>
+              <Text style={styles.cyberCardTitle}>Bio-Nexo Smartwatch</Text>
             </View>
             <TouchableOpacity
               onPress={() => setShowSmartwatchModal(true)}
@@ -954,7 +954,7 @@ export default function ProfileScreen() {
               <View style={[styles.questsTitleIconBox, { backgroundColor: 'rgba(16, 185, 129, 0.15)', borderColor: 'rgba(16, 185, 129, 0.35)' }]}>
                 <Ionicons name="shield-checkmark" size={17} color="#10B981" />
               </View>
-              <Text style={styles.cyberCardTitle}>[ SALUD & BIOMECÁNICA ARTICULAR ]</Text>
+              <Text style={styles.cyberCardTitle}>Salud & Biomecánica</Text>
             </View>
             <TouchableOpacity
               onPress={() => {
@@ -965,7 +965,7 @@ export default function ProfileScreen() {
               style={styles.editBioBtn}
               activeOpacity={0.8}
             >
-              <Ionicons name="create-outline" size={13} color="#00F0FF" />
+              <Ionicons name="create-outline" size={13} color="#FB6514" />
               <Text style={styles.editBioBtnText}>EDITAR</Text>
             </TouchableOpacity>
           </View>
@@ -1032,14 +1032,14 @@ export default function ProfileScreen() {
           </TouchableOpacity>
         </View>
 
-        {/* 5. CONFIGURACIÓN DEL SISTEMA (Formato QuestItem) */}
+        {/* 5. CONFIGURACIÓN DEL SISTEMA */}
         <View style={styles.cyberCard}>
           <View style={styles.cyberCardHeader}>
             <View style={styles.cyberCardTitleRow}>
               <View style={styles.questsTitleIconBox}>
-                <Ionicons name="settings-outline" size={17} color="#00F0FF" />
+                <Ionicons name="settings-outline" size={17} color="#FB6514" />
               </View>
-              <Text style={styles.cyberCardTitle}>[ CONFIGURACIÓN DEL SISTEMA ]</Text>
+              <Text style={styles.cyberCardTitle}>Configuración del Sistema</Text>
             </View>
           </View>
 
@@ -1050,8 +1050,8 @@ export default function ProfileScreen() {
               onPress={() => setShowCortexKeyModal(true)}
               activeOpacity={0.7}
             >
-              <View style={[styles.settingIconBox, { backgroundColor: 'rgba(0, 240, 255, 0.12)', borderColor: 'rgba(0, 240, 255, 0.3)' }]}>
-                <Ionicons name="hardware-chip-outline" size={18} color="#00F0FF" />
+              <View style={[styles.settingIconBox, { backgroundColor: 'rgba(251, 101, 20, 0.14)', borderColor: 'rgba(251, 101, 20, 0.35)' }]}>
+                <Ionicons name="hardware-chip-outline" size={18} color="#FB6514" />
               </View>
               <View style={styles.settingTextCol}>
                 <Text style={styles.settingTitle}>Núcleo CORTEX (IA Gemini)</Text>
@@ -1153,11 +1153,11 @@ export default function ProfileScreen() {
               disabled={isCheckingUpdate}
               activeOpacity={0.7}
             >
-              <View style={[styles.settingIconBox, { backgroundColor: 'rgba(0, 240, 255, 0.12)', borderColor: 'rgba(0, 240, 255, 0.3)' }]}>
+              <View style={[styles.settingIconBox, { backgroundColor: 'rgba(251, 101, 20, 0.14)', borderColor: 'rgba(251, 101, 20, 0.35)' }]}>
                 {isCheckingUpdate ? (
-                  <ActivityIndicator size="small" color="#00F0FF" />
+                  <ActivityIndicator size="small" color="#FB6514" />
                 ) : (
-                  <Ionicons name="cloud-download-outline" size={18} color="#00F0FF" />
+                  <Ionicons name="cloud-download-outline" size={18} color="#FB6514" />
                 )}
               </View>
               <View style={styles.settingTextCol}>
@@ -1189,7 +1189,7 @@ export default function ProfileScreen() {
               <Ionicons name="refresh-circle-outline" size={22} color="#EF4444" />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={styles.rebirthTitle}>[ PROTOCOLO RENACER ]</Text>
+              <Text style={styles.rebirthTitle}>Protocolo Renacer</Text>
               <Text style={styles.rebirthSubDesc}>Purifica tu avatar y reinicia a Nivel 1 desde cero</Text>
             </View>
             <Ionicons name="chevron-forward" size={18} color="#EF4444" />
@@ -1202,10 +1202,10 @@ export default function ProfileScreen() {
             <View style={styles.cyberCard}>
               <View style={styles.cyberCardHeader}>
                 <View style={styles.cyberCardTitleRow}>
-                  <View style={[styles.questsTitleIconBox, { backgroundColor: 'rgba(0, 240, 255, 0.15)' }]}>
-                    <Ionicons name="scale-outline" size={17} color="#00F0FF" />
+                  <View style={[styles.questsTitleIconBox, { backgroundColor: 'rgba(251, 101, 20, 0.15)' }]}>
+                    <Ionicons name="scale-outline" size={17} color="#FB6514" />
                   </View>
-                  <Text style={styles.cyberCardTitle}>[ CALIBRACIÓN BIOMÉTRICA SEMANAL ]</Text>
+                  <Text style={styles.cyberCardTitle}>Calibración Semanal</Text>
                 </View>
                 <TouchableOpacity
                   style={styles.calibrateActionBtn}
@@ -1215,12 +1215,12 @@ export default function ProfileScreen() {
                   }}
                   activeOpacity={0.8}
                 >
-                  <Ionicons name="scale" size={13} color="#0A0A0F" />
+                  <Ionicons name="scale" size={13} color="#010101" />
                   <Text style={styles.calibrateActionBtnText}>Calibrar</Text>
                 </TouchableOpacity>
               </View>
 
-              {/* Banner de Aviso si el pesaje semanal está pendiente (Alerta Red Gate) */}
+              {/* Banner de Aviso si el pesaje semanal está pendiente */}
               {checkinDue && (
                 <TouchableOpacity
                   style={styles.pendingWeightBanner}
@@ -1234,7 +1234,7 @@ export default function ProfileScreen() {
                     <Ionicons name="warning" size={18} color="#F59E0B" />
                   </View>
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.pendingBannerTitle}>[ ALERTA: CALIBRACIÓN SEMANAL PENDIENTE ]</Text>
+                    <Text style={styles.pendingBannerTitle}>Calibración Semanal Pendiente</Text>
                     <Text style={styles.pendingBannerSub}>
                       Ha transcurrido 1 semana. Registra tu peso actual para ganar +50 XP y reajustar tu plan.
                     </Text>
@@ -1282,7 +1282,7 @@ export default function ProfileScreen() {
               {/* Historial Cronológico de Pesajes */}
               {weightLogs.length > 0 && (
                 <View style={styles.weightHistoryBox}>
-                  <Text style={styles.historySectionLabel}>[ REGISTRO CRONOLÓGICO DE PESAJES ]</Text>
+                  <Text style={styles.historySectionLabel}>Registro Cronológico de Pesajes</Text>
                   {weightLogs.slice(0, 5).map((log, index) => (
                     <View key={log.id || index} style={styles.historyRow}>
                       <View style={styles.historyDateBox}>
@@ -1325,10 +1325,10 @@ export default function ProfileScreen() {
               {/* Transmisión Táctica de CORTEX */}
               <View style={styles.cortexMotivationalCard}>
                 <View style={styles.cortexMotivationalIconBox}>
-                  <Ionicons name="hardware-chip-outline" size={16} color="#00F0FF" />
+                  <Ionicons name="hardware-chip-outline" size={16} color="#FB6514" />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.cortexMotivationalTag}>[ TRANSMISIÓN CORTEX ]</Text>
+                  <Text style={styles.cortexMotivationalTag}>Transmisión CORTEX</Text>
                   <Text style={styles.cortexMotivationalText}>
                     {latestChange < 0
                       ? 'Tu índice de masa se está depurando. La constancia semanal acelerará tu ascenso a los rangos de élite.'
@@ -1352,10 +1352,10 @@ export default function ProfileScreen() {
             <View style={styles.cyberCard}>
               <View style={styles.cyberCardHeader}>
                 <View style={styles.cyberCardTitleRow}>
-                  <View style={[styles.questsTitleIconBox, { backgroundColor: 'rgba(139, 92, 246, 0.15)' }]}>
-                    <Ionicons name="layers-outline" size={17} color="#8B5CF6" />
+                  <View style={[styles.questsTitleIconBox, { backgroundColor: 'rgba(251, 101, 20, 0.15)' }]}>
+                    <Ionicons name="layers-outline" size={17} color="#FB6514" />
                   </View>
-                  <Text style={styles.cyberCardTitle}>[ ESCALA DE RANGOS DEL SISTEMA ]</Text>
+                  <Text style={styles.cyberCardTitle}>Escala de Rangos del Sistema</Text>
                 </View>
               </View>
 
@@ -1461,7 +1461,7 @@ export default function ProfileScreen() {
                     <Ionicons
                       name={isSelected ? 'checkbox' : 'square-outline'}
                       size={22}
-                      color={isSelected ? '#00F0FF' : Colors.text.muted}
+                      color={isSelected ? '#FB6514' : Colors.text.muted}
                     />
                   </TouchableOpacity>
                 );
@@ -1622,7 +1622,7 @@ export default function ProfileScreen() {
                     onPress={handlePickFromGallery}
                     activeOpacity={0.8}
                   >
-                    <Ionicons name="images-outline" size={18} color="#00F0FF" />
+                    <Ionicons name="images-outline" size={18} color="#FB6514" />
                     <Text style={styles.photoActionBtnText}>Galería</Text>
                   </TouchableOpacity>
 
@@ -1631,7 +1631,7 @@ export default function ProfileScreen() {
                     onPress={handleTakePhoto}
                     activeOpacity={0.8}
                   >
-                    <Ionicons name="camera-outline" size={18} color="#00F0FF" />
+                    <Ionicons name="camera-outline" size={18} color="#FB6514" />
                     <Text style={styles.photoActionBtnText}>Cámara</Text>
                   </TouchableOpacity>
 
@@ -1657,7 +1657,7 @@ export default function ProfileScreen() {
                         key={p.id}
                         style={[
                           styles.presetChip,
-                          { borderColor: isSelected ? p.color : '#1E293B' },
+                          { borderColor: isSelected ? p.color : Colors.border },
                           isSelected && { backgroundColor: p.color + '25' },
                         ]}
                         onPress={() => setEditAvatar(`preset:${p.id}`)}
@@ -1675,13 +1675,13 @@ export default function ProfileScreen() {
                 {/* Input de Nombre */}
                 <Text style={[styles.inputSectionLabel, { marginTop: 18 }]}>👤 Nombre de Guerrero</Text>
                 <View style={styles.inputWrapper}>
-                  <Ionicons name="person-outline" size={18} color="#64748B" style={{ marginRight: 8 }} />
+                  <Ionicons name="person-outline" size={18} color={Colors.text.muted} style={{ marginRight: 8 }} />
                   <TextInput
                     style={styles.textInput}
                     value={editName}
                     onChangeText={setEditName}
                     placeholder="Ej. Jin-Woo, Cazador X"
-                    placeholderTextColor="#64748B"
+                    placeholderTextColor={Colors.text.muted}
                     maxLength={25}
                     autoCapitalize="words"
                   />
@@ -1696,7 +1696,7 @@ export default function ProfileScreen() {
                   activeOpacity={0.85}
                 >
                   {isSavingProfile ? (
-                    <ActivityIndicator size="small" color="#0A0A0F" />
+                    <ActivityIndicator size="small" color="#010101" />
                   ) : (
                     <Text style={styles.saveEqBtnText}>GUARDAR CAMBIOS</Text>
                   )}
@@ -1760,9 +1760,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#0F121E',
+    backgroundColor: Colors.bg.deepCard,
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.25)',
+    borderColor: Colors.border,
     borderRadius: Radius.full,
     paddingHorizontal: 12,
     paddingVertical: 6,
@@ -1772,40 +1772,39 @@ const styles = StyleSheet.create({
     width: 7,
     height: 7,
     borderRadius: 3.5,
-    backgroundColor: '#00F0FF',
+    backgroundColor: '#FB6514',
   },
   headerSystemTag: {
-    color: '#00F0FF',
-    fontSize: 11,
-    fontWeight: 'bold',
-    letterSpacing: 0.8,
+    color: '#FFFFFF',
+    fontSize: 11.5,
+    fontFamily: Fonts.bold,
   },
   headerRankSubTag: {
-    color: '#64748B',
+    color: '#FB6514',
     fontSize: 10,
-    fontWeight: '600',
+    fontFamily: Fonts.bold,
   },
 
   // Hero Card del Cazador
   heroCard: {
-    backgroundColor: '#0F121E',
-    borderWidth: 1.5,
-    borderColor: 'rgba(0, 240, 255, 0.35)',
-    borderRadius: 20,
+    backgroundColor: Colors.bg.deepCard,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    borderRadius: Radius.xl,
     padding: 16,
     alignItems: 'center',
     gap: 6,
     overflow: 'hidden',
   },
 
-  // Segmented Controller Cazador (Don't Make Me Think)
+  // Segmented Controller Cazador
   cazadorSegmentContainer: {
     flexDirection: 'row',
-    backgroundColor: '#0F121E',
-    borderRadius: Radius.lg,
+    backgroundColor: Colors.bg.deepCard,
+    borderRadius: Radius.full,
     padding: 4,
-    borderWidth: 1.5,
-    borderColor: 'rgba(0, 240, 255, 0.25)',
+    borderWidth: 1,
+    borderColor: Colors.border,
     gap: 6,
     marginVertical: 4,
   },
@@ -1816,25 +1815,19 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     paddingVertical: 10,
-    borderRadius: Radius.md,
+    borderRadius: Radius.full,
   },
   cazadorSegmentBtnActive: {
-    backgroundColor: '#00F0FF',
-    shadowColor: '#00F0FF',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.5,
-    shadowRadius: 8,
-    elevation: 4,
+    backgroundColor: '#FB6514',
   },
   cazadorSegmentBtnText: {
-    color: '#94A3B8',
-    fontSize: 11.5,
-    fontWeight: 'bold',
-    letterSpacing: 0.3,
+    color: Colors.text.secondary,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   cazadorSegmentBtnTextActive: {
-    color: '#0A0A0F',
-    fontWeight: '900',
+    color: '#010101',
+    fontFamily: Fonts.bold,
   },
 
   // Biometrics HUD in Profile
@@ -1842,53 +1835,52 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#00F0FF',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
+    backgroundColor: '#FB6514',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
     borderRadius: Radius.full,
   },
   calibrateActionBtnText: {
-    color: '#0A0A0F',
-    fontSize: 11,
-    fontWeight: 'bold',
+    color: '#010101',
+    fontSize: 11.5,
+    fontFamily: Fonts.bold,
   },
   pendingWeightBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: 'rgba(245, 158, 11, 0.12)',
-    borderRadius: 14,
+    backgroundColor: 'rgba(251, 101, 20, 0.12)',
+    borderRadius: 16,
     padding: 12,
     borderWidth: 1,
-    borderColor: 'rgba(245, 158, 11, 0.5)',
+    borderColor: 'rgba(251, 101, 20, 0.45)',
   },
   pendingBannerIcon: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: 'rgba(245, 158, 11, 0.2)',
+    width: 34,
+    height: 34,
+    borderRadius: 12,
+    backgroundColor: 'rgba(251, 101, 20, 0.2)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   pendingBannerTitle: {
-    color: '#F59E0B',
-    fontSize: 11,
-    fontWeight: 'bold',
-    letterSpacing: 0.5,
+    color: '#FB6514',
+    fontSize: 11.5,
+    fontFamily: Fonts.bold,
   },
   pendingBannerSub: {
-    color: '#CBD5E1',
-    fontSize: 10.5,
+    color: Colors.text.light,
+    fontSize: 11,
     marginTop: 2,
-    lineHeight: 14,
+    lineHeight: 15,
   },
   weightMetricsRow: {
     flexDirection: 'row',
-    backgroundColor: 'rgba(255, 255, 255, 0.025)',
-    borderRadius: 14,
+    backgroundColor: Colors.bg.card,
+    borderRadius: 16,
     padding: 12,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.06)',
+    borderColor: Colors.borderSubtle,
   },
   weightMetricItem: {
     flex: 1,
@@ -1896,49 +1888,48 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   weightMetricLabel: {
-    color: '#64748B',
+    color: Colors.text.muted,
     fontSize: 9.5,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
     letterSpacing: 0.5,
   },
   weightMetricValue: {
-    color: '#F8FAFC',
-    fontSize: 16,
-    fontWeight: 'bold',
+    color: '#FFFFFF',
+    fontSize: 17,
+    fontFamily: Fonts.bold,
   },
   weightMetricUnit: {
-    color: '#64748B',
+    color: '#FD853A',
     fontSize: 11,
-    fontWeight: 'normal',
+    fontFamily: Fonts.semibold,
   },
   changeGreen: { color: '#10B981' },
-  changeOrange: { color: '#F59E0B' },
+  changeOrange: { color: '#FB6514' },
   weightMetricDivider: {
     width: 1,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: Colors.border,
   },
   weightHistoryBox: {
     gap: 6,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.06)',
+    borderTopColor: Colors.borderSubtle,
     paddingTop: 10,
   },
   historySectionLabel: {
-    color: '#64748B',
-    fontSize: 10,
-    fontWeight: 'bold',
-    letterSpacing: 0.8,
+    color: Colors.text.secondary,
+    fontSize: 11,
+    fontFamily: Fonts.bold,
   },
   historyRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: 'rgba(255, 255, 255, 0.025)',
-    borderRadius: 10,
+    backgroundColor: Colors.bg.card,
+    borderRadius: 12,
     paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingVertical: 9,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.05)',
+    borderColor: Colors.borderSubtle,
   },
   historyDateBox: {
     flexDirection: 'row',
@@ -1946,57 +1937,56 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   historyDateText: {
-    color: '#94A3B8',
-    fontSize: 11,
+    color: Colors.text.secondary,
+    fontSize: 11.5,
   },
   historyWeightVal: {
-    color: '#F8FAFC',
-    fontSize: 12,
-    fontWeight: 'bold',
+    color: '#FFFFFF',
+    fontSize: 12.5,
+    fontFamily: Fonts.bold,
   },
   historyPill: {
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-    paddingHorizontal: 7,
-    paddingVertical: 2,
-    borderRadius: Radius.sm,
+    backgroundColor: Colors.bg.elevated,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: Radius.full,
   },
   historyPillDown: { backgroundColor: 'rgba(16, 185, 129, 0.15)' },
-  historyPillUp: { backgroundColor: 'rgba(245, 158, 11, 0.15)' },
+  historyPillUp: { backgroundColor: 'rgba(251, 101, 20, 0.15)' },
   historyPillText: {
-    color: '#64748B',
-    fontSize: 10,
-    fontWeight: 'bold',
+    color: Colors.text.secondary,
+    fontSize: 10.5,
+    fontFamily: Fonts.bold,
   },
   historyPillTextDown: { color: '#10B981' },
-  historyPillTextUp: { color: '#F59E0B' },
+  historyPillTextUp: { color: '#FB6514' },
   cortexMotivationalCard: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 10,
-    backgroundColor: 'rgba(0, 240, 255, 0.06)',
-    borderRadius: 14,
+    backgroundColor: Colors.bg.card,
+    borderRadius: 16,
     padding: 12,
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.25)',
+    borderColor: 'rgba(251, 101, 20, 0.35)',
   },
   cortexMotivationalIconBox: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: 'rgba(0, 240, 255, 0.15)',
+    width: 30,
+    height: 30,
+    borderRadius: 10,
+    backgroundColor: 'rgba(251, 101, 20, 0.15)',
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 1,
   },
   cortexMotivationalTag: {
-    color: '#00F0FF',
-    fontSize: 10,
-    fontWeight: 'bold',
-    letterSpacing: 0.8,
+    color: '#FB6514',
+    fontSize: 10.5,
+    fontFamily: Fonts.bold,
   },
   cortexMotivationalText: {
-    color: '#94A3B8',
-    fontSize: 11,
+    color: Colors.text.secondary,
+    fontSize: 11.5,
     lineHeight: 16,
     marginTop: 2,
   },
@@ -2004,32 +1994,32 @@ const styles = StyleSheet.create({
   rankItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.025)',
-    padding: 10,
+    backgroundColor: Colors.bg.card,
+    padding: 11,
     borderRadius: Radius.md,
     gap: 10,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.05)',
+    borderColor: Colors.borderSubtle,
   },
   rankItemActive: { borderWidth: 1.5 },
   rankItemEmoji: { fontSize: 20 },
   rankItemInfo: { flex: 1 },
-  rankItemName: { fontSize: 13, fontWeight: 'bold' },
-  rankItemLabel: { color: '#64748B', fontSize: 10, marginTop: 1 },
+  rankItemName: { fontSize: 13, fontFamily: Fonts.bold },
+  rankItemLabel: { color: Colors.text.muted, fontSize: 10.5, marginTop: 1 },
   conqueredPill: {
     backgroundColor: 'rgba(16, 185, 129, 0.15)',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: Radius.full,
   },
-  conqueredText: { color: '#10B981', fontSize: 9.5, fontWeight: 'bold' },
+  conqueredText: { color: '#10B981', fontSize: 9.5, fontFamily: Fonts.bold },
   currentRankPill: {
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: Radius.full,
     borderWidth: 1,
   },
-  currentRankText: { fontSize: 9.5, fontWeight: 'bold' },
+  currentRankText: { fontSize: 9.5, fontFamily: Fonts.bold },
   avatarAuraRing: {
     padding: 5,
     borderRadius: 60,
@@ -2043,20 +2033,20 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: '#00F0FF',
+    backgroundColor: '#FB6514',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
-    borderColor: '#0A0A0F',
+    borderColor: '#010101',
   },
   userNameContainer: { flexDirection: 'row', alignItems: 'center', gap: 6, marginVertical: 2 },
-  userName: { color: Colors.text.primary, fontSize: Fonts.sizes['2xl'], fontWeight: 'bold' },
+  userName: { color: Colors.text.primary, fontSize: Fonts.sizes['2xl'], fontFamily: Fonts.bold },
   editNamePill: {
-    padding: 4,
-    borderRadius: 8,
-    backgroundColor: 'rgba(0, 240, 255, 0.12)',
+    padding: 5,
+    borderRadius: 10,
+    backgroundColor: 'rgba(251, 101, 20, 0.14)',
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.3)',
+    borderColor: 'rgba(251, 101, 20, 0.35)',
   },
   hunterStatusSubRow: {
     flexDirection: 'row',
@@ -2075,27 +2065,22 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   hunterCardHeroBtn: {
-    backgroundColor: '#0F121E',
-    borderWidth: 1.5,
-    borderColor: 'rgba(0, 240, 255, 0.35)',
-    borderRadius: Radius.lg,
-    padding: 13,
+    backgroundColor: Colors.bg.deepCard,
+    borderWidth: 1,
+    borderColor: '#FB6514',
+    borderRadius: Radius.xl,
+    padding: 14,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    shadowColor: '#00F0FF',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 6,
-    elevation: 3,
   },
   hunterCardIconCircle: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: 'rgba(0, 240, 255, 0.12)',
+    width: 40,
+    height: 40,
+    borderRadius: 13,
+    backgroundColor: 'rgba(251, 101, 20, 0.14)',
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.4)',
+    borderColor: 'rgba(251, 101, 20, 0.4)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -2105,27 +2090,25 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   hunterCardTitle: {
-    color: '#F8FAFC',
-    fontSize: 13,
-    fontWeight: 'bold',
-    letterSpacing: 0.5,
+    color: '#FFFFFF',
+    fontSize: 13.5,
+    fontFamily: Fonts.bold,
+    letterSpacing: 0.4,
   },
   hunterCardRankTag: {
-    backgroundColor: 'rgba(0, 240, 255, 0.15)',
-    paddingHorizontal: 6,
+    backgroundColor: 'rgba(251, 101, 20, 0.16)',
+    paddingHorizontal: 7,
     paddingVertical: 2,
-    borderRadius: Radius.sm,
-    borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.3)',
+    borderRadius: Radius.full,
   },
   hunterCardRankTagText: {
-    color: '#00F0FF',
+    color: '#FB6514',
     fontSize: 9.5,
-    fontWeight: '800',
+    fontFamily: Fonts.bold,
   },
   hunterCardSubtitle: {
-    color: '#94A3B8',
-    fontSize: 11,
+    color: Colors.text.secondary,
+    fontSize: 11.5,
     marginTop: 2,
   },
   tacticalSplitRow: {
@@ -2135,59 +2118,54 @@ const styles = StyleSheet.create({
   },
   tacticalTile: {
     flex: 1,
-    backgroundColor: '#0D0E1A',
-    borderWidth: 1.5,
-    borderColor: 'rgba(0, 240, 255, 0.25)',
+    backgroundColor: Colors.bg.deepCard,
+    borderWidth: 1,
+    borderColor: Colors.border,
     borderRadius: Radius.lg,
     padding: 12,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    minHeight: 58,
+    minHeight: 60,
   },
   tacticalTileGold: {
-    borderColor: 'rgba(245, 158, 11, 0.4)',
+    borderColor: 'rgba(245, 158, 11, 0.45)',
   },
   tacticalTilePurple: {
-    borderColor: 'rgba(168, 85, 247, 0.35)',
+    borderColor: 'rgba(253, 133, 58, 0.35)',
   },
   tacticalTileIconBox: {
     width: 34,
     height: 34,
-    borderRadius: 12,
+    borderRadius: 11,
     alignItems: 'center',
     justifyContent: 'center',
   },
   tacticalTileTitle: {
-    color: '#00F0FF',
-    fontSize: 11.5,
-    fontWeight: '700',
+    color: '#FB6514',
+    fontSize: 12,
+    fontFamily: Fonts.bold,
   },
   tacticalTileValue: {
-    color: '#F8FAFC',
-    fontSize: 12,
-    fontWeight: 'bold',
+    color: '#FFFFFF',
+    fontSize: 12.5,
+    fontFamily: Fonts.bold,
     marginTop: 1,
   },
   tacticalTileSub: {
-    color: '#64748B',
-    fontSize: 9.5,
-    fontWeight: '500',
+    color: Colors.text.muted,
+    fontSize: 10,
+    fontFamily: Fonts.medium,
   },
 
   // Tarjeta de la Torre de los 22 Monarcas
   bossTowerBannerCard: {
-    backgroundColor: '#0D0E1A',
-    borderRadius: Radius.lg,
-    borderWidth: 1.5,
-    borderColor: 'rgba(168, 85, 247, 0.35)',
-    padding: Spacing.md,
+    backgroundColor: Colors.bg.deepCard,
+    borderRadius: Radius.xl,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    padding: Spacing.base,
     gap: 10,
-    shadowColor: '#A855F7',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 8,
-    elevation: 4,
   },
   bossTowerHeaderRow: {
     flexDirection: 'row',
@@ -2201,12 +2179,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   bossTowerIconBox: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: 'rgba(168, 85, 247, 0.18)',
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    backgroundColor: 'rgba(251, 101, 20, 0.14)',
     borderWidth: 1,
-    borderColor: 'rgba(168, 85, 247, 0.4)',
+    borderColor: 'rgba(251, 101, 20, 0.4)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -2217,25 +2195,24 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   bossTowerTitle: {
-    color: '#F8FAFC',
-    fontSize: 13.5,
-    fontWeight: 'bold',
-    letterSpacing: 0.5,
+    color: '#FFFFFF',
+    fontSize: 14.5,
+    fontFamily: Fonts.bold,
   },
   bossTowerFloorTag: {
-    backgroundColor: 'rgba(168, 85, 247, 0.25)',
-    paddingHorizontal: 6,
+    backgroundColor: 'rgba(251, 101, 20, 0.18)',
+    paddingHorizontal: 8,
     paddingVertical: 2,
-    borderRadius: Radius.sm,
+    borderRadius: Radius.full,
   },
   bossTowerFloorTagText: {
-    color: '#C084FC',
+    color: '#FD853A',
     fontSize: 9.5,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   bossTowerSubtitle: {
     color: Colors.text.secondary,
-    fontSize: 11,
+    fontSize: 11.5,
     marginTop: 2,
   },
   bossTowerChevronBox: {
@@ -2243,14 +2220,14 @@ const styles = StyleSheet.create({
   },
   bossTowerProgressTrack: {
     width: '100%',
-    height: 5,
-    backgroundColor: '#161828',
+    height: 6,
+    backgroundColor: Colors.bg.elevated,
     borderRadius: 3,
     overflow: 'hidden',
   },
   bossTowerProgressFill: {
     height: '100%',
-    backgroundColor: '#A855F7',
+    backgroundColor: '#FB6514',
     borderRadius: 3,
   },
   bossTowerFooterRow: {
@@ -2259,23 +2236,22 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   bossTowerFooterText: {
-    color: '#94A3B8',
-    fontSize: 10,
-    fontWeight: '500',
+    color: Colors.text.secondary,
+    fontSize: 10.5,
+    fontFamily: Fonts.medium,
   },
   bossTowerActionText: {
-    color: '#C084FC',
-    fontSize: 10,
-    fontWeight: 'bold',
-    letterSpacing: 0.5,
+    color: '#FB6514',
+    fontSize: 10.5,
+    fontFamily: Fonts.bold,
   },
 
-  // Solo Leveling [ Ventana de Estado ]
+  // Ventana de Estado
   statusWindowCard: {
-    backgroundColor: '#0C101F',
-    borderWidth: 1.8,
-    borderColor: 'rgba(0, 240, 255, 0.45)',
-    borderRadius: 20,
+    backgroundColor: Colors.bg.deepCard,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    borderRadius: Radius.xl,
     padding: 16,
     gap: 12,
   },
@@ -2290,10 +2266,10 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   questsTitleIconBox: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    backgroundColor: 'rgba(0, 240, 255, 0.14)',
+    width: 32,
+    height: 32,
+    borderRadius: 11,
+    backgroundColor: 'rgba(251, 101, 20, 0.14)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -2301,28 +2277,27 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: 'rgba(0, 240, 255, 0.1)',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: Radius.sm,
+    backgroundColor: 'rgba(251, 101, 20, 0.12)',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.3)',
+    borderColor: 'rgba(251, 101, 20, 0.35)',
   },
   editBioBtnText: {
-    color: '#00F0FF',
-    fontSize: 10,
-    fontWeight: 'bold',
-    letterSpacing: 0.6,
+    color: '#FB6514',
+    fontSize: 10.5,
+    fontFamily: Fonts.bold,
   },
   bioMetricsRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.03)',
+    backgroundColor: Colors.bg.card,
     borderRadius: Radius.md,
     padding: Spacing.sm,
     marginBottom: Spacing.sm,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.06)',
+    borderColor: Colors.borderSubtle,
   },
   bioMetricCol: {
     flex: 1,
@@ -2330,20 +2305,20 @@ const styles = StyleSheet.create({
   },
   bioMetricLabel: {
     color: Colors.text.muted,
-    fontSize: 9,
-    fontWeight: 'bold',
+    fontSize: 9.5,
+    fontFamily: Fonts.bold,
     letterSpacing: 0.5,
     marginBottom: 2,
   },
   bioMetricVal: {
     color: '#FFFFFF',
-    fontSize: 15,
-    fontWeight: 'bold',
+    fontSize: 16,
+    fontFamily: Fonts.bold,
   },
   bioMetricDivider: {
     width: 1,
     height: 24,
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    backgroundColor: Colors.border,
   },
   bmiNoticeBox: {
     flexDirection: 'row',
@@ -2356,32 +2331,30 @@ const styles = StyleSheet.create({
   },
   bmiNoticeText: {
     flex: 1,
-    color: '#CBD5E1',
-    fontSize: 11,
+    color: Colors.text.light,
+    fontSize: 11.5,
     lineHeight: 16,
   },
   statusWindowTitle: {
-    color: '#00F0FF',
-    fontSize: 14,
-    fontWeight: '900',
-    letterSpacing: 1,
+    color: '#FFFFFF',
+    fontSize: 15.5,
+    fontFamily: Fonts.bold,
   },
   combatPowerBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: 'rgba(245, 158, 11, 0.15)',
+    backgroundColor: 'rgba(251, 101, 20, 0.15)',
     borderWidth: 1,
-    borderColor: 'rgba(245, 158, 11, 0.45)',
-    paddingHorizontal: 9,
+    borderColor: 'rgba(251, 101, 20, 0.45)',
+    paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: Radius.full,
   },
   combatPowerText: {
-    color: '#F59E0B',
+    color: '#FD853A',
     fontSize: 10.5,
-    fontWeight: '900',
-    letterSpacing: 0.8,
+    fontFamily: Fonts.bold,
   },
   vitalsContainer: {
     gap: 8,
@@ -2397,18 +2370,17 @@ const styles = StyleSheet.create({
   },
   vitalNameHP: {
     color: '#EF4444',
-    fontSize: 11,
-    fontWeight: 'bold',
-    letterSpacing: 0.5,
+    fontSize: 11.5,
+    fontFamily: Fonts.bold,
   },
   vitalValueHP: {
     color: '#FCA5A5',
     fontSize: 11,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   vitalTrack: {
     height: 7,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: Colors.bg.elevated,
     borderRadius: 4,
     overflow: 'hidden',
   },
@@ -2418,31 +2390,29 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   vitalNameMP: {
-    color: '#00F0FF',
-    fontSize: 11,
-    fontWeight: 'bold',
-    letterSpacing: 0.5,
+    color: '#FB6514',
+    fontSize: 11.5,
+    fontFamily: Fonts.bold,
   },
   vitalValueMP: {
-    color: '#A5F3FC',
+    color: '#FD853A',
     fontSize: 11,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   vitalFillMP: {
     height: '100%',
-    backgroundColor: '#00F0FF',
+    backgroundColor: '#FB6514',
     borderRadius: 4,
   },
   vitalNameEXP: {
     color: '#10B981',
-    fontSize: 11,
-    fontWeight: 'bold',
-    letterSpacing: 0.5,
+    fontSize: 11.5,
+    fontFamily: Fonts.bold,
   },
   vitalValueEXP: {
     color: '#6EE7B7',
     fontSize: 11,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   vitalFillEXP: {
     height: '100%',
@@ -2458,23 +2428,22 @@ const styles = StyleSheet.create({
   statsDividerLine: {
     flex: 1,
     height: 1,
-    backgroundColor: 'rgba(0, 240, 255, 0.2)',
+    backgroundColor: Colors.border,
   },
   statsDividerText: {
-    color: '#64748B',
-    fontSize: 10,
-    fontWeight: 'bold',
-    letterSpacing: 1,
+    color: Colors.text.secondary,
+    fontSize: 11,
+    fontFamily: Fonts.bold,
   },
   statsGrid: {
     gap: 8,
   },
   statCard: {
-    backgroundColor: 'rgba(255, 255, 255, 0.025)',
+    backgroundColor: Colors.bg.card,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.06)',
-    borderRadius: 14,
-    padding: 10,
+    borderColor: Colors.borderSubtle,
+    borderRadius: 16,
+    padding: 11,
     gap: 4,
   },
   statCardTop: {
@@ -2483,33 +2452,33 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   statCodeBadge: {
-    paddingHorizontal: 6,
+    paddingHorizontal: 7,
     paddingVertical: 2,
     borderRadius: 6,
     borderWidth: 1,
   },
   statCodeText: {
     fontSize: 10,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
     letterSpacing: 0.5,
   },
   statNameText: {
-    color: '#CBD5E1',
+    color: Colors.text.light,
     fontSize: 12,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
     flex: 1,
   },
   statValueText: {
-    fontSize: 14,
-    fontWeight: '900',
+    fontSize: 14.5,
+    fontFamily: Fonts.extrabold,
   },
   statDescText: {
-    color: '#64748B',
-    fontSize: 10,
+    color: Colors.text.muted,
+    fontSize: 10.5,
   },
   statMiniBarTrack: {
     height: 3,
-    backgroundColor: 'rgba(255, 255, 255, 0.06)',
+    backgroundColor: Colors.bg.elevated,
     borderRadius: 2,
     overflow: 'hidden',
     marginTop: 2,
@@ -2519,12 +2488,12 @@ const styles = StyleSheet.create({
     borderRadius: 2,
   },
 
-  // Cyber Card (Formato Misiones Diarias)
+  // Tarjeta estándar sección Cazador
   cyberCard: {
-    backgroundColor: '#0F121E',
-    borderWidth: 1.5,
-    borderColor: 'rgba(0, 240, 255, 0.35)',
-    borderRadius: 20,
+    backgroundColor: Colors.bg.deepCard,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    borderRadius: Radius.xl,
     padding: 16,
     gap: 12,
   },
@@ -2539,10 +2508,9 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   cyberCardTitle: {
-    color: '#00F0FF',
-    fontSize: 13.5,
-    fontWeight: 'bold',
-    letterSpacing: 0.8,
+    color: '#FFFFFF',
+    fontSize: 14.5,
+    fontFamily: Fonts.bold,
   },
   restProtectionBadge: {
     flexDirection: 'row',
@@ -2551,20 +2519,19 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(16, 185, 129, 0.15)',
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 6,
+    borderRadius: Radius.full,
     borderWidth: 1,
     borderColor: 'rgba(16, 185, 129, 0.35)',
   },
   restProtectionBadgeText: {
     color: '#10B981',
     fontSize: 9.5,
-    fontWeight: 'bold',
-    letterSpacing: 0.6,
+    fontFamily: Fonts.bold,
   },
   scheduleDescText: {
-    color: '#94A3B8',
-    fontSize: 11.5,
-    lineHeight: 16,
+    color: Colors.text.secondary,
+    fontSize: 12,
+    lineHeight: 17,
   },
   weekDaysGrid: {
     flexDirection: 'row',
@@ -2576,36 +2543,36 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     paddingVertical: 8,
-    borderRadius: 10,
+    borderRadius: 12,
     borderWidth: 1,
   },
   weekDayPillActive: {
-    backgroundColor: 'rgba(0, 240, 255, 0.15)',
-    borderColor: '#00F0FF',
+    backgroundColor: 'rgba(251, 101, 20, 0.16)',
+    borderColor: '#FB6514',
   },
   weekDayPillRest: {
-    backgroundColor: 'rgba(255, 255, 255, 0.03)',
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: Colors.bg.card,
+    borderColor: Colors.borderSubtle,
   },
   weekDayPillLabel: {
     fontSize: 11,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   weekDayPillLabelActive: {
-    color: '#00F0FF',
+    color: '#FB6514',
   },
   weekDayPillLabelRest: {
-    color: '#64748B',
+    color: Colors.text.muted,
   },
   weekDayPillStatus: {
     fontSize: 11,
     marginTop: 2,
   },
   weekDayPillStatusActive: {
-    color: '#00F0FF',
+    color: '#FB6514',
   },
   weekDayPillStatusRest: {
-    color: '#94A3B8',
+    color: Colors.text.secondary,
   },
   scheduleFooterRow: {
     flexDirection: 'row',
@@ -2613,17 +2580,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingTop: 8,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.05)',
+    borderTopColor: Colors.borderSubtle,
   },
   scheduleFooterActiveText: {
-    color: '#38BDF8',
+    color: '#FD853A',
     fontSize: 11,
-    fontWeight: '700',
+    fontFamily: Fonts.bold,
   },
   scheduleFooterRestText: {
     color: '#10B981',
     fontSize: 11,
-    fontWeight: '700',
+    fontFamily: Fonts.bold,
   },
 
   avatar: {
@@ -2632,9 +2599,9 @@ const styles = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center',
     marginBottom: Spacing.xs,
   },
-  avatarText: { color: Colors.text.primary, fontSize: Fonts.sizes['3xl'], fontWeight: 'bold' },
+  avatarText: { color: Colors.text.primary, fontSize: Fonts.sizes['3xl'], fontFamily: Fonts.bold },
   email: { color: Colors.text.secondary, fontSize: Fonts.sizes.sm },
-  sectionTitle: { color: Colors.text.primary, fontSize: Fonts.sizes.base, fontWeight: 'bold', marginBottom: Spacing.sm },
+  sectionTitle: { color: Colors.text.primary, fontSize: Fonts.sizes.base, fontFamily: Fonts.bold, marginBottom: Spacing.sm },
   tagsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
   tag: {
@@ -2646,22 +2613,22 @@ const styles = StyleSheet.create({
     borderColor: Colors.border,
   },
   tagText: { color: Colors.text.secondary, fontSize: Fonts.sizes.xs },
-  tagTextGreen: { color: Colors.brand.success, fontSize: Fonts.sizes.xs, fontWeight: 'bold' },
+  tagTextGreen: { color: Colors.brand.success, fontSize: Fonts.sizes.xs, fontFamily: Fonts.bold },
   calibrarBtn: {
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: Radius.sm,
-    backgroundColor: '#00F0FF15',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: Radius.full,
+    backgroundColor: 'rgba(251, 101, 20, 0.14)',
     borderWidth: 1,
-    borderColor: '#00F0FF44',
+    borderColor: 'rgba(251, 101, 20, 0.4)',
   },
   calibrarBtnText: {
-    color: '#00F0FF',
+    color: '#FB6514',
     fontSize: Fonts.sizes.xs,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   bodyweightBadgeNote: {
-    color: '#00F0FF',
+    color: '#FD853A',
     fontSize: 11,
     marginTop: 10,
     lineHeight: 16,
@@ -2669,7 +2636,7 @@ const styles = StyleSheet.create({
   },
   bodyRow: { flexDirection: 'row', justifyContent: 'space-around' },
   bodyItem: { alignItems: 'center' },
-  bodyValue: { color: Colors.text.primary, fontSize: Fonts.sizes.xl, fontWeight: 'bold' },
+  bodyValue: { color: Colors.text.primary, fontSize: Fonts.sizes.xl, fontFamily: Fonts.bold },
   bodyLabel: { color: Colors.text.muted, fontSize: Fonts.sizes.xs },
   settingItem: {
     flexDirection: 'row',
@@ -2682,7 +2649,6 @@ const styles = StyleSheet.create({
   settingText: { color: Colors.text.primary, fontSize: Fonts.sizes.sm },
   settingSubDesc: { color: Colors.text.muted, fontSize: 10, marginTop: 1 },
 
-  // Nuevos estilos de menús estéticos
   settingsList: {
     gap: 8,
     marginTop: 4,
@@ -2690,17 +2656,17 @@ const styles = StyleSheet.create({
   settingCardItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#0F121E',
-    borderRadius: 14,
+    backgroundColor: Colors.bg.card,
+    borderRadius: 16,
     padding: 12,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.05)',
+    borderColor: Colors.borderSubtle,
     gap: 12,
   },
   settingIconBox: {
     width: 36,
     height: 36,
-    borderRadius: 10,
+    borderRadius: 11,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
@@ -2709,13 +2675,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   settingTitle: {
-    color: '#F8FAFC',
-    fontSize: 13,
-    fontWeight: 'bold',
+    color: '#FFFFFF',
+    fontSize: 13.5,
+    fontFamily: Fonts.bold,
   },
   settingSubtitle: {
-    color: '#94A3B8',
-    fontSize: 10.5,
+    color: Colors.text.secondary,
+    fontSize: 11,
     marginTop: 1,
   },
   statusPillGreen: {
@@ -2738,7 +2704,7 @@ const styles = StyleSheet.create({
   statusPillGreenText: {
     color: '#10B981',
     fontSize: 10,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   statusPillGold: {
     flexDirection: 'row',
@@ -2754,63 +2720,60 @@ const styles = StyleSheet.create({
   statusPillGoldText: {
     color: '#F59E0B',
     fontSize: 10,
-    fontWeight: 'bold',
-    letterSpacing: 0.5,
+    fontFamily: Fonts.bold,
   },
   statusPillCyan: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: 'rgba(0, 240, 255, 0.12)',
-    borderRadius: Radius.full,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.35)',
-  },
-  statusPillCyanText: {
-    color: '#00F0FF',
-    fontSize: 10,
-    fontWeight: 'bold',
-    letterSpacing: 0.5,
-  },
-  statusTogglePill: {
-    backgroundColor: 'rgba(255, 255, 255, 0.06)',
+    backgroundColor: 'rgba(251, 101, 20, 0.14)',
     borderRadius: Radius.full,
     paddingHorizontal: 9,
-    paddingVertical: 3,
+    paddingVertical: 3.5,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
+    borderColor: 'rgba(251, 101, 20, 0.4)',
+  },
+  statusPillCyanText: {
+    color: '#FB6514',
+    fontSize: 10,
+    fontFamily: Fonts.bold,
+  },
+  statusTogglePill: {
+    backgroundColor: Colors.bg.elevated,
+    borderRadius: Radius.full,
+    paddingHorizontal: 9,
+    paddingVertical: 3.5,
+    borderWidth: 1,
+    borderColor: Colors.border,
   },
   statusTogglePillActive: {
-    backgroundColor: 'rgba(139, 92, 246, 0.2)',
-    borderColor: '#8B5CF6',
+    backgroundColor: 'rgba(251, 101, 20, 0.18)',
+    borderColor: '#FB6514',
   },
   statusToggleText: {
-    color: '#64748B',
+    color: Colors.text.muted,
     fontSize: 9.5,
-    fontWeight: 'bold',
-    letterSpacing: 0.5,
+    fontFamily: Fonts.bold,
   },
   statusToggleTextActive: {
-    color: '#A78BFA',
+    color: '#FB6514',
   },
   chevron: { color: Colors.text.muted, fontSize: Fonts.sizes.lg },
   signOutBtn: {
     backgroundColor: Colors.bg.card,
-    borderRadius: Radius.md,
+    borderRadius: Radius.full,
     padding: Spacing.base,
     alignItems: 'center',
     borderWidth: 1,
     borderColor: Colors.brand.danger + '55',
   },
-  signOutText: { color: Colors.brand.danger, fontWeight: 'bold' },
+  signOutText: { color: Colors.brand.danger, fontFamily: Fonts.bold },
   // Protocolo Renacer
   rebirthCard: {
-    backgroundColor: '#160E14',
-    borderWidth: 1.5,
+    backgroundColor: '#180E0E',
+    borderWidth: 1,
     borderColor: 'rgba(239, 68, 68, 0.35)',
-    borderRadius: 20,
+    borderRadius: Radius.xl,
     overflow: 'hidden',
   },
   rebirthBtn: {
@@ -2823,7 +2786,7 @@ const styles = StyleSheet.create({
   rebirthIconBox: {
     width: 38,
     height: 38,
-    borderRadius: 19,
+    borderRadius: 12,
     backgroundColor: 'rgba(239, 68, 68, 0.15)',
     alignItems: 'center',
     justifyContent: 'center',
@@ -2833,12 +2796,11 @@ const styles = StyleSheet.create({
   rebirthTitle: {
     color: '#EF4444',
     fontSize: 14,
-    fontWeight: 'bold',
-    letterSpacing: 0.8,
+    fontFamily: Fonts.bold,
   },
   rebirthSubDesc: {
-    color: '#94A3B8',
-    fontSize: 11,
+    color: Colors.text.secondary,
+    fontSize: 11.5,
     marginTop: 2,
     lineHeight: 15,
   },
@@ -2851,7 +2813,7 @@ const styles = StyleSheet.create({
   rebirthIconContainer: {
     width: 38,
     height: 38,
-    borderRadius: 19,
+    borderRadius: 12,
     backgroundColor: 'rgba(239, 68, 68, 0.15)',
     alignItems: 'center',
     justifyContent: 'center',
@@ -2859,31 +2821,30 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(239, 68, 68, 0.3)',
   },
   rebirthDesc: {
-    color: '#94A3B8',
+    color: Colors.text.secondary,
     fontSize: 11,
     marginTop: 2,
     lineHeight: 15,
   },
   rebirthBtnText: {
     color: '#FFFFFF',
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
     fontSize: 12,
-    letterSpacing: 0.5,
   },
   version: { color: Colors.text.muted, fontSize: Fonts.sizes.xs, textAlign: 'center' },
-  // Modal de Equipamiento
+  // Modales en Profile
   modalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.85)',
     justifyContent: 'flex-end',
   },
   modalBox: {
-    backgroundColor: '#0D0E1A',
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    backgroundColor: Colors.bg.deepCard,
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
     padding: 20,
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.3)',
+    borderColor: '#FB6514',
     maxHeight: '85%',
   },
   modalHeader: {
@@ -2892,12 +2853,12 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   modalTitle: {
-    color: '#F8FAFC',
+    color: '#FFFFFF',
     fontSize: 18,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   modalSubtitle: {
-    color: '#94A3B8',
+    color: Colors.text.secondary,
     fontSize: 12,
     marginTop: 4,
     lineHeight: 16,
@@ -2905,38 +2866,38 @@ const styles = StyleSheet.create({
   modalCloseBtn: {
     padding: 6,
     borderRadius: 16,
-    backgroundColor: '#1E293B',
+    backgroundColor: Colors.bg.card,
     marginLeft: 10,
   },
   eqOptionCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#131525',
-    borderRadius: 14,
+    backgroundColor: Colors.bg.card,
+    borderRadius: 16,
     padding: 14,
     marginBottom: 10,
     borderWidth: 1,
-    borderColor: '#1E293B',
+    borderColor: Colors.border,
     gap: 12,
   },
   eqOptionCardSelected: {
-    borderColor: '#00F0FF',
-    backgroundColor: 'rgba(0, 240, 255, 0.08)',
+    borderColor: '#FB6514',
+    backgroundColor: 'rgba(251, 101, 20, 0.1)',
   },
   eqOptionEmoji: {
     fontSize: 26,
   },
   eqOptionLabel: {
-    color: '#CBD5E1',
+    color: Colors.text.light,
     fontSize: 14,
-    fontWeight: '600',
+    fontFamily: Fonts.semibold,
   },
   eqOptionLabelSelected: {
-    color: '#00F0FF',
-    fontWeight: 'bold',
+    color: '#FB6514',
+    fontFamily: Fonts.bold,
   },
   eqOptionDesc: {
-    color: '#64748B',
+    color: Colors.text.muted,
     fontSize: 11,
     marginTop: 2,
   },
@@ -2944,33 +2905,32 @@ const styles = StyleSheet.create({
     marginTop: 14,
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: '#1E293B',
+    borderTopColor: Colors.border,
   },
   saveEqBtn: {
-    backgroundColor: '#00F0FF',
-    borderRadius: 12,
+    backgroundColor: '#FB6514',
+    borderRadius: Radius.full,
     paddingVertical: 14,
     alignItems: 'center',
   },
   saveEqBtnText: {
-    color: '#0A0A0F',
-    fontWeight: 'bold',
+    color: '#010101',
+    fontFamily: Fonts.bold,
     fontSize: 14,
-    letterSpacing: 1,
   },
   inputGroup: {
     gap: 6,
   },
   inputLabel: {
-    color: '#CBD5E1',
+    color: Colors.text.light,
     fontSize: 13,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   input: {
-    backgroundColor: '#131525',
-    borderRadius: 12,
+    backgroundColor: Colors.bg.card,
+    borderRadius: 14,
     borderWidth: 1,
-    borderColor: '#1E293B',
+    borderColor: Colors.border,
     paddingHorizontal: 14,
     paddingVertical: 12,
     color: '#FFFFFF',
@@ -2978,12 +2938,12 @@ const styles = StyleSheet.create({
   },
   // Modal de Edición de Perfil
   editProfileBox: {
-    backgroundColor: '#0D0E1A',
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    backgroundColor: Colors.bg.deepCard,
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
     padding: 20,
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.3)',
+    borderColor: '#FB6514',
     maxHeight: '90%',
   },
   avatarPreviewCenter: {
@@ -2991,14 +2951,14 @@ const styles = StyleSheet.create({
     marginVertical: 12,
   },
   avatarPreviewGlow: {
-    shadowColor: '#00F0FF',
+    shadowColor: '#FB6514',
     shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.5,
+    shadowOpacity: 0.45,
     shadowRadius: 10,
     elevation: 8,
   },
   avatarPreviewHint: {
-    color: '#64748B',
+    color: Colors.text.muted,
     fontSize: 11,
     marginTop: 8,
   },
@@ -3012,17 +2972,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#131525',
+    backgroundColor: Colors.bg.card,
     paddingVertical: 8,
     paddingHorizontal: 14,
-    borderRadius: 10,
+    borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: '#1E293B',
+    borderColor: Colors.border,
   },
   photoActionBtnText: {
-    color: '#00F0FF',
+    color: '#FB6514',
     fontSize: 12,
-    fontWeight: '600',
+    fontFamily: Fonts.semibold,
   },
   photoActionRemoveBtn: {
     borderColor: 'rgba(239, 68, 68, 0.3)',
@@ -3031,12 +2991,12 @@ const styles = StyleSheet.create({
   photoActionRemoveBtnText: {
     color: '#EF4444',
     fontSize: 12,
-    fontWeight: '600',
+    fontFamily: Fonts.semibold,
   },
   inputSectionLabel: {
-    color: '#CBD5E1',
+    color: Colors.text.light,
     fontSize: 13,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
     marginBottom: 8,
   },
   presetGrid: {
@@ -3048,26 +3008,26 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#131525',
+    backgroundColor: Colors.bg.card,
     paddingVertical: 8,
     paddingHorizontal: 12,
-    borderRadius: 10,
+    borderRadius: Radius.full,
     borderWidth: 1,
   },
   presetChipEmoji: {
     fontSize: 16,
   },
   presetChipLabel: {
-    color: '#94A3B8',
+    color: Colors.text.secondary,
     fontSize: 12,
   },
   inputWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#131525',
-    borderRadius: 12,
+    backgroundColor: Colors.bg.card,
+    borderRadius: 14,
     borderWidth: 1,
-    borderColor: '#1E293B',
+    borderColor: Colors.border,
     paddingHorizontal: 14,
     paddingVertical: 12,
   },
@@ -3079,10 +3039,10 @@ const styles = StyleSheet.create({
   // Título Semanal Otorgado Card
   titleDisplayCard: {
     width: '100%',
-    backgroundColor: '#0D0E18',
+    backgroundColor: Colors.bg.card,
     borderRadius: Radius.lg,
     padding: Spacing.md,
-    borderWidth: 1.5,
+    borderWidth: 1,
     marginTop: Spacing.md,
     marginBottom: Spacing.xs,
   },
@@ -3093,14 +3053,13 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   titleDisplayTag: {
-    paddingHorizontal: 8,
+    paddingHorizontal: 9,
     paddingVertical: 3,
-    borderRadius: Radius.sm,
+    borderRadius: Radius.full,
   },
   titleDisplayTagText: {
-    fontSize: 9,
-    fontWeight: 'bold',
-    letterSpacing: 0.8,
+    fontSize: 9.5,
+    fontFamily: Fonts.bold,
   },
   titleAutoText: {
     color: Colors.text.muted,
@@ -3117,7 +3076,7 @@ const styles = StyleSheet.create({
   },
   titleName: {
     fontSize: 15,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   titleCriteria: {
     color: Colors.text.secondary,
@@ -3133,14 +3092,14 @@ const styles = StyleSheet.create({
   tagTextMuted: {
     color: Colors.text.muted,
     fontSize: 12,
-    fontWeight: '600',
+    fontFamily: Fonts.semibold,
   },
   smartwatchProfileConnected: {
-    backgroundColor: '#0A0E17',
+    backgroundColor: Colors.bg.card,
     borderRadius: Radius.md,
     padding: Spacing.md,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: Colors.borderSubtle,
     marginTop: 4,
   },
   smartwatchProfileHeaderRow: {
@@ -3156,13 +3115,13 @@ const styles = StyleSheet.create({
   },
   smartwatchProfileBrandName: {
     fontSize: 12,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
     flex: 1,
   },
   smartwatchProfileBattery: {
     color: '#10B981',
     fontSize: 11,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   smartwatchProfileProtocol: {
     color: Colors.text.muted,
@@ -3177,7 +3136,7 @@ const styles = StyleSheet.create({
   smartwatchProfileStatText: {
     color: Colors.text.secondary,
     fontSize: 11,
-    fontWeight: '500',
+    fontFamily: Fonts.medium,
   },
   smartwatchProfileUnconnected: {
     paddingVertical: 4,
@@ -3193,14 +3152,14 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   brandBadgePill: {
-    backgroundColor: '#161D2B',
-    paddingHorizontal: 8,
+    backgroundColor: Colors.bg.card,
+    paddingHorizontal: 9,
     paddingVertical: 4,
-    borderRadius: Radius.sm,
-    color: '#00F0FF',
-    fontSize: 10,
-    fontWeight: 'bold',
+    borderRadius: Radius.full,
+    color: '#FD853A',
+    fontSize: 10.5,
+    fontFamily: Fonts.bold,
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.2)',
+    borderColor: Colors.border,
   },
 });

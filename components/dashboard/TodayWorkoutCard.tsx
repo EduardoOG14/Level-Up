@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Colors, Fonts, Spacing, Radius } from '../../constants/theme';
 import { TrainingPlan, PlanDay } from '../../constants/plans';
 
@@ -23,11 +24,11 @@ export function TodayWorkoutCard({
 }: TodayWorkoutCardProps) {
   if (!activePlan) {
     return (
-      <View style={styles.cardContainer}>
+      <View style={[styles.cardContainer, styles.cardEmpty]}>
         <View style={styles.cardHeaderRow}>
-          <View style={styles.systemBadge}>
-            <View style={styles.systemDot} />
-            <Text style={styles.systemBadgeText}>SISTEMA CORTEX V3.4</Text>
+          <View style={styles.systemBadgeDark}>
+            <View style={styles.systemDotOrange} />
+            <Text style={styles.systemBadgeTextOrange}>Sistema CORTEX</Text>
           </View>
           <Text style={styles.noPlanSub}>Directiva lista</Text>
         </View>
@@ -40,10 +41,10 @@ export function TodayWorkoutCard({
         <TouchableOpacity
           style={styles.selectPlanBtn}
           onPress={onExplorePlans}
-          activeOpacity={0.8}
+          activeOpacity={0.85}
         >
-          <Ionicons name="hardware-chip-outline" size={16} color="#0A0A0F" />
-          <Text style={styles.selectPlanBtnText}>ABRIR DIRECTIVA CORTEX</Text>
+          <Text style={styles.selectPlanBtnText}>Abrir Directiva CORTEX</Text>
+          <Ionicons name="arrow-forward" size={16} color="#010101" />
         </TouchableOpacity>
       </View>
     );
@@ -53,247 +54,334 @@ export function TodayWorkoutCard({
     (d) => d.dayNumber === activePlanDay
   ) || activePlan.daysSchedule[0];
 
-  return (
-    <View style={[styles.cardContainer, isCompletedToday && styles.cardContainerDone]}>
-      {/* Header de la Directiva */}
-      <View style={styles.cardHeaderRow}>
-        <View style={styles.systemBadge}>
-          <View style={[styles.systemDot, isCompletedToday ? styles.systemDotGreen : styles.systemDotCyan]} />
-          <Text style={[styles.systemBadgeText, isCompletedToday && styles.systemBadgeTextGreen]}>
-            {isCompletedToday ? 'DIRECTIVA CUMPLIDA' : 'DIRECTIVA DE HOY'}
+  if (isCompletedToday) {
+    return (
+      <View style={[styles.cardContainer, styles.cardContainerDone]}>
+        <View style={styles.cardHeaderRow}>
+          <View style={[styles.systemBadgeDark, { borderColor: 'rgba(16, 185, 129, 0.35)' }]}>
+            <View style={[styles.systemDot, styles.systemDotGreen]} />
+            <Text style={[styles.systemBadgeTextOrange, styles.systemBadgeTextGreen]}>
+              Directiva Cumplida
+            </Text>
+          </View>
+          <View style={styles.dayBadgeDark}>
+            <Text style={styles.dayBadgeTextDark}>
+              Día {activePlanDay} de {activePlan.daysSchedule.length}
+            </Text>
+          </View>
+        </View>
+
+        <View style={styles.planInfoBox}>
+          <Text style={styles.planNameTagDark} numberOfLines={1}>
+            {activePlan.emoji} {activePlan.title}
+          </Text>
+          <Text style={styles.dayFocusTitle} numberOfLines={1}>
+            {completedTitle || currentDayInfo?.title || 'Entrenamiento Táctico'}
+          </Text>
+          <Text style={styles.dayFocusSubDark} numberOfLines={1}>
+            {currentDayInfo?.focus || 'Fuerza, técnica y potencia neuromuscular'}
           </Text>
         </View>
-        <View style={styles.dayBadge}>
-          <Text style={styles.dayBadgeText}>
-            DÍA {activePlanDay} DE {activePlan.daysSchedule.length}
+
+        <View style={styles.completedBanner}>
+          <Ionicons name="checkmark-circle" size={16} color="#10B981" />
+          <Text style={styles.completedBannerText}>Completado hoy con honores</Text>
+        </View>
+      </View>
+    );
+  }
+
+  return (
+    <LinearGradient
+      colors={['#FB6514', '#E04D05']}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
+      style={[styles.cardContainer, styles.cardContainerFeatured]}
+    >
+      {/* Header de la Directiva (Estilo Featured Card Figma) */}
+      <View style={styles.cardHeaderRow}>
+        <View style={styles.systemBadgeFeatured}>
+          <View style={styles.systemDotWhite} />
+          <Text style={styles.systemBadgeTextWhite}>Directiva de Hoy</Text>
+        </View>
+        <View style={styles.dayBadgeFeatured}>
+          <Text style={styles.dayBadgeTextFeatured}>
+            Día {activePlanDay} / {activePlan.daysSchedule.length}
           </Text>
         </View>
       </View>
 
       {/* Título y Enfoque del Día */}
       <View style={styles.planInfoBox}>
-        <Text style={styles.planNameTag} numberOfLines={1}>
+        <Text style={styles.planNameTagFeatured} numberOfLines={1}>
           {activePlan.emoji} {activePlan.title}
         </Text>
-        <Text style={styles.dayFocusTitle} numberOfLines={1}>
-          {isCompletedToday && completedTitle ? completedTitle : currentDayInfo?.title || 'Entrenamiento Táctico'}
+        <Text style={styles.dayFocusTitleFeatured} numberOfLines={2}>
+          {currentDayInfo?.title || 'Entrenamiento Táctico'}
         </Text>
-        <Text style={styles.dayFocusSub} numberOfLines={1}>
+        <Text style={styles.dayFocusSubFeatured} numberOfLines={1}>
           {currentDayInfo?.focus || 'Fuerza, técnica y potencia neuromuscular'}
         </Text>
       </View>
 
-      {/* Métricas rápidas: Duración, Ejercicios, XP */}
-      <View style={styles.metricsRow}>
+      {/* Métricas rápidas */}
+      <View style={styles.metricsRowFeatured}>
         <View style={styles.metricItem}>
-          <Ionicons name="time-outline" size={13} color="#94A3B8" />
-          <Text style={styles.metricText}>{currentDayInfo?.duration || 20} min</Text>
+          <Ionicons name="time-outline" size={14} color="#FFFFFF" />
+          <Text style={styles.metricTextFeatured}>{currentDayInfo?.duration || 20} min</Text>
         </View>
-        <View style={styles.metricDivider} />
+        <View style={styles.metricDividerFeatured} />
         <View style={styles.metricItem}>
-          <Ionicons name="barbell-outline" size={13} color="#94A3B8" />
-          <Text style={styles.metricText}>{currentDayInfo?.exercisesCount || 4} ejercicios</Text>
+          <Ionicons name="barbell-outline" size={14} color="#FFFFFF" />
+          <Text style={styles.metricTextFeatured}>{currentDayInfo?.exercisesCount || 4} ejercicios</Text>
         </View>
-        <View style={styles.metricDivider} />
+        <View style={styles.metricDividerFeatured} />
         <View style={styles.metricItem}>
-          <Ionicons name="flash-outline" size={13} color="#F59E0B" />
-          <Text style={styles.metricText}>+{currentDayInfo?.xpReward || 100} XP</Text>
+          <Ionicons name="flash" size={14} color="#FFFFFF" />
+          <Text style={styles.metricTextFeatured}>+{currentDayInfo?.xpReward || 100} XP</Text>
         </View>
       </View>
 
-      {/* Botón de Acción Directo */}
-      {isCompletedToday ? (
-        <View style={styles.completedBanner}>
-          <Ionicons name="checkmark-circle" size={16} color="#10B981" />
-          <Text style={styles.completedBannerText}>Completado hoy con honores</Text>
-        </View>
-      ) : (
-        <TouchableOpacity
-          style={styles.startWorkoutBtn}
-          onPress={onStartTodayWorkout}
-          activeOpacity={0.85}
-        >
-          <Ionicons name="play" size={16} color="#0A0A0F" />
-          <Text style={styles.startWorkoutBtnText}>INICIAR DIRECTIVA DE HOY</Text>
-        </TouchableOpacity>
-      )}
-    </View>
+      {/* CTA Negro Estilo Figma Pricing Featured */}
+      <TouchableOpacity
+        style={styles.startWorkoutBtnFeatured}
+        onPress={onStartTodayWorkout}
+        activeOpacity={0.88}
+      >
+        <Text style={styles.startWorkoutBtnTextFeatured}>Iniciar Directiva de Hoy</Text>
+        <Ionicons name="arrow-forward" size={16} color="#FFFFFF" />
+      </TouchableOpacity>
+    </LinearGradient>
   );
 }
 
 const styles = StyleSheet.create({
   cardContainer: {
-    backgroundColor: '#0F121E',
-    borderRadius: Radius.lg,
+    borderRadius: Radius.xl,
+    padding: Spacing.lg,
+    marginBottom: Spacing.xs,
+  },
+  cardEmpty: {
+    backgroundColor: Colors.bg.deepCard,
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.25)',
-    padding: Spacing.md,
-    marginBottom: Spacing.md,
+    borderColor: Colors.border,
+  },
+  cardContainerFeatured: {
+    shadowColor: '#FB6514',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.28,
+    shadowRadius: 16,
+    elevation: 6,
   },
   cardContainerDone: {
-    borderColor: 'rgba(16, 185, 129, 0.35)',
-    backgroundColor: 'rgba(16, 185, 129, 0.04)',
+    backgroundColor: Colors.bg.deepCard,
+    borderWidth: 1,
+    borderColor: 'rgba(16, 185, 129, 0.4)',
   },
   cardHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 8,
+    marginBottom: 10,
   },
-  systemBadge: {
+  systemBadgeDark: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: 'rgba(0, 240, 255, 0.08)',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: Radius.sm,
+    backgroundColor: 'rgba(251, 101, 20, 0.12)',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.2)',
+    borderColor: 'rgba(251, 101, 20, 0.35)',
+  },
+  systemBadgeFeatured: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: 'rgba(1, 1, 1, 0.25)',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: Radius.full,
   },
   systemDot: {
     width: 6,
     height: 6,
     borderRadius: 3,
   },
-  systemDotCyan: {
-    backgroundColor: '#00F0FF',
+  systemDotOrange: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: '#FB6514',
+  },
+  systemDotWhite: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: '#FFFFFF',
   },
   systemDotGreen: {
     backgroundColor: '#10B981',
   },
-  systemBadgeText: {
-    color: '#00F0FF',
-    fontSize: 10,
-    fontWeight: '800',
-    letterSpacing: 0.5,
+  systemBadgeTextOrange: {
+    color: '#FB6514',
+    fontSize: 11,
+    fontFamily: Fonts.bold,
+  },
+  systemBadgeTextWhite: {
+    color: '#FFFFFF',
+    fontSize: 11,
+    fontFamily: Fonts.bold,
   },
   systemBadgeTextGreen: {
     color: '#10B981',
   },
-  dayBadge: {
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: Radius.sm,
+  dayBadgeDark: {
+    backgroundColor: Colors.bg.elevated,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: Radius.full,
   },
-  dayBadgeText: {
-    color: '#94A3B8',
-    fontSize: 10,
-    fontWeight: '700',
-    letterSpacing: 0.3,
+  dayBadgeTextDark: {
+    color: Colors.text.secondary,
+    fontSize: 11,
+    fontFamily: Fonts.semibold,
+  },
+  dayBadgeFeatured: {
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: Radius.full,
+  },
+  dayBadgeTextFeatured: {
+    color: '#FFFFFF',
+    fontSize: 11,
+    fontFamily: Fonts.bold,
   },
   planInfoBox: {
     marginVertical: 4,
   },
-  planNameTag: {
-    color: '#94A3B8',
-    fontSize: 11,
-    fontWeight: '600',
+  planNameTagDark: {
+    color: Colors.text.secondary,
+    fontSize: 12,
+    fontFamily: Fonts.medium,
     marginBottom: 2,
   },
-  dayFocusTitle: {
-    color: '#F8FAFC',
-    fontSize: 16,
-    fontWeight: '800',
-    letterSpacing: 0.2,
+  planNameTagFeatured: {
+    color: 'rgba(255, 255, 255, 0.85)',
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
+    marginBottom: 4,
   },
-  dayFocusSub: {
-    color: '#64748B',
+  dayFocusTitle: {
+    color: '#FFFFFF',
+    fontSize: 18,
+    fontFamily: Fonts.bold,
+  },
+  dayFocusTitleFeatured: {
+    color: '#FFFFFF',
+    fontSize: 22,
+    fontFamily: Fonts.bold,
+    lineHeight: 27,
+  },
+  dayFocusSubDark: {
+    color: Colors.text.muted,
     fontSize: 12,
     marginTop: 2,
   },
-  metricsRow: {
+  dayFocusSubFeatured: {
+    color: 'rgba(255, 255, 255, 0.82)',
+    fontSize: 13,
+    fontFamily: Fonts.regular,
+    marginTop: 4,
+  },
+  metricsRowFeatured: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    marginTop: 8,
-    marginBottom: 12,
-    paddingTop: 8,
+    marginTop: 12,
+    marginBottom: 14,
+    paddingTop: 10,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.06)',
+    borderTopColor: 'rgba(255, 255, 255, 0.22)',
   },
   metricItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 5,
   },
-  metricDivider: {
+  metricDividerFeatured: {
     width: 1,
-    height: 10,
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    height: 12,
+    backgroundColor: 'rgba(255, 255, 255, 0.28)',
   },
-  metricText: {
-    color: '#CBD5E1',
-    fontSize: 11,
-    fontWeight: '600',
+  metricTextFeatured: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
-  startWorkoutBtn: {
-    backgroundColor: '#00F0FF',
+  startWorkoutBtnFeatured: {
+    backgroundColor: '#000000',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    paddingVertical: 11,
-    borderRadius: Radius.md,
-    shadowColor: '#00F0FF',
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 3,
+    paddingVertical: 14,
+    borderRadius: Radius.full,
   },
-  startWorkoutBtnText: {
-    color: '#0A0A0F',
-    fontSize: 12,
-    fontWeight: '900',
-    letterSpacing: 0.5,
+  startWorkoutBtnTextFeatured: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontFamily: Fonts.bold,
   },
   completedBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    paddingVertical: 9,
-    borderRadius: Radius.md,
+    paddingVertical: 10,
+    marginTop: 10,
+    borderRadius: Radius.full,
     backgroundColor: 'rgba(16, 185, 129, 0.12)',
     borderWidth: 1,
-    borderColor: 'rgba(16, 185, 129, 0.25)',
+    borderColor: 'rgba(16, 185, 129, 0.28)',
   },
   completedBannerText: {
     color: '#10B981',
-    fontSize: 11,
-    fontWeight: '800',
-    letterSpacing: 0.3,
+    fontSize: 12,
+    fontFamily: Fonts.bold,
   },
   noPlanTitle: {
-    color: '#F8FAFC',
-    fontSize: 15,
-    fontWeight: '800',
-    marginTop: 6,
+    color: '#FFFFFF',
+    fontSize: 18,
+    fontFamily: Fonts.bold,
+    marginTop: 4,
   },
   noPlanDesc: {
-    color: '#64748B',
-    fontSize: 12,
-    marginTop: 3,
-    marginBottom: 12,
+    color: Colors.text.secondary,
+    fontSize: 13,
+    lineHeight: 19,
+    marginTop: 4,
+    marginBottom: 14,
   },
   noPlanSub: {
-    color: '#64748B',
-    fontSize: 10,
-    fontWeight: '600',
+    color: Colors.text.muted,
+    fontSize: 11,
+    fontFamily: Fonts.medium,
   },
   selectPlanBtn: {
-    backgroundColor: '#F59E0B',
+    backgroundColor: '#FB6514',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    paddingVertical: 10,
-    borderRadius: Radius.md,
+    paddingVertical: 13,
+    borderRadius: Radius.full,
   },
   selectPlanBtnText: {
-    color: '#0A0A0F',
-    fontSize: 11,
-    fontWeight: '900',
-    letterSpacing: 0.5,
+    color: '#010101',
+    fontSize: 13,
+    fontFamily: Fonts.bold,
   },
 });

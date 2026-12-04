@@ -152,7 +152,7 @@ export function RestAdvisoryModal({
               activeOpacity={0.85}
             >
               <View style={styles.btnIconBoxGreen}>
-                <Ionicons name="calendar-outline" size={18} color="#0A0A0F" />
+                <Ionicons name="calendar-outline" size={18} color={Colors.text.inverse} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.startTomorrowBtnText}>Empezar Mañana (Recomendado)</Text>
@@ -160,7 +160,7 @@ export function RestAdvisoryModal({
                   Asimilar el estímulo de hoy y rendir al 100%
                 </Text>
               </View>
-              <Ionicons name="shield-checkmark" size={18} color="#0A0A0F" />
+              <Ionicons name="shield-checkmark" size={18} color={Colors.text.inverse} />
             </TouchableOpacity>
 
             {/* Opción 2: Sobrecarga Voluntaria (Iniciar de Igual Manera) */}
@@ -198,15 +198,15 @@ const styles = StyleSheet.create({
   modalCard: {
     width: '100%',
     maxWidth: 395,
-    backgroundColor: '#0D111D',
+    backgroundColor: Colors.bg.deepCard,
     borderRadius: Radius.xl,
     padding: Spacing.lg,
     borderWidth: 1.5,
-    borderColor: 'rgba(16, 185, 129, 0.4)',
+    borderColor: Colors.border,
     alignItems: 'center',
-    shadowColor: '#10B981',
+    shadowColor: '#000',
     shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.3,
+    shadowOpacity: 0.4,
     shadowRadius: 20,
     elevation: 12,
   },
@@ -282,10 +282,10 @@ const styles = StyleSheet.create({
   },
   sessionBox: {
     width: '100%',
-    backgroundColor: 'rgba(15, 23, 42, 0.7)',
+    backgroundColor: Colors.bg.card,
     borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.2)',
+    borderColor: 'rgba(251, 101, 20, 0.3)',
     padding: Spacing.sm,
     marginBottom: Spacing.md,
   },
@@ -296,7 +296,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   sessionBadgeTag: {
-    color: '#00F0FF',
+    color: Colors.brand.primary,
     fontSize: 9,
     fontWeight: '800',
     letterSpacing: 0.8,
@@ -321,10 +321,10 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   startTomorrowBtn: {
-    backgroundColor: '#10B981',
-    borderRadius: Radius.md,
-    paddingVertical: 10,
-    paddingHorizontal: 12,
+    backgroundColor: Colors.brand.primary,
+    borderRadius: Radius.full,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
@@ -338,25 +338,25 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   startTomorrowBtnText: {
-    color: '#0A0A0F',
+    color: Colors.text.inverse,
     fontSize: 13,
     fontWeight: '800',
   },
   startTomorrowBtnSub: {
-    color: 'rgba(10, 10, 15, 0.75)',
+    color: 'rgba(1, 1, 1, 0.75)',
     fontSize: 10,
     fontWeight: '600',
   },
   startAnywayBtn: {
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-    borderRadius: Radius.md,
-    paddingVertical: 9,
-    paddingHorizontal: 12,
+    backgroundColor: Colors.bg.card,
+    borderRadius: Radius.full,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
     borderWidth: 1,
-    borderColor: 'rgba(245, 158, 11, 0.3)',
+    borderColor: Colors.border,
   },
   btnIconBoxOrange: {
     width: 30,

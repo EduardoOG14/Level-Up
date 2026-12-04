@@ -97,7 +97,7 @@ export function RaidClearShareModal({
                 contentFit="cover"
               />
             ) : (
-              <View style={[styles.bossImage, { backgroundColor: '#1E1B4B' }]} />
+              <View style={[styles.bossImage, { backgroundColor: Colors.bg.elevated }]} />
             )}
 
             <View style={styles.posterGradientOverlay}>
@@ -109,7 +109,7 @@ export function RaidClearShareModal({
               <Text style={styles.bossTitle}>{bossTitle}</Text>
 
               <View style={styles.conqueredBanner}>
-                <Text style={styles.conqueredBannerText}>[ MONARCA ANIQUILADO ]</Text>
+                <Text style={styles.conqueredBannerText}>Monarca Aniquilado</Text>
               </View>
             </View>
           </View>
@@ -143,8 +143,8 @@ export function RaidClearShareModal({
 
           {/* Botón Compartir */}
           <TouchableOpacity style={styles.shareBtn} onPress={handleShare} activeOpacity={0.85}>
-            <Ionicons name="share-social-outline" size={18} color="#0A0A0F" />
-            <Text style={styles.shareBtnText}>COMPARTIR HAZAÑA DE COMBATE</Text>
+            <Ionicons name="share-social-outline" size={18} color={Colors.text.inverse} />
+            <Text style={styles.shareBtnText}>Compartir Hazaña de Combate</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -155,7 +155,7 @@ export function RaidClearShareModal({
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(4, 7, 17, 0.92)',
+    backgroundColor: 'rgba(0, 0, 0, 0.92)',
     justifyContent: 'center',
     alignItems: 'center',
     padding: Spacing.md,
@@ -163,11 +163,11 @@ const styles = StyleSheet.create({
   cardContainer: {
     width: '100%',
     maxWidth: 400,
-    backgroundColor: '#0F121E',
+    backgroundColor: Colors.bg.deepCard,
     borderRadius: Radius.xl,
     padding: Spacing.lg,
     borderWidth: 1.5,
-    borderColor: 'rgba(16, 185, 129, 0.4)',
+    borderColor: Colors.brand.primary,
     alignItems: 'center',
   },
   header: {
@@ -203,7 +203,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.lg,
     overflow: 'hidden',
     position: 'relative',
-    backgroundColor: '#040711',
+    backgroundColor: Colors.bg.card,
     marginBottom: Spacing.md,
   },
   bossImage: {
@@ -273,14 +273,14 @@ const styles = StyleSheet.create({
   },
   statBox: {
     width: '48.5%',
-    backgroundColor: '#070A14',
+    backgroundColor: Colors.bg.card,
     borderRadius: Radius.md,
     padding: 10,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.06)',
+    borderColor: Colors.border,
   },
   statLabel: {
-    color: '#64748B',
+    color: Colors.text.muted,
     fontSize: 9,
     fontWeight: '700',
     letterSpacing: 0.3,
@@ -298,22 +298,21 @@ const styles = StyleSheet.create({
   },
   shareBtn: {
     width: '100%',
-    backgroundColor: '#00F0FF',
+    backgroundColor: Colors.brand.primary,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    paddingVertical: 12,
-    borderRadius: Radius.lg,
-    shadowColor: '#00F0FF',
+    paddingVertical: 14,
+    borderRadius: Radius.full,
+    shadowColor: Colors.brand.primary,
     shadowOpacity: 0.3,
     shadowRadius: 8,
     elevation: 3,
   },
   shareBtnText: {
-    color: '#0A0A0F',
-    fontSize: 12,
-    fontWeight: '900',
-    letterSpacing: 0.5,
+    color: Colors.text.inverse,
+    fontSize: 13,
+    fontWeight: '800',
   },
 });

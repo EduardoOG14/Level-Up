@@ -224,7 +224,7 @@ export default function OnboardingScreen() {
                   {renderAvatarContent(avatar, name, 88)}
                 </View>
                 <View style={styles.avatarCameraBadge}>
-                  <Ionicons name="camera" size={15} color="#0A0A0F" />
+                  <Ionicons name="camera" size={15} color="#010101" />
                 </View>
               </TouchableOpacity>
 
@@ -233,7 +233,7 @@ export default function OnboardingScreen() {
                 style={styles.changePhotoBtn}
                 activeOpacity={0.7}
               >
-                <Ionicons name="image-outline" size={14} color="#00F0FF" />
+                <Ionicons name="image-outline" size={14} color="#FB6514" />
                 <Text style={styles.changePhotoBtnText}>
                   {avatar ? 'Cambiar foto de perfil' : 'Agregar foto de perfil (Opcional)'}
                 </Text>
@@ -498,8 +498,8 @@ const styles = StyleSheet.create({
     borderRadius: 50,
     padding: 3,
     borderWidth: 2,
-    borderColor: '#00F0FF',
-    shadowColor: '#00F0FF',
+    borderColor: '#FB6514',
+    shadowColor: '#FB6514',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.35,
     shadowRadius: 10,
@@ -508,29 +508,29 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: -2,
     right: -2,
-    backgroundColor: '#00F0FF',
+    backgroundColor: '#FB6514',
     width: 28,
     height: 28,
     borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
-    borderColor: '#0A0A0F',
+    borderColor: '#0B0B0B',
   },
   changePhotoBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: 'rgba(0, 240, 255, 0.1)',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 16,
+    backgroundColor: 'rgba(251, 101, 20, 0.12)',
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.3)',
+    borderColor: 'rgba(251, 101, 20, 0.45)',
     marginTop: 4,
   },
   changePhotoBtnText: {
-    color: '#00F0FF',
+    color: '#FB6514',
     fontSize: 12,
     fontWeight: '700',
   },
@@ -539,7 +539,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   presetsLabel: {
-    color: '#94A3B8',
+    color: '#98A2B3',
     fontSize: 11,
     fontWeight: '600',
     letterSpacing: 0.5,
@@ -553,17 +553,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#0F121E',
-    borderRadius: 14,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
+    backgroundColor: '#010101',
+    borderRadius: Radius.full,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
     borderWidth: 1,
   },
   presetEmoji: {
     fontSize: 16,
   },
   presetText: {
-    color: '#CBD5E1',
+    color: '#F2F2F2',
     fontSize: 12,
     fontWeight: '600',
   },
@@ -580,27 +580,27 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.xl,
   },
   nameInputContainer: {
-    backgroundColor: '#0F121E',
-    borderRadius: 18,
+    backgroundColor: '#010101',
+    borderRadius: 22,
     padding: 16,
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.25)',
+    borderColor: '#2A2A2E',
     gap: 10,
     marginTop: 4,
   },
   nameTextInput: {
-    backgroundColor: 'rgba(255, 255, 255, 0.04)',
-    borderRadius: 12,
+    backgroundColor: '#181818',
+    borderRadius: 14,
     paddingHorizontal: 16,
     paddingVertical: 14,
-    color: '#F8FAFC',
+    color: '#FFFFFF',
     fontSize: 17,
     fontWeight: 'bold',
     borderWidth: 1,
-    borderColor: 'rgba(0, 240, 255, 0.3)',
+    borderColor: 'rgba(251, 101, 20, 0.45)',
   },
   nameHint: {
-    color: '#64748B',
+    color: Colors.text.muted,
     fontSize: 11.5,
     lineHeight: 16,
   },
@@ -709,15 +709,17 @@ const styles = StyleSheet.create({
   backBtn: {
     flex: 1,
     backgroundColor: Colors.bg.card,
-    borderRadius: Radius.md,
+    borderRadius: Radius.full,
     paddingVertical: Spacing.base,
     alignItems: 'center',
+    borderWidth: 1,
+    borderColor: Colors.border,
   },
   backText: { color: Colors.text.secondary, fontWeight: '600' },
   nextBtn: {
     flex: 2,
     backgroundColor: Colors.brand.primary,
-    borderRadius: Radius.md,
+    borderRadius: Radius.full,
     paddingVertical: Spacing.base,
     alignItems: 'center',
   },

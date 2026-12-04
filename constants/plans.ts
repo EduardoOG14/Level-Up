@@ -183,7 +183,7 @@ export const TRAINING_PLANS: TrainingPlan[] = [
     durationLabel: '1 Día • 25 min',
     difficulty: 'Avanzado',
     targetAttribute: 'Agilidad',
-    attributeColor: '#00F0FF',
+    attributeColor: '#FB6514',
     totalXPReward: 160,
     emoji: '⚡',
     daysSchedule: [
@@ -273,7 +273,7 @@ export const TRAINING_PLANS: TrainingPlan[] = [
     durationLabel: '1 Día • 32 min',
     difficulty: 'Avanzado',
     targetAttribute: 'Agilidad',
-    attributeColor: '#06B6D4',
+    attributeColor: '#FD853A',
     totalXPReward: 190,
     emoji: '🌪️',
     daysSchedule: [
@@ -752,7 +752,7 @@ export const TRAINING_PLANS: TrainingPlan[] = [
     durationLabel: '7 Días • 25-30 min/día',
     difficulty: 'Intermedio',
     targetAttribute: 'Agilidad',
-    attributeColor: '#00F0FF',
+    attributeColor: '#FB6514',
     totalXPReward: 950,
     emoji: '🗡️',
     daysSchedule: [
@@ -1377,7 +1377,7 @@ export const TRAINING_PLANS: TrainingPlan[] = [
     durationLabel: '30 Días • 25-35 min/día',
     difficulty: 'Avanzado',
     targetAttribute: 'Agilidad',
-    attributeColor: '#00F0FF',
+    attributeColor: '#FB6514',
     totalXPReward: 4200,
     emoji: '🔥',
     daysSchedule: Array.from({ length: 30 }, (_, index) => {
@@ -1459,7 +1459,7 @@ export const TRAINING_PLANS: TrainingPlan[] = [
     durationLabel: '30 Días • 30-35 min/día',
     difficulty: 'Intermedio',
     targetAttribute: 'Agilidad',
-    attributeColor: '#06B6D4',
+    attributeColor: '#FD853A',
     totalXPReward: 4400,
     emoji: '🤸',
     daysSchedule: Array.from({ length: 30 }, (_, index) => {
