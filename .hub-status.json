@@ -1,0 +1,53 @@
+{
+  "name": "Level Up (FitRise)",
+  "description": "Aplicación móvil fitness en React Native y Expo con gamificación RPG, asistente biomecánico CORTEX y catálogo de 1,324 ejercicios adaptados al rango y protección articular del usuario.",
+  "status": "produccion",
+  "progress": 100,
+  "stack": [
+    "React Native",
+    "Expo",
+    "Expo Router",
+    "TypeScript",
+    "Zustand",
+    "Expo Speech",
+    "Expo Notifications",
+    "GitHub Actions"
+  ],
+  "milestones": [
+    {
+      "title": "Motor de rutinas con 1,324 ejercicios y progresión por rango",
+      "done": true
+    },
+    {
+      "title": "Mecánicas RPG (Rangos, Calabozos, Torre de Jefes, Sombras y Logros)",
+      "done": true
+    },
+    {
+      "title": "Asistente CORTEX con voz guiada y sincronización Smartwatch",
+      "done": true
+    },
+    {
+      "title": "Rediseño UX Don't Make Me Think y estética MaxFit Dark Mode",
+      "done": true
+    },
+    {
+      "title": "Auditoría de contraste/menús y publicación APK v1.0.19",
+      "done": true
+    }
+  ],
+  "latest_highlights": [
+    "Rediseño completo al sistema visual MaxFit Dark Mode (#0B0B0B / #FB6514) con fuentes Inter",
+    "Corrección de contraste WCAG y legibilidad en menús, pestañas y modales",
+    "Release v1.0.19 (level-up-v1.0.19.apk) compilada y publicada en GitHub Releases"
+  ],
+  "agents_involved": [
+    "Antigravity Agent",
+    "CORTEX Assistant",
+    "GitHub Actions Release Pipeline"
+  ],
+  "deployment": {
+    "server": "GitHub Releases",
+    "port": 443,
+    "url": "https://github.com/EduardoOG14/Level-Up/releases/tag/v1.0.19"
+  }
+}
