@@ -39,7 +39,7 @@
       "done": true
     },
     {
-      "title": "Auditoría QA/UX Don't Make Me Think y blindaje de lógica RPG y timers",
+      "title": "Auditoría QA/UX Don't Make Me Think y blindaje de lógica RPG/timers (v2.0.1)",
       "done": true
     }
   ],
@@ -58,6 +58,6 @@
   "deployment": {
     "server": "GitHub Releases",
     "port": 443,
-    "url": "https://github.com/EduardoOG14/Level-Up/releases/tag/v2.0.0"
+    "url": "https://github.com/EduardoOG14/Level-Up/releases/tag/v2.0.1"
   }
 }
