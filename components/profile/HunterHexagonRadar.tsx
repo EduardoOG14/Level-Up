@@ -14,18 +14,18 @@ export function HunterHexagonRadar({ stats, hunterLevel, combatPower }: HexagonR
   // Atributos de Solo Leveling: Fuerza, Agilidad, Vitalidad, Mente/Disciplina, Percepción, Resistencia
   const attributes = [
     { label: 'FUERZA', val: stats.strength || 10, max: 100, color: '#EF4444', icon: 'barbell' },
-    { label: 'AGILIDAD', val: stats.agility || 10, max: 100, color: '#10B981', icon: 'flash' },
-    { label: 'VITALIDAD', val: stats.vitality || 10, max: 100, color: '#FB6514', icon: 'heart' },
-    { label: 'DISCIPLINA', val: stats.discipline || 10, max: 100, color: '#FD853A', icon: 'shield' },
+    { label: 'AGILIDAD', val: stats.agility || 10, max: 100, color: '#00E5FF', icon: 'flash' },
+    { label: 'VITALIDAD', val: stats.vitality || 10, max: 100, color: '#10B981', icon: 'heart' },
+    { label: 'DISCIPLINA', val: stats.discipline || 10, max: 100, color: '#8B5CF6', icon: 'shield' },
     { label: 'PERCEPCIÓN', val: Math.round(((stats.agility + stats.vitality) / 2) + hunterLevel), max: 100, color: '#F59E0B', icon: 'eye' },
-    { label: 'PODER SOMBRÍO', val: Math.round(((stats.strength + stats.discipline) / 2) + hunterLevel * 2), max: 100, color: '#F2F2F2', icon: 'skull' },
+    { label: 'PODER SOMBRÍO', val: Math.round(((stats.strength + stats.discipline) / 2) + hunterLevel * 2), max: 100, color: '#CBD5E1', icon: 'skull' },
   ];
 
   return (
     <View style={styles.container}>
       <View style={styles.headerRow}>
         <View style={styles.badgeRow}>
-          <Ionicons name="hardware-chip-outline" size={14} color="#FB6514" />
+          <Ionicons name="hardware-chip-outline" size={14} color={Colors.brand.primary} />
           <Text style={styles.badgeText}>TELEMETRÍA HEXAGONAL</Text>
         </View>
         <Text style={styles.combatPowerText}>Poder: {combatPower.toLocaleString()}</Text>
@@ -100,7 +100,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.6,
   },
   combatPowerText: {
-    color: '#FD853A',
+    color: Colors.brand.primary,
     fontSize: 11.5,
     fontWeight: '800',
   },
@@ -158,15 +158,15 @@ const styles = StyleSheet.create({
     borderTopColor: Colors.borderSubtle,
   },
   classPill: {
-    backgroundColor: 'rgba(251, 101, 20, 0.12)',
+    backgroundColor: 'rgba(0, 229, 255, 0.12)',
     paddingHorizontal: 9,
     paddingVertical: 3.5,
     borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: 'rgba(251, 101, 20, 0.35)',
+    borderColor: Colors.borderAccent,
   },
   classPillText: {
-    color: '#FB6514',
+    color: Colors.brand.primary,
     fontSize: 9,
     fontWeight: '800',
     letterSpacing: 0.4,

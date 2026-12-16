@@ -285,7 +285,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.bg.card,
     borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: 'rgba(251, 101, 20, 0.3)',
+    borderColor: Colors.borderAccent,
     padding: Spacing.sm,
     marginBottom: Spacing.md,
   },

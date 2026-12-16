@@ -10,7 +10,6 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import * as ImagePicker from 'expo-image-picker';
 import { useUserStore, createUserProfile } from '../../stores/userStore';
 import { PRESET_AVATARS, renderAvatarContent } from '../../components/ui/Avatar';
 import { Colors, Fonts, Spacing, Radius } from '../../constants/theme';
@@ -19,16 +18,16 @@ import { SafeScreen } from '../../components/ui/SafeScreen';
 const GOALS = [
   { id: 'lose_weight', label: 'Perder peso', emoji: '⚖️' },
   { id: 'build_muscle', label: 'Ganar músculo', emoji: '💪' },
-  { id: 'improve_endurance', label: 'Mejorar resistencia', emoji: '🏃' },
-  { id: 'stay_active', label: 'Mantenerme activo', emoji: '⚡' },
-  { id: 'flexibility', label: 'Mejorar flexibilidad', emoji: '🧘' },
-  { id: 'mental_health', label: 'Salud mental', emoji: '🧠' },
+  { id: 'improve_endurance', label: 'Resistencia', emoji: '🏃' },
+  { id: 'stay_active', label: 'Estilo activo', emoji: '⚡' },
+  { id: 'flexibility', label: 'Flexibilidad', emoji: '🧘' },
+  { id: 'mental_health', label: 'Foco mental', emoji: '🧠' },
 ];
 
 const FITNESS_LEVELS = [
-  { id: 'beginner', label: 'Principiante', desc: 'Menos de 3 meses de experiencia', emoji: '🌱' },
-  { id: 'intermediate', label: 'Intermedio', desc: '3 meses a 2 años entrenando', emoji: '🌿' },
-  { id: 'advanced', label: 'Avanzado', desc: 'Más de 2 años de experiencia', emoji: '🌳' },
+  { id: 'beginner', label: 'Principiante', desc: 'Menos de 3 meses', emoji: '🌱' },
+  { id: 'intermediate', label: 'Intermedio', desc: '3 meses a 2 años', emoji: '🌿' },
+  { id: 'advanced', label: 'Avanzado', desc: 'Más de 2 años', emoji: '🌳' },
 ];
 
 const EQUIPMENT_OPTIONS = [
@@ -44,10 +43,10 @@ export default function OnboardingScreen() {
   const { user, updateProfile } = useUserStore();
   const [step, setStep] = useState(0);
   const [name, setName] = useState(user?.name || '');
-  const [avatar, setAvatar] = useState<string>(user?.avatar || '');
+  const [avatar, setAvatar] = useState<string>(user?.avatar || 'preset:shadow_knight');
   const [goals, setGoals] = useState<string[]>(user?.goals || []);
   const [fitnessLevel, setFitnessLevel] = useState<'beginner' | 'intermediate' | 'advanced'>('beginner');
-  const [equipment, setEquipment] = useState<string[]>([]);
+  const [equipment, setEquipment] = useState<string[]>(['none']);
   const [age, setAge] = useState('');
   const [weight, setWeight] = useState('');
   const [height, setHeight] = useState('');
@@ -70,124 +69,56 @@ export default function OnboardingScreen() {
     });
   };
 
-  const handlePickFromGallery = async () => {
-    try {
-      const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-      if (status !== 'granted') {
-        Alert.alert('Permiso necesario', 'Requerimos acceso a tus fotos para elegir tu foto de perfil.');
-        return;
-      }
-      const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ['images'],
-        allowsEditing: true,
-        aspect: [1, 1],
-        quality: 0.4,
-        base64: true,
-      });
-      if (!result.canceled && result.assets && result.assets.length > 0) {
-        const asset = result.assets[0];
-        const formattedUri = asset.base64
-          ? `data:image/jpeg;base64,${asset.base64}`
-          : asset.uri;
-        setAvatar(formattedUri);
-      }
-    } catch (err) {
-      console.warn('Error seleccionando imagen:', err);
-    }
-  };
-
-  const handleTakePhoto = async () => {
-    try {
-      const { status } = await ImagePicker.requestCameraPermissionsAsync();
-      if (status !== 'granted') {
-        Alert.alert('Permiso necesario', 'Requerimos acceso a la cámara para tomar tu foto de perfil.');
-        return;
-      }
-      const result = await ImagePicker.launchCameraAsync({
-        allowsEditing: true,
-        aspect: [1, 1],
-        quality: 0.4,
-        base64: true,
-      });
-      if (!result.canceled && result.assets && result.assets.length > 0) {
-        const asset = result.assets[0];
-        const formattedUri = asset.base64
-          ? `data:image/jpeg;base64,${asset.base64}`
-          : asset.uri;
-        setAvatar(formattedUri);
-      }
-    } catch (err) {
-      console.warn('Error capturando foto:', err);
-    }
-  };
-
-  const handleChoosePhotoOptions = () => {
-    Alert.alert(
-      'Foto de Perfil (Opcional)',
-      'Elige una opción para tu avatar de Cazador:',
-      [
-        { text: '📷 Tomar Foto', onPress: handleTakePhoto },
-        { text: '🖼️ Elegir de Galería', onPress: handlePickFromGallery },
-        ...(avatar
-          ? [
-              {
-                text: '❌ Quitar Foto',
-                style: 'destructive' as const,
-                onPress: () => setAvatar(''),
-              },
-            ]
-          : []),
-        { text: 'Cancelar', style: 'cancel' as const },
-      ]
-    );
-  };
-
   const handleNext = () => {
     if (step === 0) {
       if (!name.trim()) {
-        Alert.alert('Nombre Requerido ⚡', 'Por favor ingresa un nombre para registrar a tu Cazador en el Sistema.');
+        Alert.alert('Nombre Requerido ⚡', 'Ingresa un nombre para despertar a tu Cazador en el Sistema.');
         return;
       }
     } else if (step === 1) {
       if (goals.length === 0) {
-        Alert.alert('Objetivo Requerido', 'Selecciona al menos un objetivo para calibrar tus misiones.');
+        Alert.alert('Objetivo Requerido', 'Selecciona al menos un objetivo para calibrar tus rutinas.');
         return;
       }
-    } else if (step === 3) {
+    } else if (step === 2) {
       if (equipment.length === 0) {
-        Alert.alert('Equipamiento Requerido', 'Selecciona tu equipamiento (puedes elegir "Sin equipo (Corporal)").');
+        Alert.alert('Equipamiento Requerido', 'Selecciona al menos una opción de equipamiento.');
         return;
       }
     }
 
-    if (step < 4) {
+    if (step < 3) {
       setStep((s) => s + 1);
     } else {
       handleFinish();
     }
   };
 
-  const handleFinish = async () => {
+  const handleFinish = async (skipBiometrics = false) => {
     setLoading(true);
     try {
+      const finalGoals = goals.length > 0 ? goals : ['stay_active'];
+      const finalEq = equipment.length > 0 ? equipment : ['none'];
       const profileData: any = {
         name: name.trim() || 'Cazador',
-        avatar: avatar || undefined,
-        goals,
+        avatar: avatar || 'preset:shadow_knight',
+        goals: finalGoals,
         fitnessLevel,
-        equipment,
+        equipment: finalEq,
         updatedAt: new Date().toISOString(),
       };
-      if (age) profileData.age = parseInt(age, 10);
-      if (weight) profileData.weight = parseFloat(weight);
-      if (height) profileData.height = parseFloat(height);
+      if (!skipBiometrics) {
+        if (age) profileData.age = parseInt(age, 10);
+        if (weight) profileData.weight = parseFloat(weight);
+        if (height) profileData.height = parseFloat(height);
+      }
 
       const parsedW = profileData.weight || 70;
       const parsedH = (profileData.height || 175) / 100;
       const computedBmi = parsedH > 0 ? parsedW / (parsedH * parsedH) : 22.8;
 
       profileData.kneeFriendly =
-        kneeFriendly || computedBmi >= 27.5 || parsedW >= 90;
+        kneeFriendly || (!skipBiometrics && (computedBmi >= 27.5 || parsedW >= 90));
 
       if (user) {
         await updateProfile(profileData);
@@ -205,44 +136,28 @@ export default function OnboardingScreen() {
   return (
     <SafeScreen style={styles.container}>
       <View style={styles.progressBar}>
-        {[0, 1, 2, 3, 4].map((i) => (
+        {[0, 1, 2, 3].map((i) => (
           <View key={i} style={[styles.progressDot, i <= step && styles.progressDotActive]} />
         ))}
       </View>
 
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        {/* PASO 0: NOMBRE DE USUARIO Y FOTO DE PERFIL */}
+        {/* PASO 0: IDENTIDAD DEL CAZADOR (AVATAR PRESET + NOMBRE) */}
         {step === 0 && (
           <View style={styles.stepBox}>
-            <View style={styles.heroBadgeBox}>
-              <TouchableOpacity
-                style={styles.avatarTouchable}
-                onPress={handleChoosePhotoOptions}
-                activeOpacity={0.8}
-              >
-                <View style={styles.avatarGlowWrapper}>
-                  {renderAvatarContent(avatar, name, 88)}
-                </View>
-                <View style={styles.avatarCameraBadge}>
-                  <Ionicons name="camera" size={15} color="#010101" />
-                </View>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                onPress={handleChoosePhotoOptions}
-                style={styles.changePhotoBtn}
-                activeOpacity={0.7}
-              >
-                <Ionicons name="image-outline" size={14} color="#FB6514" />
-                <Text style={styles.changePhotoBtnText}>
-                  {avatar ? 'Cambiar foto de perfil' : 'Agregar foto de perfil (Opcional)'}
-                </Text>
-              </TouchableOpacity>
+            <View style={styles.systemTagPill}>
+              <View style={styles.systemDot} />
+              <Text style={styles.systemTagText}>PASO 1 DE 4 • DESPERTAR</Text>
             </View>
 
-            {/* Selector Rápido de Avatares Tácticos */}
+            <View style={styles.heroBadgeBox}>
+              <View style={styles.avatarGlowWrapper}>
+                {renderAvatarContent(avatar, name, 84)}
+              </View>
+            </View>
+
             <View style={styles.presetsContainer}>
-              <Text style={styles.presetsLabel}>O elige un avatar táctico CORTEX:</Text>
+              <Text style={styles.presetsLabel}>Elige tu emblema táctico inicial:</Text>
               <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
@@ -255,17 +170,17 @@ export default function OnboardingScreen() {
                       key={p.id}
                       style={[
                         styles.presetPill,
-                        { borderColor: isSelected ? p.color : 'rgba(255, 255, 255, 0.1)' },
+                        { borderColor: isSelected ? p.color : Colors.border },
                         isSelected && { backgroundColor: p.color + '25' },
                       ]}
                       onPress={() => setAvatar(`preset:${p.id}`)}
-                      activeOpacity={0.7}
+                      activeOpacity={0.75}
                     >
                       <Text style={styles.presetEmoji}>{p.emoji}</Text>
                       <Text
                         style={[
                           styles.presetText,
-                          isSelected && { color: p.color, fontWeight: 'bold' },
+                          isSelected && { color: p.color, fontFamily: Fonts.bold },
                         ]}
                       >
                         {p.label}
@@ -276,16 +191,16 @@ export default function OnboardingScreen() {
               </ScrollView>
             </View>
 
-            <Text style={styles.stepTitle}>¿Cómo te llamarás? ⚡</Text>
+            <Text style={styles.stepTitle}>¿Cómo te llamarás?</Text>
             <Text style={styles.stepSubtitle}>
-              El Sistema CORTEX registrará tus misiones, estadísticas y ascensos de rango bajo este nombre.
+              El Sistema registrará tus estadísticas, rachas y rango bajo este nombre.
             </Text>
 
             <View style={styles.nameInputContainer}>
-              <Text style={styles.inputLabel}>NOMBRE DE CAZADOR / USUARIO *</Text>
+              <Text style={styles.inputLabel}>NOMBRE DE CAZADOR *</Text>
               <TextInput
                 style={styles.nameTextInput}
-                placeholder="Ej. Sung Jin-Woo, Shadow, Carlos..."
+                placeholder="Ej. Sung Jin-Woo, Shadow, Alex..."
                 placeholderTextColor={Colors.text.muted}
                 value={name}
                 onChangeText={setName}
@@ -294,19 +209,24 @@ export default function OnboardingScreen() {
                 returnKeyType="done"
               />
               <Text style={styles.nameHint}>
-                ✓ Modo 100% Offline. Podrás cambiar tu nombre y foto en cualquier momento desde tu Perfil.
+                100% local en tu dispositivo. Puedes subir foto real luego desde Cazador.
               </Text>
             </View>
           </View>
         )}
 
-        {/* PASO 1: OBJETIVOS */}
+        {/* PASO 1: OBJETIVO PRINCIPAL & NIVEL */}
         {step === 1 && (
           <View style={styles.stepBox}>
-            <Text style={styles.stepTitle}>¿Cuál es tu objetivo? 🎯</Text>
+            <View style={styles.systemTagPill}>
+              <View style={styles.systemDot} />
+              <Text style={styles.systemTagText}>PASO 2 DE 4 • CALIBRACIÓN</Text>
+            </View>
+            <Text style={styles.stepTitle}>Objetivo y Nivel</Text>
             <Text style={styles.stepSubtitle}>
-              Selecciona uno o varios para calibrar tus directivas diarias y circuitos
+              Selecciona tus metas e intensidad inicial
             </Text>
+
             <View style={styles.grid}>
               {GOALS.map((g) => (
                 <TouchableOpacity
@@ -322,14 +242,8 @@ export default function OnboardingScreen() {
                 </TouchableOpacity>
               ))}
             </View>
-          </View>
-        )}
 
-        {/* PASO 2: NIVEL ACTUAL */}
-        {step === 2 && (
-          <View style={styles.stepBox}>
-            <Text style={styles.stepTitle}>¿Cuál es tu nivel actual? 💪</Text>
-            <Text style={styles.stepSubtitle}>CORTEX adaptará la intensidad para evitar sobrecarga</Text>
+            <Text style={styles.subSectionLabel}>NIVEL DE EXPERIENCIA</Text>
             {FITNESS_LEVELS.map((l) => (
               <TouchableOpacity
                 key={l.id}
@@ -344,16 +258,25 @@ export default function OnboardingScreen() {
                   </Text>
                   <Text style={styles.levelDesc}>{l.desc}</Text>
                 </View>
+                <Ionicons
+                  name={fitnessLevel === l.id ? 'checkmark-circle' : 'ellipse-outline'}
+                  size={20}
+                  color={fitnessLevel === l.id ? Colors.brand.primary : Colors.text.muted}
+                />
               </TouchableOpacity>
             ))}
           </View>
         )}
 
-        {/* PASO 3: EQUIPAMIENTO */}
-        {step === 3 && (
+        {/* PASO 2: EQUIPO DISPONIBLE & CUIDADO ARTICULAR */}
+        {step === 2 && (
           <View style={styles.stepBox}>
-            <Text style={styles.stepTitle}>¿Con qué equipo cuentas? 🏋️</Text>
-            <Text style={styles.stepSubtitle}>Elige lo que tienes disponible a tu alcance</Text>
+            <View style={styles.systemTagPill}>
+              <View style={styles.systemDot} />
+              <Text style={styles.systemTagText}>PASO 3 DE 4 • ARSENAL</Text>
+            </View>
+            <Text style={styles.stepTitle}>Tu Equipamiento</Text>
+            <Text style={styles.stepSubtitle}>CORTEX adaptará todos los ejercicios a lo que tienes disponible</Text>
             <View style={styles.grid}>
               {EQUIPMENT_OPTIONS.map((e) => (
                 <TouchableOpacity
@@ -369,14 +292,46 @@ export default function OnboardingScreen() {
                 </TouchableOpacity>
               ))}
             </View>
+
+            <TouchableOpacity
+              style={[
+                styles.jointToggleCard,
+                kneeFriendly && styles.jointToggleCardActive,
+              ]}
+              onPress={() => setKneeFriendly(!kneeFriendly)}
+              activeOpacity={0.8}
+            >
+              <Ionicons
+                name={kneeFriendly ? 'shield-checkmark' : 'shield-outline'}
+                size={22}
+                color={kneeFriendly ? '#10B981' : Colors.text.muted}
+              />
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.jointToggleTitle, kneeFriendly && { color: '#10B981' }]}>
+                  Rodillas Seguras (Sin impacto)
+                </Text>
+                <Text style={styles.jointToggleSub}>
+                  Sustituye saltos y burpees por movimientos de bajo impacto articular.
+                </Text>
+              </View>
+              <Ionicons
+                name={kneeFriendly ? 'checkbox' : 'square-outline'}
+                size={20}
+                color={kneeFriendly ? '#10B981' : Colors.text.muted}
+              />
+            </TouchableOpacity>
           </View>
         )}
 
-        {/* PASO 4: PARÁMETROS DEL AVATAR */}
-        {step === 4 && (
+        {/* PASO 3: BIOMETRÍA OPCIONAL */}
+        {step === 3 && (
           <View style={styles.stepBox}>
-            <Text style={styles.stepTitle}>Parámetros de tu Avatar 📊</Text>
-            <Text style={styles.stepSubtitle}>Opcionales — ayudan a CORTEX a calibrar hidratación y calorías</Text>
+            <View style={styles.systemTagPill}>
+              <View style={styles.systemDot} />
+              <Text style={styles.systemTagText}>PASO 4 DE 4 • BIOMETRÍA</Text>
+            </View>
+            <Text style={styles.stepTitle}>Parámetros Físicos</Text>
+            <Text style={styles.stepSubtitle}>Opcionales — permiten calcular hidratación y calorías diarias</Text>
 
             <View style={styles.inputGroup}>
               <Text style={styles.inputLabel}>Edad (años)</Text>
@@ -414,33 +369,13 @@ export default function OnboardingScreen() {
               />
             </View>
 
-            {/* Protección Articular (Rodillas Seguras / Bajo Impacto) */}
             <TouchableOpacity
-              style={[
-                styles.jointToggleCard,
-                kneeFriendly && styles.jointToggleCardActive,
-              ]}
-              onPress={() => setKneeFriendly(!kneeFriendly)}
-              activeOpacity={0.8}
+              style={styles.skipBioBtn}
+              onPress={() => handleFinish(true)}
+              disabled={loading}
+              activeOpacity={0.75}
             >
-              <Ionicons
-                name={kneeFriendly ? 'shield-checkmark' : 'shield-outline'}
-                size={22}
-                color={kneeFriendly ? '#10B981' : Colors.text.muted}
-              />
-              <View style={{ flex: 1 }}>
-                <Text style={[styles.jointToggleTitle, kneeFriendly && { color: '#10B981' }]}>
-                  Protección Articular (Rodillas Seguras) 🛡️
-                </Text>
-                <Text style={styles.jointToggleSub}>
-                  Recomendado para sobrepeso o molestias. CORTEX elimina saltos e impactos bruscos de tus rutinas.
-                </Text>
-              </View>
-              <Ionicons
-                name={kneeFriendly ? 'checkbox' : 'square-outline'}
-                size={20}
-                color={kneeFriendly ? '#10B981' : Colors.text.muted}
-              />
+              <Text style={styles.skipBioText}>Omitir biometría y Despertar ahora ›</Text>
             </TouchableOpacity>
           </View>
         )}
@@ -458,7 +393,7 @@ export default function OnboardingScreen() {
           disabled={loading}
         >
           <Text style={styles.nextText}>
-            {step < 4 ? 'Siguiente →' : loading ? 'Registrando...' : '¡Despertar Cazador! ⚡'}
+            {step < 3 ? 'Siguiente →' : loading ? 'Despertando...' : '¡Despertar Cazador! ⚡'}
           </Text>
         </TouchableOpacity>
       </View>
@@ -473,7 +408,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     paddingTop: 16,
-    paddingBottom: Spacing.lg,
+    paddingBottom: Spacing.md,
   },
   progressDot: {
     width: 10,
@@ -484,65 +419,53 @@ const styles = StyleSheet.create({
   progressDotActive: { backgroundColor: Colors.brand.primary, width: 28 },
   content: { padding: Spacing.base, paddingBottom: Spacing['3xl'] },
   stepBox: { gap: 4 },
-  heroBadgeBox: {
-    alignItems: 'center',
-    marginBottom: 10,
-    gap: 8,
-  },
-  avatarTouchable: {
-    position: 'relative',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarGlowWrapper: {
-    borderRadius: 50,
-    padding: 3,
-    borderWidth: 2,
-    borderColor: '#FB6514',
-    shadowColor: '#FB6514',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.35,
-    shadowRadius: 10,
-  },
-  avatarCameraBadge: {
-    position: 'absolute',
-    bottom: -2,
-    right: -2,
-    backgroundColor: '#FB6514',
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: '#0B0B0B',
-  },
-  changePhotoBtn: {
+  systemTagPill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: 'rgba(251, 101, 20, 0.12)',
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-    borderRadius: Radius.full,
+    alignSelf: 'flex-start',
+    backgroundColor: 'rgba(0, 229, 255, 0.12)',
     borderWidth: 1,
-    borderColor: 'rgba(251, 101, 20, 0.45)',
-    marginTop: 4,
+    borderColor: Colors.borderAccent,
+    borderRadius: Radius.full,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    marginBottom: 8,
   },
-  changePhotoBtnText: {
-    color: '#FB6514',
-    fontSize: 12,
-    fontWeight: '700',
+  systemDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: Colors.brand.primary,
+  },
+  systemTagText: {
+    color: Colors.brand.primary,
+    fontSize: 10,
+    fontFamily: Fonts.bold,
+    letterSpacing: 0.6,
+  },
+  heroBadgeBox: {
+    alignItems: 'center',
+    marginVertical: 8,
+  },
+  avatarGlowWrapper: {
+    borderRadius: 50,
+    padding: 4,
+    borderWidth: 2,
+    borderColor: Colors.brand.primary,
+    shadowColor: Colors.brand.primary,
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.35,
+    shadowRadius: 10,
   },
   presetsContainer: {
-    marginVertical: 12,
+    marginVertical: 10,
     gap: 8,
   },
   presetsLabel: {
-    color: '#98A2B3',
-    fontSize: 11,
-    fontWeight: '600',
-    letterSpacing: 0.5,
+    color: Colors.text.secondary,
+    fontSize: 11.5,
+    fontFamily: Fonts.semibold,
   },
   presetsRow: {
     flexDirection: 'row',
@@ -553,7 +476,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#010101',
+    backgroundColor: Colors.bg.deepCard,
     borderRadius: Radius.full,
     paddingHorizontal: 14,
     paddingVertical: 8,
@@ -563,41 +486,49 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   presetText: {
-    color: '#F2F2F2',
+    color: Colors.text.light,
     fontSize: 12,
-    fontWeight: '600',
+    fontFamily: Fonts.semibold,
   },
   stepTitle: {
     color: Colors.text.primary,
     fontSize: 24,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
     marginBottom: Spacing.xs,
   },
   stepSubtitle: {
     color: Colors.text.secondary,
     fontSize: 13.5,
     lineHeight: 19,
-    marginBottom: Spacing.xl,
+    marginBottom: Spacing.md,
+  },
+  subSectionLabel: {
+    color: Colors.brand.primary,
+    fontSize: 11,
+    fontFamily: Fonts.bold,
+    letterSpacing: 0.7,
+    marginTop: 14,
+    marginBottom: 8,
   },
   nameInputContainer: {
-    backgroundColor: '#010101',
-    borderRadius: 22,
+    backgroundColor: Colors.bg.deepCard,
+    borderRadius: 20,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#2A2A2E',
+    borderColor: Colors.border,
     gap: 10,
     marginTop: 4,
   },
   nameTextInput: {
-    backgroundColor: '#181818',
+    backgroundColor: Colors.bg.card,
     borderRadius: 14,
     paddingHorizontal: 16,
     paddingVertical: 14,
     color: '#FFFFFF',
     fontSize: 17,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
     borderWidth: 1,
-    borderColor: 'rgba(251, 101, 20, 0.45)',
+    borderColor: Colors.borderAccent,
   },
   nameHint: {
     color: Colors.text.muted,
@@ -610,10 +541,10 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
   },
   optionCard: {
-    width: '47%',
+    width: '48%',
     backgroundColor: Colors.bg.card,
     borderRadius: Radius.lg,
-    padding: Spacing.base,
+    padding: Spacing.md,
     alignItems: 'center',
     gap: Spacing.xs,
     borderWidth: 1,
@@ -621,32 +552,32 @@ const styles = StyleSheet.create({
   },
   optionSelected: {
     borderColor: Colors.brand.primary,
-    backgroundColor: Colors.brand.primary + '22',
+    backgroundColor: 'rgba(0, 229, 255, 0.14)',
   },
-  optionEmoji: { fontSize: 28 },
+  optionEmoji: { fontSize: 26 },
   optionLabel: {
     color: Colors.text.secondary,
     fontSize: Fonts.sizes.sm,
     textAlign: 'center',
-    fontWeight: '600',
+    fontFamily: Fonts.semibold,
   },
-  optionLabelSelected: { color: Colors.text.primary },
+  optionLabelSelected: { color: Colors.text.primary, fontFamily: Fonts.bold },
   levelCard: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.base,
     backgroundColor: Colors.bg.card,
     borderRadius: Radius.lg,
-    padding: Spacing.base,
+    padding: Spacing.md,
     marginBottom: Spacing.sm,
     borderWidth: 1,
     borderColor: Colors.border,
   },
-  levelEmoji: { fontSize: 32 },
+  levelEmoji: { fontSize: 28 },
   levelLabel: {
     color: Colors.text.secondary,
     fontSize: Fonts.sizes.base,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   levelDesc: {
     color: Colors.text.muted,
@@ -655,10 +586,10 @@ const styles = StyleSheet.create({
   },
   inputGroup: { marginBottom: Spacing.base },
   inputLabel: {
-    color: '#94A3B8',
+    color: Colors.text.secondary,
     fontSize: 11,
     marginBottom: Spacing.xs,
-    fontWeight: '700',
+    fontFamily: Fonts.bold,
     letterSpacing: 0.5,
   },
   input: {
@@ -675,12 +606,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: 'rgba(255, 255, 255, 0.03)',
+    backgroundColor: Colors.bg.card,
     borderRadius: Radius.md,
     padding: Spacing.base,
     borderWidth: 1.5,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
-    marginTop: Spacing.xs,
+    borderColor: Colors.border,
+    marginTop: Spacing.md,
   },
   jointToggleCardActive: {
     backgroundColor: 'rgba(16, 185, 129, 0.1)',
@@ -689,13 +620,23 @@ const styles = StyleSheet.create({
   jointToggleTitle: {
     color: Colors.text.primary,
     fontSize: 13,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   jointToggleSub: {
     color: Colors.text.secondary,
     fontSize: 11,
     lineHeight: 16,
     marginTop: 2,
+  },
+  skipBioBtn: {
+    alignItems: 'center',
+    paddingVertical: 12,
+    marginTop: 6,
+  },
+  skipBioText: {
+    color: Colors.brand.primary,
+    fontSize: 13,
+    fontFamily: Fonts.semibold,
   },
   nav: {
     flexDirection: 'row',
@@ -704,7 +645,7 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
     borderTopWidth: 1,
     borderTopColor: Colors.border,
-    backgroundColor: Colors.bg.secondary,
+    backgroundColor: Colors.bg.deepCard,
   },
   backBtn: {
     flex: 1,
@@ -715,7 +656,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.border,
   },
-  backText: { color: Colors.text.secondary, fontWeight: '600' },
+  backText: { color: Colors.text.secondary, fontFamily: Fonts.semibold },
   nextBtn: {
     flex: 2,
     backgroundColor: Colors.brand.primary,
@@ -723,5 +664,5 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.base,
     alignItems: 'center',
   },
-  nextText: { color: Colors.text.primary, fontWeight: 'bold', fontSize: Fonts.sizes.base },
+  nextText: { color: Colors.text.inverse, fontFamily: Fonts.bold, fontSize: Fonts.sizes.base },
 });

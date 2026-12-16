@@ -45,8 +45,8 @@ export function StreakStatusCard({
 
         <View style={styles.headerTexts}>
           <View style={styles.systemTagRow}>
-            <View style={[styles.statusDot, isFullDay ? styles.statusDotGreen : isPenaltyActive ? styles.statusDotOrange : isRestDay ? styles.statusDotCyan : styles.statusDotOrange]} />
-            <Text style={[styles.systemTag, isRestDay && !isFullDay && { color: '#FB6514' }]}>
+            <View style={[styles.statusDot, isFullDay ? styles.statusDotGreen : isPenaltyActive ? styles.statusDotDanger : styles.statusDotCyan]} />
+            <Text style={[styles.systemTag, isRestDay && !isFullDay && { color: Colors.brand.primary }]}>
               {isFullDay
                 ? 'RACHA BLINDADA Y AVANZADA'
                 : isPenaltyActive
@@ -84,7 +84,7 @@ export function StreakStatusCard({
             <Ionicons
               name={areQuestsCompleted ? 'checkmark' : 'ellipse-outline'}
               size={15}
-              color={areQuestsCompleted ? '#010101' : '#98A2B3'}
+              color={areQuestsCompleted ? Colors.text.inverse : '#94A3B8'}
             />
           </View>
           <View style={{ flex: 1 }}>
@@ -114,7 +114,7 @@ export function StreakStatusCard({
             <Ionicons
               name={isRoutineCompleted ? 'checkmark' : 'ellipse-outline'}
               size={15}
-              color={isRoutineCompleted ? '#010101' : '#98A2B3'}
+              color={isRoutineCompleted ? Colors.text.inverse : '#94A3B8'}
             />
           </View>
           <View style={{ flex: 1 }}>
@@ -138,7 +138,7 @@ export function StreakStatusCard({
       {/* Escudo Protector de Racha */}
       {typeof shieldsCount === 'number' && (
         <View style={styles.shieldRow}>
-          <Ionicons name="shield-checkmark" size={13} color="#FB6514" />
+          <Ionicons name="shield-checkmark" size={13} color={Colors.brand.primary} />
           <Text style={styles.shieldText}>
             {shieldsCount > 0
               ? `${shieldsCount} ${shieldsCount === 1 ? 'Escudo Protector disponible' : 'Escudos Protectores disponibles'}`
@@ -167,8 +167,8 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(239, 68, 68, 0.06)',
   },
   cardRestDay: {
-    borderColor: 'rgba(251, 101, 20, 0.45)',
-    backgroundColor: 'rgba(251, 101, 20, 0.05)',
+    borderColor: Colors.borderAccent,
+    backgroundColor: 'rgba(0, 229, 255, 0.05)',
   },
   cardPending: {
     borderColor: Colors.border,
@@ -182,38 +182,38 @@ const styles = StyleSheet.create({
   streakBadge: {
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(251, 101, 20, 0.12)',
+    backgroundColor: 'rgba(0, 229, 255, 0.12)',
     borderWidth: 1,
-    borderColor: 'rgba(251, 101, 20, 0.35)',
+    borderColor: Colors.borderAccent,
     borderRadius: Radius.md,
     paddingHorizontal: 8,
     paddingVertical: 5,
     minWidth: 50,
   },
   streakBadgeRestDay: {
-    backgroundColor: 'rgba(251, 101, 20, 0.14)',
-    borderColor: 'rgba(251, 101, 20, 0.45)',
+    backgroundColor: 'rgba(16, 185, 129, 0.12)',
+    borderColor: 'rgba(16, 185, 129, 0.45)',
   },
   streakFlame: {
     fontSize: 14,
   },
   streakNumber: {
-    color: '#FB6514',
+    color: Colors.brand.primary,
     fontSize: 16,
     fontFamily: Fonts.bold,
     lineHeight: 18,
   },
   streakNumberRestDay: {
-    color: '#FD853A',
+    color: '#10B981',
   },
   streakUnit: {
-    color: '#FD853A',
+    color: Colors.brand.primary,
     fontSize: 8,
     fontFamily: Fonts.bold,
     letterSpacing: 0.5,
   },
   streakUnitRestDay: {
-    color: '#FD853A',
+    color: '#10B981',
   },
   headerTexts: {
     flex: 1,
@@ -232,11 +232,11 @@ const styles = StyleSheet.create({
   statusDotGreen: {
     backgroundColor: '#10B981',
   },
-  statusDotOrange: {
-    backgroundColor: '#FB6514',
+  statusDotDanger: {
+    backgroundColor: '#EF4444',
   },
   statusDotCyan: {
-    backgroundColor: '#FD853A',
+    backgroundColor: Colors.brand.primary,
   },
   systemTag: {
     color: Colors.text.secondary,
@@ -260,8 +260,8 @@ const styles = StyleSheet.create({
     borderColor: '#10B981',
   },
   criteriaPillCyan: {
-    backgroundColor: 'rgba(251, 101, 20, 0.15)',
-    borderColor: '#FB6514',
+    backgroundColor: 'rgba(0, 229, 255, 0.15)',
+    borderColor: Colors.brand.primary,
   },
   criteriaPillNeutral: {
     backgroundColor: Colors.bg.card,
@@ -275,7 +275,7 @@ const styles = StyleSheet.create({
     color: '#10B981',
   },
   criteriaPillTextCyan: {
-    color: '#FB6514',
+    color: Colors.brand.primary,
   },
   criteriaPillTextNeutral: {
     color: Colors.text.secondary,
@@ -353,7 +353,7 @@ const styles = StyleSheet.create({
     borderTopColor: Colors.borderSubtle,
   },
   shieldText: {
-    color: '#FD853A',
+    color: Colors.brand.primary,
     fontSize: 10.5,
     fontFamily: Fonts.semibold,
     letterSpacing: 0.2,

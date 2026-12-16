@@ -3,7 +3,9 @@ import { Haptics } from './haptics';
 
 const SHIELD_STORAGE_PREFIX = '@fitrise_streak_shields_';
 const SHIELD_ACTIVATED_TODAY_PREFIX = '@fitrise_shield_activated_today_';
+const CHEST_PROGRESS_PREFIX = '@fitrise_chest_shield_progress_';
 const MAX_SHIELDS = 3;
+const CHEST_CLAIMS_FOR_SHIELD = 7;
 
 export class StreakShieldService {
   /**
@@ -75,6 +77,60 @@ export class StreakShieldService {
       return val === 'true';
     } catch {
       return false;
+    }
+  }
+
+  /**
+   * Consulta el progreso acumulado de cofres hacia el próximo Escudo Protector (0..6 / 7)
+   */
+  static async getChestShieldProgress(uid: string): Promise<{ claims: number; goal: number; shields: number }> {
+    try {
+      const [rawClaims, shields] = await Promise.all([
+        AsyncStorage.getItem(`${CHEST_PROGRESS_PREFIX}${uid}`),
+        this.getShieldCount(uid),
+      ]);
+      const claims = parseInt(rawClaims || '0', 10) || 0;
+      return { claims, goal: CHEST_CLAIMS_FOR_SHIELD, shields };
+    } catch {
+      return { claims: 0, goal: CHEST_CLAIMS_FOR_SHIELD, shields: 1 };
+    }
+  }
+
+  /**
+   * Registra apertura de Cofre Diario y otorga +1 Escudo cada 7 cofres (máx 3 escudos)
+   */
+  static async recordDailyChestClaim(uid: string): Promise<{
+    claims: number;
+    goal: number;
+    shieldAwarded: boolean;
+    shieldsTotal: number;
+  }> {
+    try {
+      const { claims: currentClaims, shields: currentShields } = await this.getChestShieldProgress(uid);
+      const next = currentClaims + 1;
+
+      if (next >= CHEST_CLAIMS_FOR_SHIELD) {
+        const updatedShields = currentShields < MAX_SHIELDS
+          ? await this.awardShield(uid, 1)
+          : currentShields;
+        await AsyncStorage.setItem(`${CHEST_PROGRESS_PREFIX}${uid}`, '0');
+        return {
+          claims: 0,
+          goal: CHEST_CLAIMS_FOR_SHIELD,
+          shieldAwarded: currentShields < MAX_SHIELDS,
+          shieldsTotal: updatedShields,
+        };
+      }
+
+      await AsyncStorage.setItem(`${CHEST_PROGRESS_PREFIX}${uid}`, String(next));
+      return {
+        claims: next,
+        goal: CHEST_CLAIMS_FOR_SHIELD,
+        shieldAwarded: false,
+        shieldsTotal: currentShields,
+      };
+    } catch {
+      return { claims: 1, goal: CHEST_CLAIMS_FOR_SHIELD, shieldAwarded: false, shieldsTotal: 1 };
     }
   }
 }

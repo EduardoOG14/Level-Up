@@ -144,7 +144,7 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: Colors.bg.deepCard,
     borderWidth: 1,
-    borderColor: 'rgba(251, 101, 20, 0.3)',
+    borderColor: Colors.borderAccent,
     borderRadius: Radius.md,
     padding: Spacing.sm,
     marginVertical: 4,

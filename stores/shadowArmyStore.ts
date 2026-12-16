@@ -27,7 +27,8 @@ interface ShadowArmyStore {
   extractShadow: (bossId: string, uid: string) => Promise<ShadowArmySoldier | null>;
   equipShadow: (soldierId: string, uid: string) => Promise<void>;
   unequipShadow: (uid: string) => Promise<void>;
-  getActiveBuffMultiplier: (type: 'xp' | 'strength' | 'agility' | 'vitality') => number;
+  getEquippedShadow: () => ShadowArmySoldier | null;
+  getActiveBuffMultiplier: (type: 'xp' | 'strength' | 'agility' | 'vitality' | 'recovery') => number;
 }
 
 const STORAGE_KEYS = {
@@ -35,7 +36,7 @@ const STORAGE_KEYS = {
   EQUIPPED: (uid: string) => `@fitrise_equipped_shadow_${uid}`,
 };
 
-const SHADOW_RANKS: Record<string, { grade: ShadowArmySoldier['grade']; buffType: ShadowArmySoldier['buffType']; buffValue: number; desc: string; shadowTitle: string }> = {
+export const SHADOW_RANKS: Record<string, { grade: ShadowArmySoldier['grade']; buffType: ShadowArmySoldier['buffType']; buffValue: number; desc: string; shadowTitle: string }> = {
   boss_kasaka: {
     grade: 'Normal',
     buffType: 'agility_buff',
@@ -192,6 +193,18 @@ const SHADOW_RANKS: Record<string, { grade: ShadowArmySoldier['grade']; buffType
   },
 };
 
+export function getBossShadowPreview(bossId: string, bossName?: string) {
+  return (
+    SHADOW_RANKS[bossId] || {
+      grade: 'Normal' as const,
+      buffType: 'strength_buff' as const,
+      buffValue: 8,
+      desc: '+8% Fuerza táctica',
+      shadowTitle: `Sombra de ${bossName || 'Monarca'}`,
+    }
+  );
+}
+
 export const useShadowArmyStore = create<ShadowArmyStore>((set, get) => ({
   soldiers: [],
   equippedShadowId: null,
@@ -289,7 +302,13 @@ export const useShadowArmyStore = create<ShadowArmyStore>((set, get) => ({
     } catch {}
   },
 
-  getActiveBuffMultiplier: (type: 'xp' | 'strength' | 'agility' | 'vitality') => {
+  getEquippedShadow: () => {
+    const { soldiers, equippedShadowId } = get();
+    if (!equippedShadowId) return null;
+    return soldiers.find((s) => s.bossId === equippedShadowId) || null;
+  },
+
+  getActiveBuffMultiplier: (type: 'xp' | 'strength' | 'agility' | 'vitality' | 'recovery') => {
     const { soldiers, equippedShadowId } = get();
     if (!equippedShadowId) return 1.0;
 
@@ -306,6 +325,9 @@ export const useShadowArmyStore = create<ShadowArmyStore>((set, get) => ({
       return 1.0 + equipped.buffValue / 100;
     }
     if (type === 'vitality' && equipped.buffType === 'vitality_buff') {
+      return 1.0 + equipped.buffValue / 100;
+    }
+    if (type === 'recovery' && equipped.buffType === 'recovery_boost') {
       return 1.0 + equipped.buffValue / 100;
     }
 

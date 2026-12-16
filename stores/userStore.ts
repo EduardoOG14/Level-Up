@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getLevelByXP, getRankByXP } from '../constants/ranks';
 import { useShadowArmyStore } from './shadowArmyStore';
+import { useToastStore } from './toastStore';
 
 export interface UserStats {
   strength: number;
@@ -52,7 +53,7 @@ interface UserStore {
   setUser: (user: UserProfile | null) => void;
   setLoading: (loading: boolean) => void;
   loadLocalUser: () => Promise<UserProfile | null>;
-  addXP: (amount: number, statKey?: keyof UserStats) => Promise<void>;
+  addXP: (amount: number, statKey?: keyof UserStats, silent?: boolean) => Promise<void>;
   updateStreak: () => Promise<void>;
   updateProfile: (updates: Partial<UserProfile>) => Promise<void>;
   resetUser: () => Promise<void>;
@@ -103,19 +104,27 @@ export const useUserStore = create<UserStore>((set, get) => ({
     return null;
   },
 
-  addXP: async (amount: number, statKey?: keyof UserStats) => {
+  addXP: async (amount: number, statKey?: keyof UserStats, silent: boolean = false) => {
     const { user } = get();
     if (!user) return;
 
-    // Bonificación pasiva del Ejército de Sombras (si hay un Comandante activo con buff 'xp')
+    // Bonificación pasiva del Ejército de Sombras (EXP + Stat correspondiente)
     let finalAmount = amount;
+    let statGain = amount >= 100 ? 2 : 1;
     if (amount > 0) {
       try {
-        const xpMultiplier = useShadowArmyStore.getState().getActiveBuffMultiplier('xp');
+        const shadowStore = useShadowArmyStore.getState();
+        const xpMultiplier = shadowStore.getActiveBuffMultiplier('xp');
         if (xpMultiplier > 1) {
           finalAmount = Math.round(amount * xpMultiplier);
         }
-      } catch (e) {
+        if (statKey && (statKey === 'strength' || statKey === 'agility' || statKey === 'vitality')) {
+          const statMultiplier = shadowStore.getActiveBuffMultiplier(statKey);
+          if (statMultiplier > 1) {
+            statGain += 1;
+          }
+        }
+      } catch {
         // Fallback silencioso si shadowArmyStore aún no inicializó
       }
     }
@@ -127,7 +136,7 @@ export const useUserStore = create<UserStore>((set, get) => ({
     const updatedStats = { ...user.stats };
     if (statKey) {
       if (amount > 0) {
-        updatedStats[statKey] = Math.min((updatedStats[statKey] || 1) + 1, 999);
+        updatedStats[statKey] = Math.min((updatedStats[statKey] || 1) + statGain, 999);
       } else if (amount < 0) {
         updatedStats[statKey] = Math.max(1, (updatedStats[statKey] || 1) - 1);
       }
@@ -143,6 +152,42 @@ export const useUserStore = create<UserStore>((set, get) => ({
 
     const newUser = { ...user, ...updates };
     set({ user: newUser });
+
+    if (!silent && finalAmount > 0) {
+      const STAT_LABELS: Record<keyof UserStats, string> = {
+        strength: 'Fuerza',
+        agility: 'Agilidad',
+        vitality: 'Vitalidad',
+        discipline: 'Disciplina',
+        mind: 'Disciplina',
+      };
+      const statText = statKey ? ` · +${statGain} ${STAT_LABELS[statKey]}` : '';
+      const toast = useToastStore.getState();
+      if (newRank.key !== user.rank) {
+        toast.showSystemToast({
+          tag: '[ ASCENSO DE RANGO ]',
+          title: `¡Has ascendido a ${newRank.name} (${newRank.label})!`,
+          subtitle: `+${finalAmount} EXP${statText}`,
+          tone: 'gold',
+          durationMs: 3600,
+        });
+      } else if (newLevel > user.level) {
+        toast.showSystemToast({
+          tag: '[ SUBIDA DE NIVEL ]',
+          title: `¡Nivel ${newLevel} alcanzado!`,
+          subtitle: `+${finalAmount} EXP${statText}`,
+          tone: 'gold',
+          durationMs: 3200,
+        });
+      } else {
+        toast.showSystemToast({
+          tag: '[ SISTEMA: RECOMPENSA ]',
+          title: `+${finalAmount} EXP${statText}`,
+          tone: 'cyan',
+          durationMs: 2000,
+        });
+      }
+    }
 
     try {
       await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(newUser));

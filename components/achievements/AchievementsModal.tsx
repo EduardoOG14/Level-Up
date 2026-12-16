@@ -306,7 +306,7 @@ const styles = StyleSheet.create({
   },
   achievementCardUnlocked: {
     opacity: 1,
-    borderColor: 'rgba(251, 101, 20, 0.45)',
+    borderColor: Colors.borderAccent,
     backgroundColor: Colors.bg.elevated,
   },
   emojiBox: {
@@ -318,9 +318,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   emojiBoxUnlocked: {
-    backgroundColor: 'rgba(251, 101, 20, 0.14)',
+    backgroundColor: 'rgba(0, 229, 255, 0.14)',
     borderWidth: 1,
-    borderColor: 'rgba(251, 101, 20, 0.45)',
+    borderColor: Colors.borderAccent,
   },
   achEmoji: {
     fontSize: 20,

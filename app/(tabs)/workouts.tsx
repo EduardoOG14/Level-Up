@@ -61,7 +61,8 @@ import { useSmartwatchStore } from '../../stores/smartwatchStore';
 import { SMARTWATCH_BRANDS } from '../../constants/smartwatch';
 import { useCortexEnergyStore } from '../../stores/cortexEnergyStore';
 import { CortexKeyModal } from '../../components/ai/CortexKeyModal';
-import { useShadowArmyStore } from '../../stores/shadowArmyStore';
+import { useShadowArmyStore, getBossShadowPreview } from '../../stores/shadowArmyStore';
+import { type HunterStatKey } from '../../services/exerciseRoutineEngine';
 import { ShadowArmyModal } from '../../components/workout/ShadowArmyModal';
 import { RaidClearShareModal } from '../../components/workout/RaidClearShareModal';
 import type { UserContext } from '../../services/gemini';
@@ -132,8 +133,10 @@ export default function WorkoutsScreen() {
   const [pendingRestDayNumber, setPendingRestDayNumber] = useState<number>(1);
   const [pendingRestPlan, setPendingRestPlan] = useState<TrainingPlan | null>(null);
 
-  const [activeTab, setActiveTab] = useState<'plans' | 'custom'>('plans');
+  const [activeTab, setActiveTab] = useState<'plans' | 'boss' | 'express'>('plans');
   const [selectedPlanCategory, setSelectedPlanCategory] = useState<PlanType | 'all'>('all');
+  const [catalogExpanded, setCatalogExpanded] = useState(false);
+  const [circuitAutoStart, setCircuitAutoStart] = useState(true);
   const [showAlarmModal, setShowAlarmModal] = useState(false);
   const [showAllDays, setShowAllDays] = useState(false);
   const [showCircuitModal, setShowCircuitModal] = useState(false);
@@ -404,8 +407,8 @@ export default function WorkoutsScreen() {
     ]);
   };
 
-  const handleCompleteDungeonCircuit = async (_: number, xpReward: number) => {
-    await addXP(xpReward, 'strength');
+  const handleCompleteDungeonCircuit = async (_: number, xpReward: number, primaryStat?: HunterStatKey) => {
+    await addXP(xpReward, primaryStat || 'strength');
     const isBossRaid = dungeonCircuit?.title.includes('Asalto Semanal');
     setShowDungeonModal(false);
     setWorkout(null);
@@ -501,6 +504,7 @@ export default function WorkoutsScreen() {
 
   const handleSelectPlanAndStart = async (plan: TrainingPlan) => {
     await setActivePlan(plan.id);
+    setCircuitAutoStart(true);
     handleOpenCircuit(1, true);
   };
 
@@ -567,6 +571,15 @@ export default function WorkoutsScreen() {
       : adaptedPlans.filter((p: AdaptedTrainingPlan) => p.type === selectedPlanCategory);
   }, [adaptedPlans, selectedPlanCategory]);
 
+  const displayedPlans: AdaptedTrainingPlan[] = useMemo(() => {
+    return catalogExpanded ? filteredPlans : filteredPlans.slice(0, 3);
+  }, [filteredPlans, catalogExpanded]);
+
+  const bossShadowPreview = useMemo(
+    () => getBossShadowPreview(currentBoss.id, currentBoss.name),
+    [currentBoss.id, currentBoss.name]
+  );
+
   const formatAlarmTime = (h: number, m: number) =>
     `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}`;
 
@@ -580,7 +593,7 @@ export default function WorkoutsScreen() {
     ? completedDayNumbers.includes(nextPendingDay.dayNumber)
     : false;
 
-  const handleOpenCircuit = (dayNum?: number, forceStart?: boolean) => {
+  const handleOpenCircuit = (dayNum?: number, forceStart?: boolean, autoStart = true) => {
     const targetDay = dayNum ?? (nextPendingDay?.dayNumber || 1);
     const isDayAlreadyDone = completedDayNumbers.includes(targetDay);
     const isRoutineDoneToday = usePlanStore.getState().isTodayRoutineCompleted();
@@ -594,6 +607,7 @@ export default function WorkoutsScreen() {
       return;
     }
 
+    setCircuitAutoStart(autoStart);
     setCircuitDayNumber(targetDay);
     setShowCircuitModal(true);
   };
@@ -613,12 +627,12 @@ export default function WorkoutsScreen() {
 
   const cyanGlow = pulseAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: ['rgba(251, 101, 20, 0.25)', 'rgba(251, 101, 20, 0.75)'],
+    outputRange: ['rgba(0, 229, 255, 0.25)', 'rgba(0, 229, 255, 0.75)'],
   });
 
   const bossGlow = pulseAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: ['rgba(251, 101, 20, 0.35)', 'rgba(251, 101, 20, 0.92)'],
+    outputRange: ['rgba(239, 68, 68, 0.35)', 'rgba(239, 68, 68, 0.9)'],
   });
 
   const pulseScale = pulseAnim.interpolate({
@@ -628,48 +642,81 @@ export default function WorkoutsScreen() {
 
   return (
     <SafeScreen style={styles.safe}>
-      {/* Header Estilo Figma MaxFit + Solo Leveling */}
+      {/* Header del Sistema */}
       <View style={styles.header}>
         <View style={styles.headerSystemBadgeRow}>
           <Animated.View style={[styles.headerLiveDot, { transform: [{ scale: pulseScale }] }]} />
-          <Text style={styles.headerSystemTag}>Calabozos & Directivas</Text>
-          <Text style={styles.headerRankSubTag}>CORTEX</Text>
+          <Text style={styles.headerSystemTag}>Mazmorras & Directivas</Text>
+          <Text style={styles.headerRankSubTag}>EL SISTEMA</Text>
         </View>
-        <Text style={styles.headerTitle}>Entrenamiento Táctico</Text>
+        <Text style={styles.headerTitle}>Puertas de Combate</Text>
         <Text style={styles.headerSubtitle}>
-          Elige un programa estructurado o forja una mazmorra instantánea
+          Planes progresivos, Jefe de Fin de Semana o Mazmorra Exprés con IA
         </Text>
       </View>
 
-      {/* Switcher Táctico de 2 Pestañas: Programas y Asalto Semanal */}
+      {/* Switcher Táctico de 3 Segmentos: Planes | Jefe | IA Exprés */}
       <View style={styles.topTabs}>
         <TouchableOpacity
           style={[styles.topTabBtn, activeTab === 'plans' && styles.topTabBtnActive]}
-          onPress={() => setActiveTab('plans')}
+          onPress={() => {
+            Haptics.light();
+            setActiveTab('plans');
+          }}
           activeOpacity={0.8}
         >
           <Ionicons
             name="barbell-outline"
-            size={16}
-            color={activeTab === 'plans' ? '#010101' : '#98A2B3'}
+            size={15}
+            color={activeTab === 'plans' ? Colors.text.inverse : Colors.text.muted}
           />
-          <Text style={[styles.topTabText, activeTab === 'plans' && styles.topTabTextActive]}>
-            Programas & Rutinas
+          <Text
+            style={[styles.topTabText, activeTab === 'plans' && styles.topTabTextActive]}
+            numberOfLines={1}
+          >
+            Planes
           </Text>
         </TouchableOpacity>
 
         <TouchableOpacity
-          style={[styles.topTabBtn, activeTab === 'custom' && styles.topTabBtnActiveBoss]}
-          onPress={() => setActiveTab('custom')}
+          style={[styles.topTabBtn, activeTab === 'boss' && styles.topTabBtnActiveBoss]}
+          onPress={() => {
+            Haptics.light();
+            setActiveTab('boss');
+          }}
           activeOpacity={0.8}
         >
           <Ionicons
             name="skull-outline"
-            size={16}
-            color={activeTab === 'custom' ? '#FFFFFF' : '#98A2B3'}
+            size={15}
+            color={activeTab === 'boss' ? '#FFFFFF' : Colors.text.muted}
           />
-          <Text style={[styles.topTabText, activeTab === 'custom' && styles.topTabTextActiveBoss]}>
-            Asalto Semanal (Boss)
+          <Text
+            style={[styles.topTabText, activeTab === 'boss' && styles.topTabTextActiveBoss]}
+            numberOfLines={1}
+          >
+            Jefe
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[styles.topTabBtn, activeTab === 'express' && styles.topTabBtnActiveExpress]}
+          onPress={() => {
+            Haptics.light();
+            setActiveTab('express');
+          }}
+          activeOpacity={0.8}
+        >
+          <Ionicons
+            name="flash-outline"
+            size={15}
+            color={activeTab === 'express' ? Colors.text.inverse : Colors.text.muted}
+          />
+          <Text
+            style={[styles.topTabText, activeTab === 'express' && styles.topTabTextActiveExpress]}
+            numberOfLines={1}
+          >
+            IA Exprés
           </Text>
         </TouchableOpacity>
       </View>
@@ -700,13 +747,13 @@ export default function WorkoutsScreen() {
               onPress={handleLaunchSmartwatchCircuit}
               activeOpacity={0.8}
             >
-              <Ionicons name="play" size={14} color="#010101" />
+              <Ionicons name="play" size={14} color={Colors.text.inverse} />
               <Text style={styles.smartwatchWorkoutLaunchBtnText}>ENTRENAR RUTINA ASIGNADA</Text>
             </TouchableOpacity>
           </View>
         )}
 
-        {/* ================= PESTAÑA 1: PLANES CORTEX ================= */}
+        {/* ================= PESTAÑA 1: PLANES DE ENTRENAMIENTO ================= */}
         {activeTab === 'plans' && (
           <>
             {/* HERO CARD HOLOGRÁFICO: DIRECTIVA CORTEX DEL DÍA */}
@@ -725,7 +772,7 @@ export default function WorkoutsScreen() {
                     onPress={() => setShowRecalibrateModal(true)}
                     activeOpacity={0.7}
                   >
-                    <Ionicons name="options-outline" size={13} color="#FB6514" />
+                    <Ionicons name="options-outline" size={13} color={Colors.brand.primary} />
                     <Text style={styles.cortexRecalibratePillText}>Re-calibrar</Text>
                   </TouchableOpacity>
                 </View>
@@ -749,7 +796,7 @@ export default function WorkoutsScreen() {
                 {/* Cuadro de Diagnóstico CORTEX (Speech Bubble del Sistema IA) */}
                 <View style={styles.cortexSpeechBox}>
                   <View style={styles.cortexSpeechHeader}>
-                    <Ionicons name="hardware-chip" size={14} color="#FB6514" />
+                    <Ionicons name="hardware-chip" size={14} color={Colors.brand.primary} />
                     <Text style={styles.cortexSpeechSender}>CORTEX // DIAGNÓSTICO BIOMÉTRICO</Text>
                     {cortexDirectives.isCustomRecalibrated && (
                       <View style={styles.cortexOverriddenBadge}>
@@ -777,7 +824,7 @@ export default function WorkoutsScreen() {
                     activeOpacity={0.7}
                   >
                     <Text style={styles.prescriptionStepLabel}>SEMANA (PPL)</Text>
-                    <Text style={[styles.prescriptionStepVal, { color: '#FD853A' }]} numberOfLines={1}>
+                    <Text style={[styles.prescriptionStepVal, { color: Colors.brand.primary }]} numberOfLines={1}>
                       {cortexDirectives.weeklyPlan.title.replace('Protocolo Semanal: ', '')}
                     </Text>
                   </TouchableOpacity>
@@ -794,7 +841,7 @@ export default function WorkoutsScreen() {
                   </TouchableOpacity>
                 </View>
 
-                {/* Botón de Lanzamiento de la Directiva */}
+                {/* Botón de Lanzamiento Directo (1 Toque) */}
                 <TouchableOpacity
                   style={styles.cortexLaunchBtn}
                   onPress={() => {
@@ -802,8 +849,8 @@ export default function WorkoutsScreen() {
                   }}
                   activeOpacity={0.85}
                 >
-                  <Ionicons name="flash" size={16} color="#010101" />
-                  <Text style={styles.cortexLaunchBtnText}>EJECUTAR DIRECTIVA DE HOY ›</Text>
+                  <Ionicons name="flash" size={16} color={Colors.text.inverse} />
+                  <Text style={styles.cortexLaunchBtnText}>INICIAR DIRECTIVA DE HOY ›</Text>
                 </TouchableOpacity>
               </View>
             )}
@@ -849,7 +896,7 @@ export default function WorkoutsScreen() {
                         onPress={() => handleSelectPlan(getRecommendedNextPlan()!)}
                         activeOpacity={0.85}
                       >
-                        <Ionicons name="play" size={15} color="#010101" />
+                        <Ionicons name="play" size={15} color={Colors.text.inverse} />
                         <Text style={styles.selectNewPlanBtnText}>
                           Comenzar Siguiente Programa ›
                         </Text>
@@ -862,11 +909,12 @@ export default function WorkoutsScreen() {
                     <TouchableOpacity
                       style={styles.browseCatalogBtn}
                       onPress={() => {
-                        mainScrollRef.current?.scrollTo({ y: 380, animated: true });
+                        setCatalogExpanded(true);
+                        mainScrollRef.current?.scrollTo({ y: 420, animated: true });
                       }}
                       activeOpacity={0.8}
                     >
-                      <Ionicons name="list" size={16} color="#FB6514" />
+                      <Ionicons name="list" size={16} color={Colors.brand.primary} />
                       <Text style={styles.browseCatalogBtnText}>Ver Catálogo de Planes</Text>
                     </TouchableOpacity>
 
@@ -894,7 +942,7 @@ export default function WorkoutsScreen() {
                   >
                     <View style={styles.activePlanBadgeRow}>
                       <View style={styles.planTitleIconBox}>
-                        <Ionicons name="shield-checkmark" size={17} color="#FB6514" />
+                        <Ionicons name="shield-checkmark" size={17} color={Colors.brand.primary} />
                       </View>
                       <View style={styles.activeStatusPill}>
                         <View style={styles.pulseDot} />
@@ -909,7 +957,7 @@ export default function WorkoutsScreen() {
 
                     <Text style={styles.activePlanTitle}>{activePlan.emoji} {activePlan.title}</Text>
                     <Text style={styles.activePlanTapHint}>
-                      Toca para abrir circuito de combate ›
+                      Toca para entrenar hoy ›
                     </Text>
                   </TouchableOpacity>
 
@@ -919,7 +967,7 @@ export default function WorkoutsScreen() {
                     onPress={() => setShowAlarmModal(true)}
                     activeOpacity={0.7}
                   >
-                    <Ionicons name="alarm-outline" size={15} color="#FB6514" />
+                    <Ionicons name="alarm-outline" size={15} color={Colors.brand.primary} />
                     <Text style={styles.alarmPillText}>
                       {alarmSettings.enabled
                         ? formatAlarmTime(alarmSettings.hour, alarmSettings.minute)
@@ -988,12 +1036,12 @@ export default function WorkoutsScreen() {
                     <View style={styles.nextDayActionsRow}>
                       <TouchableOpacity
                         style={styles.startCircuitBtn}
-                        onPress={() => handleOpenCircuit(nextPendingDay.dayNumber)}
+                        onPress={() => handleOpenCircuit(nextPendingDay.dayNumber, false, true)}
                         activeOpacity={0.8}
                       >
-                        <Ionicons name="play" size={15} color="#010101" />
+                        <Ionicons name="play" size={15} color={Colors.text.inverse} />
                         <Text style={styles.startCircuitBtnText}>
-                          {isCurrentDayDone ? 'Ver Circuito' : 'Entrenar Circuito'}
+                          {isCurrentDayDone ? 'Repetir Hoy' : 'Entrenar Ahora'}
                         </Text>
                       </TouchableOpacity>
 
@@ -1054,7 +1102,7 @@ export default function WorkoutsScreen() {
                             activeOpacity={0.7}
                           >
                             {done ? (
-                              <Ionicons name="checkmark" size={16} color="#010101" />
+                              <Ionicons name="checkmark" size={16} color={Colors.text.inverse} />
                             ) : (
                               <View style={styles.miniCheckInnerRing} />
                             )}
@@ -1094,80 +1142,19 @@ export default function WorkoutsScreen() {
             )
           )}
 
-            {/* Banner Teaser Asalto Semanal */}
-            <TouchableOpacity
-              style={[
-                styles.bossTeaserBanner,
-                {
-                  borderColor: bossCountdown.isAvailable
-                    ? currentBoss.color + '88'
-                    : 'rgba(245, 158, 11, 0.4)',
-                },
-              ]}
-              onPress={() => {
-                setActiveTab('custom');
-                Haptics.medium();
-              }}
-              activeOpacity={0.8}
-            >
-              <View style={styles.bossTeaserRow}>
-                <View
-                  style={[
-                    styles.bossTeaserIconCircle,
-                    {
-                      backgroundColor: bossCountdown.isAvailable
-                        ? currentBoss.color + '22'
-                        : 'rgba(245, 158, 11, 0.15)',
-                    },
-                  ]}
-                >
-                  <Text style={styles.bossTeaserEmoji}>{currentBoss.emoji}</Text>
-                </View>
-                <View style={{ flex: 1 }}>
-                  <View style={styles.bossTeaserTagRow}>
-                    <Text
-                      style={[
-                        styles.bossTeaserTag,
-                        {
-                          color: bossCountdown.isAvailable ? currentBoss.color : '#F59E0B',
-                        },
-                      ]}
-                    >
-                      {bossCountdown.isAvailable
-                        ? '🚨 ASALTO DE FIN DE SEMANA ACTIVO'
-                        : '⏳ DESBLOQUEO EN FIN DE SEMANA'}
-                    </Text>
-                    <View style={styles.bossXpMiniBadge}>
-                      <Ionicons name="trophy" size={10} color="#F59E0B" />
-                      <Text style={styles.bossXpMiniText}>+{currentBoss.xpReward} XP</Text>
-                    </View>
-                  </View>
-                  <Text style={styles.bossTeaserName}>{currentBoss.name}</Text>
-                  <Text style={styles.bossTeaserSub}>
-                    {bossCountdown.isAvailable
-                      ? '¡El portal está abierto! Toca para desafiar al Monarca ›'
-                      : `${bossCountdown.formatted} para combatir ›`}
-                  </Text>
-                </View>
-                <Ionicons
-                  name="chevron-forward"
-                  size={18}
-                  color={bossCountdown.isAvailable ? currentBoss.color : '#F59E0B'}
-                />
-              </View>
-            </TouchableOpacity>
-
-            {/* Cabecera de Biblioteca de Protocolos CORTEX */}
+            {/* Cabecera de Planes Recomendados */}
             <View style={styles.catalogSectionHeader}>
               <View style={styles.catalogTitleRow}>
-                <Ionicons name="layers" size={17} color="#FB6514" />
-                <Text style={styles.catalogTitleText}>Biblioteca de Protocolos CORTEX</Text>
+                <Ionicons name="layers" size={17} color={Colors.brand.primary} />
+                <Text style={styles.catalogTitleText}>Planes Recomendados</Text>
                 <View style={styles.catalogCountBadge}>
-                  <Text style={styles.catalogCountBadgeText}>30 RUTINAS</Text>
+                  <Text style={styles.catalogCountBadgeText}>
+                    {catalogExpanded ? `${filteredPlans.length} RUTINAS` : `TOP 3 DE ${filteredPlans.length}`}
+                  </Text>
                 </View>
               </View>
               <Text style={styles.catalogSubtitleText}>
-                Protocolos tácticos autónomos: diarios, semanales y mesociclos mensuales
+                Calibrados automáticamente a tu nivel y equipamiento actual
               </Text>
             </View>
 
@@ -1204,9 +1191,9 @@ export default function WorkoutsScreen() {
               ))}
             </ScrollView>
 
-            {/* Catálogo de Programas Tácticos (Estilo Dungeon Gates) */}
+            {/* Top 3 Recomendados o Catálogo Expandido */}
             <View style={styles.plansList}>
-              {filteredPlans.map((plan: AdaptedTrainingPlan) => {
+              {displayedPlans.map((plan: AdaptedTrainingPlan) => {
                 const isActive = activePlanId === plan.id;
 
                 return (
@@ -1286,6 +1273,28 @@ export default function WorkoutsScreen() {
               })}
             </View>
 
+            {filteredPlans.length > 3 && (
+              <TouchableOpacity
+                style={styles.catalogExpandBtn}
+                onPress={() => {
+                  Haptics.light();
+                  setCatalogExpanded((prev) => !prev);
+                }}
+                activeOpacity={0.8}
+              >
+                <Ionicons
+                  name={catalogExpanded ? 'chevron-up' : 'grid-outline'}
+                  size={15}
+                  color={Colors.brand.primary}
+                />
+                <Text style={styles.catalogExpandBtnText}>
+                  {catalogExpanded
+                    ? 'Contraer catálogo ▲'
+                    : `Explorar catálogo completo (${filteredPlans.length}) ▼`}
+                </Text>
+              </TouchableOpacity>
+            )}
+
             {/* Acceso a Recuperación Táctica */}
             <TouchableOpacity
               style={styles.recoveryCardBtn}
@@ -1309,8 +1318,8 @@ export default function WorkoutsScreen() {
           </>
         )}
 
-        {/* ================= PESTAÑA 2: MAZMORRA IA & ASALTO SEMANAL ================= */}
-        {activeTab === 'custom' && (
+        {/* ================= PESTAÑA 2: JEFE SEMANAL & SOMBRAS ================= */}
+        {activeTab === 'boss' && (
           <View style={styles.dungeonContainer}>
             {/* Acceso Rápido al Ejército de Sombras */}
             <TouchableOpacity
@@ -1322,17 +1331,17 @@ export default function WorkoutsScreen() {
               activeOpacity={0.8}
             >
               <View style={styles.shadowArmyBannerIcon}>
-                <Ionicons name="skull" size={20} color="#FD853A" />
+                <Ionicons name="skull" size={20} color={Colors.brand.secondary} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.shadowArmyBannerTitle}>Ejército de Sombras Extraído</Text>
                 <Text style={styles.shadowArmyBannerSub}>
                   {soldiers.length > 0
                     ? `${soldiers.length} Monarcas reclutados • Pulsa para equipar Comandante`
-                    : 'Vence jefes de mazmorra para extraer sus almas y activar buffs pasivos'}
+                    : 'Vence jefes para extraer sus sombras y activar bonificaciones reales'}
                 </Text>
               </View>
-              <Ionicons name="chevron-forward" size={16} color="#FD853A" />
+              <Ionicons name="chevron-forward" size={16} color={Colors.brand.secondary} />
             </TouchableOpacity>
 
             {/* Tarjeta Hero: Asalto de Mazmorra Semanal (Modo Red Gate / Monarca) */}
@@ -1464,21 +1473,37 @@ export default function WorkoutsScreen() {
               {/* Mensaje motivacional */}
               {!bossCountdown.isAvailable && (
                 <View style={styles.newWeekOpportunityCard}>
-                  <Ionicons name="sparkles" size={16} color="#FB6514" />
+                  <Ionicons name="sparkles" size={16} color={Colors.brand.primary} />
                   <Text style={styles.newWeekOpportunityText}>
-                    <Text style={{ fontWeight: 'bold', color: '#FFFFFF' }}>
+                    <Text style={{ fontFamily: Fonts.bold, color: '#FFFFFF' }}>
                       Nueva semana, nueva oportunidad ⚔️.{' '}
                     </Text>
-                    El portal de asalto se regenera de lunes a viernes. Calibra tu fuerza completando tus directivas diarias para estar en óptimas condiciones cuando el Monarca emerja este sábado.
+                    El portal de asalto se regenera de lunes a viernes. Prepárate completando tus directivas para cuando el Monarca emerja este sábado.
                   </Text>
                 </View>
               )}
+
+              {/* Vista previa exacta de la Sombra & Buff desbloqueable */}
+              <View style={styles.bossShadowRewardBox}>
+                <View style={styles.bossShadowRewardTop}>
+                  <Ionicons name="skull-outline" size={14} color={Colors.brand.secondary} />
+                  <Text style={styles.bossShadowRewardTag}>
+                    EXTRACCIÓN DE SOMBRA AL DERROTARLO • {bossShadowPreview.grade.toUpperCase()}
+                  </Text>
+                </View>
+                <Text style={styles.bossShadowRewardTitle}>
+                  {bossShadowPreview.shadowTitle}
+                </Text>
+                <Text style={styles.bossShadowRewardDesc}>
+                  ⚡ Buff desbloqueable: {bossShadowPreview.desc}
+                </Text>
+              </View>
 
               {isBossDefeatedThisWeek && (
                 <View style={styles.bossDefeatedBanner}>
                   <Ionicons name="shield-checkmark" size={18} color="#10B981" />
                   <Text style={styles.bossDefeatedBannerText}>
-                    ¡Asalto de fin de semana superado con honores! Recompensa de +{currentBoss.xpReward} XP y título asegurados.
+                    ¡Asalto de fin de semana superado con honores! +{currentBoss.xpReward} XP y sombra asegurada.
                   </Text>
                 </View>
               )}
@@ -1486,7 +1511,7 @@ export default function WorkoutsScreen() {
               {/* Selector Táctico de Entorno de Asalto (Casa vs Gimnasio) */}
               <View style={styles.bossLocationContainer}>
                 <View style={styles.bossLocationHeaderRow}>
-                  <Ionicons name="location-outline" size={13} color="#FB6514" />
+                  <Ionicons name="location-outline" size={13} color={Colors.brand.primary} />
                   <Text style={styles.bossLocationHeaderTitle}>
                     ENTORNO DE ASALTO • {bossCombatEnv === 'home' ? '🏠 CALISTENIA EN CASA' : '🏟️ MODO GIMNASIO'}
                   </Text>
@@ -1515,7 +1540,7 @@ export default function WorkoutsScreen() {
                       </Text>
                     </View>
                     {bossCombatEnv === 'home' && (
-                      <Ionicons name="checkmark-circle" size={15} color="#FB6514" />
+                      <Ionicons name="checkmark-circle" size={15} color={Colors.brand.primary} />
                     )}
                   </TouchableOpacity>
 
@@ -1541,14 +1566,14 @@ export default function WorkoutsScreen() {
                       </Text>
                     </View>
                     {bossCombatEnv === 'gym' && (
-                      <Ionicons name="checkmark-circle" size={15} color="#FB6514" />
+                      <Ionicons name="checkmark-circle" size={15} color={Colors.brand.primary} />
                     )}
                   </TouchableOpacity>
                 </View>
               </View>
 
               <View style={styles.bossStationsRow}>
-                <Ionicons name="shield-checkmark-outline" size={14} color="#FB6514" />
+                <Ionicons name="shield-checkmark-outline" size={14} color={Colors.brand.primary} />
                 <Text style={styles.bossStationsText}>
                   5 Estaciones de Asalto • Cadencia Biomecánica Estricta
                 </Text>
@@ -1564,7 +1589,7 @@ export default function WorkoutsScreen() {
                     </Text>
                   </View>
                   <TouchableOpacity
-                    style={[styles.bossBattleBtn, { backgroundColor: '#FB6514' }]}
+                    style={[styles.bossBattleBtn, { backgroundColor: Colors.brand.primary }]}
                     onPress={() => {
                       Alert.alert(
                         'Reiniciar Escalera de Monarcas',
@@ -1583,7 +1608,7 @@ export default function WorkoutsScreen() {
                     }}
                     activeOpacity={0.85}
                   >
-                    <Ionicons name="refresh" size={18} color="#010101" />
+                    <Ionicons name="refresh" size={18} color={Colors.text.inverse} />
                     <Text style={styles.bossBattleBtnText}>REINICIAR ESCALERA (MODO PRESTIGIO)</Text>
                   </TouchableOpacity>
                 </View>
@@ -1598,7 +1623,7 @@ export default function WorkoutsScreen() {
                   onPress={handleStartBossRaid}
                   activeOpacity={0.85}
                 >
-                  <Ionicons name="skull" size={18} color="#010101" />
+                  <Ionicons name="skull" size={18} color={Colors.text.inverse} />
                   <Text style={styles.bossBattleBtnText}>DESAFIAR AL MONARCA DE MAZMORRA</Text>
                 </TouchableOpacity>
               ) : (
@@ -1614,19 +1639,17 @@ export default function WorkoutsScreen() {
                 </TouchableOpacity>
               )}
             </Animated.View>
+          </View>
+        )}
 
-            {/* Separador de Sección */}
-            <View style={styles.sectionDivider}>
-              <View style={styles.dividerLine} />
-              <Text style={styles.dividerText}>O forja una mazmorra instantánea</Text>
-              <View style={styles.dividerLine} />
-            </View>
-
+        {/* ================= PESTAÑA 3: IA EXPRÉS ================= */}
+        {activeTab === 'express' && (
+          <View style={styles.dungeonContainer}>
             <View style={styles.dungeonIntroCard}>
               <View style={styles.dungeonTitleRow}>
                 <View style={styles.dungeonTitleWrapper}>
                   <View style={styles.questsTitleIconBox}>
-                    <Ionicons name="flash" size={16} color="#FB6514" />
+                    <Ionicons name="flash" size={16} color={Colors.brand.primary} />
                   </View>
                   <Text style={styles.dungeonTitle}>Mazmorra Instantánea</Text>
                 </View>
@@ -1638,7 +1661,7 @@ export default function WorkoutsScreen() {
                   <Ionicons
                     name={isUnlimited ? 'key' : 'flash'}
                     size={11}
-                    color={isUnlimited ? '#F59E0B' : '#FB6514'}
+                    color={isUnlimited ? '#F59E0B' : Colors.brand.primary}
                   />
                   <Text
                     style={
@@ -1652,7 +1675,7 @@ export default function WorkoutsScreen() {
                 </TouchableOpacity>
               </View>
               <Text style={styles.dungeonSubtitle}>
-                Elige tu enfoque y la IA formulará una sesión única adaptada a tu nivel
+                Elige tu enfoque y CORTEX lanzará un circuito directo adaptado a tu equipo
               </Text>
 
               {/* Selector de Enfoque en Cuadrícula 2x3 */}
@@ -1672,7 +1695,7 @@ export default function WorkoutsScreen() {
                       <Ionicons
                         name={type.icon as any}
                         size={22}
-                        color={isSelected ? '#FB6514' : '#6F6F6F'}
+                        color={isSelected ? Colors.brand.primary : Colors.text.muted}
                       />
                       <Text style={[styles.focusLabel, isSelected && styles.focusLabelSelected]}>
                         {type.label}
@@ -1683,7 +1706,7 @@ export default function WorkoutsScreen() {
                 })}
               </View>
 
-              {/* Botón de Invocación con CORTEX */}
+              {/* Botón de Invocación Directa con CORTEX */}
               {!workout && (
                 <TouchableOpacity
                   style={styles.invokeBtn}
@@ -1693,13 +1716,13 @@ export default function WorkoutsScreen() {
                 >
                   {loading ? (
                     <View style={styles.loadingRow}>
-                      <ActivityIndicator color="#010101" size="small" />
+                      <ActivityIndicator color={Colors.text.inverse} size="small" />
                       <Text style={styles.invokeBtnText}>CORTEX forjando mazmorra instantánea...</Text>
                     </View>
                   ) : (
                     <View style={styles.loadingRow}>
-                      <Ionicons name="sparkles" size={18} color="#010101" />
-                      <Text style={styles.invokeBtnText}>Invocar Mazmorra con CORTEX</Text>
+                      <Ionicons name="sparkles" size={18} color={Colors.text.inverse} />
+                      <Text style={styles.invokeBtnText}>Generar & Entrenar Ya</Text>
                     </View>
                   )}
                 </TouchableOpacity>
@@ -1721,7 +1744,7 @@ export default function WorkoutsScreen() {
                     onPress={() => setWorkout(null)}
                     activeOpacity={0.7}
                   >
-                    <Ionicons name="refresh" size={16} color="#FB6514" />
+                    <Ionicons name="refresh" size={16} color={Colors.brand.primary} />
                   </TouchableOpacity>
                 </View>
 
@@ -1762,7 +1785,7 @@ export default function WorkoutsScreen() {
                 {/* Directivas CORTEX */}
                 {workout.tips?.length > 0 && (
                   <View style={styles.cortexTipCard}>
-                    <Ionicons name="hardware-chip-outline" size={18} color="#FB6514" />
+                    <Ionicons name="hardware-chip-outline" size={18} color={Colors.brand.primary} />
                     <Text style={styles.cortexTipText}>
                       {workout.tips[0]}
                     </Text>
@@ -1775,7 +1798,7 @@ export default function WorkoutsScreen() {
                   onPress={() => setShowDungeonModal(true)}
                   activeOpacity={0.85}
                 >
-                  <Ionicons name="play" size={18} color="#010101" />
+                  <Ionicons name="play" size={18} color={Colors.text.inverse} />
                   <Text style={styles.startDungeonCircuitText}>
                     ENTRENAR CIRCUITO DE MAZMORRA
                   </Text>
@@ -1799,15 +1822,16 @@ export default function WorkoutsScreen() {
         visible={showCircuitModal}
         plan={activePlan || null}
         dayNumber={circuitDayNumber}
+        autoStart={circuitAutoStart}
         onClose={() => setShowCircuitModal(false)}
         onCompleteDay={handleToggleDayComplete}
       />
 
-      {/* Modal de Circuito de Mazmorra IA */}
+      {/* Modal de Circuito de Mazmorra IA & Jefe */}
       <PlanCircuitModal
         visible={showDungeonModal}
         customCircuit={dungeonCircuit}
-        autoStart={false}
+        autoStart={true}
         onClose={() => setShowDungeonModal(false)}
         onCompleteDay={handleCompleteDungeonCircuit}
       />
@@ -1864,7 +1888,7 @@ export default function WorkoutsScreen() {
           <View style={styles.recalibrateModalContent}>
             <View style={styles.recalibrateModalHeader}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <Ionicons name="hardware-chip" size={20} color="#FB6514" />
+                <Ionicons name="hardware-chip" size={20} color={Colors.brand.primary} />
                 <Text style={styles.recalibrateModalTitle}>Re-calibrar Directiva CORTEX</Text>
               </View>
               <TouchableOpacity
@@ -1893,7 +1917,7 @@ export default function WorkoutsScreen() {
                     <Text style={styles.recalibrateOptionLabel}>{opt.label}</Text>
                     <Text style={styles.recalibrateOptionDesc}>{opt.desc}</Text>
                   </View>
-                  <Ionicons name="chevron-forward" size={16} color="#FB6514" />
+                  <Ionicons name="chevron-forward" size={16} color={Colors.brand.primary} />
                 </TouchableOpacity>
               ))}
             </ScrollView>
@@ -1932,16 +1956,16 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.bg.deepCard,
     borderRadius: Radius.xl,
     borderWidth: 1,
-    borderColor: 'rgba(251, 101, 20, 0.4)',
+    borderColor: Colors.borderViolet,
     paddingVertical: 13,
     paddingHorizontal: 14,
-    marginBottom: 16,
+    marginBottom: 4,
   },
   shadowArmyBannerIcon: {
     width: 38,
     height: 38,
     borderRadius: 12,
-    backgroundColor: 'rgba(251, 101, 20, 0.14)',
+    backgroundColor: 'rgba(139, 92, 246, 0.16)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1976,10 +2000,10 @@ const styles = StyleSheet.create({
     width: 7,
     height: 7,
     borderRadius: 3.5,
-    backgroundColor: '#FB6514',
+    backgroundColor: Colors.brand.primary,
   },
   headerSystemTag: {
-    color: '#FB6514',
+    color: Colors.brand.primary,
     fontSize: 11,
     fontFamily: Fonts.bold,
   },
@@ -2018,10 +2042,13 @@ const styles = StyleSheet.create({
     borderRadius: Radius.full,
   },
   topTabBtnActive: {
-    backgroundColor: '#FB6514',
+    backgroundColor: Colors.brand.primary,
   },
   topTabBtnActiveBoss: {
     backgroundColor: '#DC2626',
+  },
+  topTabBtnActiveExpress: {
+    backgroundColor: Colors.brand.primary,
   },
   topTabText: {
     color: Colors.text.secondary,
@@ -2029,12 +2056,61 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.semibold,
   },
   topTabTextActive: {
-    color: '#010101',
+    color: Colors.text.inverse,
     fontFamily: Fonts.bold,
   },
   topTabTextActiveBoss: {
     color: '#FFFFFF',
     fontFamily: Fonts.bold,
+  },
+  topTabTextActiveExpress: {
+    color: Colors.text.inverse,
+    fontFamily: Fonts.bold,
+  },
+  catalogExpandBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 7,
+    backgroundColor: 'rgba(0, 229, 255, 0.1)',
+    borderRadius: Radius.full,
+    paddingVertical: 12,
+    borderWidth: 1,
+    borderColor: Colors.borderAccent,
+  },
+  catalogExpandBtnText: {
+    color: Colors.brand.primary,
+    fontSize: 12.5,
+    fontFamily: Fonts.bold,
+  },
+  bossShadowRewardBox: {
+    backgroundColor: 'rgba(139, 92, 246, 0.1)',
+    borderWidth: 1,
+    borderColor: Colors.borderViolet,
+    borderRadius: 14,
+    padding: 12,
+    gap: 4,
+  },
+  bossShadowRewardTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  bossShadowRewardTag: {
+    color: '#C4B5FD',
+    fontSize: 9.5,
+    fontFamily: Fonts.bold,
+    letterSpacing: 0.5,
+  },
+  bossShadowRewardTitle: {
+    color: '#FFFFFF',
+    fontSize: 13.5,
+    fontFamily: Fonts.bold,
+  },
+  bossShadowRewardDesc: {
+    color: Colors.brand.primary,
+    fontSize: 11.5,
+    fontFamily: Fonts.semibold,
   },
   container: {
     paddingHorizontal: 16,
@@ -2048,7 +2124,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.xl,
     padding: 16,
     borderWidth: 1.5,
-    borderColor: '#FB6514',
+    borderColor: Colors.brand.primary,
     gap: 12,
   },
   conqueredHeaderRow: {
@@ -2060,27 +2136,27 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 14,
-    backgroundColor: 'rgba(251, 101, 20, 0.14)',
+    backgroundColor: 'rgba(0, 229, 255, 0.14)',
     borderWidth: 1,
-    borderColor: '#FB6514',
+    borderColor: Colors.brand.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
   conqueredPill: {
-    backgroundColor: 'rgba(251, 101, 20, 0.14)',
+    backgroundColor: 'rgba(0, 229, 255, 0.14)',
     paddingHorizontal: 9,
     paddingVertical: 3,
     borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: 'rgba(251, 101, 20, 0.4)',
+    borderColor: Colors.borderAccent,
   },
   conqueredPillText: {
-    color: '#FB6514',
+    color: Colors.brand.primary,
     fontSize: 10,
     fontFamily: Fonts.bold,
   },
   conqueredDaysCount: {
-    color: '#FD853A',
+    color: Colors.brand.primary,
     fontSize: 11,
     fontFamily: Fonts.bold,
   },
@@ -2119,7 +2195,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   selectNewPlanBtnText: {
-    color: '#010101',
+    color: Colors.text.inverse,
     fontSize: 12.5,
     fontFamily: Fonts.bold,
   },
@@ -2135,13 +2211,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     paddingVertical: 10,
-    backgroundColor: 'rgba(251, 101, 20, 0.12)',
+    backgroundColor: 'rgba(0, 229, 255, 0.12)',
     borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: 'rgba(251, 101, 20, 0.4)',
+    borderColor: Colors.borderAccent,
   },
   browseCatalogBtnText: {
-    color: '#FB6514',
+    color: Colors.brand.primary,
     fontSize: 11.5,
     fontFamily: Fonts.bold,
   },
@@ -2167,7 +2243,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.xl,
     padding: 16,
     borderWidth: 1.2,
-    borderColor: 'rgba(251, 101, 20, 0.4)',
+    borderColor: Colors.borderAccent,
     gap: 12,
   },
   activePlanTopRow: {
@@ -2186,7 +2262,7 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 10,
-    backgroundColor: 'rgba(251, 101, 20, 0.14)',
+    backgroundColor: 'rgba(0, 229, 255, 0.14)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -2213,15 +2289,15 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.bold,
   },
   questProgressBadge: {
-    backgroundColor: 'rgba(251, 101, 20, 0.12)',
+    backgroundColor: 'rgba(0, 229, 255, 0.12)',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: 'rgba(251, 101, 20, 0.35)',
+    borderColor: Colors.borderAccent,
   },
   questProgressText: {
-    color: '#FB6514',
+    color: Colors.brand.primary,
     fontSize: 10,
     fontFamily: Fonts.bold,
   },
@@ -2231,7 +2307,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.bold,
   },
   activePlanTapHint: {
-    color: '#FD853A',
+    color: Colors.brand.primary,
     fontSize: 11.5,
     fontFamily: Fonts.semibold,
     marginTop: 3,
@@ -2240,15 +2316,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: 'rgba(251, 101, 20, 0.1)',
+    backgroundColor: 'rgba(0, 229, 255, 0.1)',
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: 'rgba(251, 101, 20, 0.35)',
+    borderColor: Colors.borderAccent,
   },
   alarmPillText: {
-    color: '#FB6514',
+    color: Colors.brand.primary,
     fontSize: 11,
     fontFamily: Fonts.bold,
   },
@@ -2265,7 +2341,7 @@ const styles = StyleSheet.create({
     borderRadius: 2.5,
   },
   progressSegmentDone: {
-    backgroundColor: '#FB6514',
+    backgroundColor: Colors.brand.primary,
   },
   nextDayBox: {
     backgroundColor: Colors.bg.card,
@@ -2276,15 +2352,15 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   hunterTelemetryPillCyan: {
-    backgroundColor: 'rgba(251, 101, 20, 0.14)',
+    backgroundColor: 'rgba(0, 229, 255, 0.14)',
     paddingHorizontal: 8,
     paddingVertical: 2.5,
     borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: 'rgba(251, 101, 20, 0.35)',
+    borderColor: Colors.borderAccent,
   },
   hunterTelemetryTextCyan: {
-    color: '#FD853A',
+    color: Colors.brand.primary,
     fontSize: 9.5,
     fontFamily: Fonts.bold,
   },
@@ -2320,15 +2396,15 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   nextDayHeader: {
-    color: '#FB6514',
+    color: Colors.brand.primary,
     fontSize: 11,
     fontFamily: Fonts.bold,
   },
   stationsBadge: {
-    color: '#FD853A',
+    color: Colors.brand.primary,
     fontSize: 10,
     fontFamily: Fonts.bold,
-    backgroundColor: 'rgba(251, 101, 20, 0.14)',
+    backgroundColor: 'rgba(0, 229, 255, 0.14)',
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: Radius.full,
@@ -2356,12 +2432,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: '#FB6514',
+    backgroundColor: Colors.brand.primary,
     borderRadius: Radius.full,
     paddingVertical: 11,
   },
   startCircuitBtnText: {
-    color: '#010101',
+    color: Colors.text.inverse,
     fontSize: 12.5,
     fontFamily: Fonts.bold,
   },
@@ -2375,14 +2451,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 11,
     borderWidth: 1,
-    borderColor: 'rgba(251, 101, 20, 0.45)',
+    borderColor: Colors.borderAccent,
   },
   completeDayBtnDone: {
     backgroundColor: 'rgba(16, 185, 129, 0.15)',
     borderColor: '#10B981',
   },
   completeDayBtnText: {
-    color: '#FB6514',
+    color: Colors.brand.primary,
     fontSize: 12,
     fontFamily: Fonts.bold,
   },
@@ -2424,7 +2500,7 @@ const styles = StyleSheet.create({
     height: 26,
     borderRadius: 13,
     borderWidth: 1.5,
-    borderColor: '#FB6514',
+    borderColor: Colors.brand.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -2436,7 +2512,7 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: 'rgba(251, 101, 20, 0.5)',
+    backgroundColor: 'rgba(0, 229, 255, 0.5)',
   },
   miniDayIconBox: {
     width: 32,
@@ -2466,19 +2542,19 @@ const styles = StyleSheet.create({
     marginTop: 1,
   },
   questRewardPill: {
-    backgroundColor: 'rgba(251, 101, 20, 0.14)',
+    backgroundColor: 'rgba(0, 229, 255, 0.14)',
     paddingHorizontal: 8,
     paddingVertical: 3.5,
     borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: 'rgba(251, 101, 20, 0.35)',
+    borderColor: Colors.borderAccent,
   },
   questRewardPillDone: {
     backgroundColor: 'rgba(16, 185, 129, 0.12)',
     borderColor: 'rgba(16, 185, 129, 0.3)',
   },
   questRewardPillText: {
-    color: '#FD853A',
+    color: Colors.brand.primary,
     fontSize: 10,
     fontFamily: Fonts.bold,
   },
@@ -2499,7 +2575,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 14,
-    backgroundColor: 'rgba(251, 101, 20, 0.14)',
+    backgroundColor: 'rgba(0, 229, 255, 0.14)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -2530,8 +2606,8 @@ const styles = StyleSheet.create({
     borderColor: Colors.border,
   },
   catPillActive: {
-    backgroundColor: '#FB6514',
-    borderColor: '#FB6514',
+    backgroundColor: Colors.brand.primary,
+    borderColor: Colors.brand.primary,
   },
   catPillText: {
     color: Colors.text.secondary,
@@ -2539,7 +2615,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.semibold,
   },
   catPillTextActive: {
-    color: '#010101',
+    color: Colors.text.inverse,
     fontFamily: Fonts.bold,
   },
 
@@ -2556,8 +2632,8 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   planCardItemActive: {
-    borderColor: '#FB6514',
-    backgroundColor: 'rgba(251, 101, 20, 0.04)',
+    borderColor: Colors.brand.primary,
+    backgroundColor: 'rgba(0, 229, 255, 0.05)',
   },
   planCardHeaderRow: {
     flexDirection: 'row',
@@ -2620,7 +2696,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.semibold,
   },
   selectBtn: {
-    backgroundColor: '#FB6514',
+    backgroundColor: Colors.brand.primary,
     borderRadius: Radius.full,
     paddingHorizontal: 14,
     paddingVertical: 7,
@@ -2629,15 +2705,15 @@ const styles = StyleSheet.create({
   selectBtnActive: {
     backgroundColor: Colors.bg.card,
     borderWidth: 1,
-    borderColor: '#FB6514',
+    borderColor: Colors.brand.primary,
   },
   selectBtnText: {
-    color: '#010101',
+    color: Colors.text.inverse,
     fontSize: 11.5,
     fontFamily: Fonts.bold,
   },
   selectBtnTextActive: {
-    color: '#FB6514',
+    color: Colors.brand.primary,
   },
 
   // Mazmorra IA & Asalto Semanal
@@ -2666,7 +2742,7 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 11,
-    backgroundColor: 'rgba(251, 101, 20, 0.14)',
+    backgroundColor: 'rgba(0, 229, 255, 0.14)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -2691,15 +2767,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: 'rgba(251, 101, 20, 0.12)',
+    backgroundColor: 'rgba(0, 229, 255, 0.12)',
     borderWidth: 1,
-    borderColor: 'rgba(251, 101, 20, 0.4)',
+    borderColor: Colors.borderAccent,
     paddingHorizontal: 9,
     paddingVertical: 4,
     borderRadius: Radius.full,
   },
   dungeonManaBadgeStandardText: {
-    color: '#FB6514',
+    color: Colors.brand.primary,
     fontSize: 9.5,
     fontFamily: Fonts.bold,
     letterSpacing: 0.5,
@@ -2728,8 +2804,8 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   focusCardSelected: {
-    borderColor: '#FB6514',
-    backgroundColor: 'rgba(251, 101, 20, 0.12)',
+    borderColor: Colors.brand.primary,
+    backgroundColor: 'rgba(0, 229, 255, 0.12)',
   },
   focusLabel: {
     color: Colors.text.light,
@@ -2737,14 +2813,14 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.bold,
   },
   focusLabelSelected: {
-    color: '#FB6514',
+    color: Colors.brand.primary,
   },
   focusDuration: {
     color: Colors.text.muted,
     fontSize: 10.5,
   },
   invokeBtn: {
-    backgroundColor: '#FB6514',
+    backgroundColor: Colors.brand.primary,
     borderRadius: Radius.full,
     paddingVertical: 14,
     alignItems: 'center',
@@ -2756,7 +2832,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   invokeBtnText: {
-    color: '#010101',
+    color: Colors.text.inverse,
     fontSize: 13.5,
     fontFamily: Fonts.bold,
   },
@@ -2765,7 +2841,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.xl,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#FB6514',
+    borderColor: Colors.borderAccent,
     gap: 12,
   },
   workoutHeaderRow: {
@@ -2779,7 +2855,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.bold,
   },
   workoutRewardText: {
-    color: '#FD853A',
+    color: Colors.brand.primary,
     fontSize: 11.5,
     fontFamily: Fonts.bold,
     marginTop: 2,
@@ -2788,11 +2864,11 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: 'rgba(251, 101, 20, 0.14)',
+    backgroundColor: 'rgba(0, 229, 255, 0.14)',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(251, 101, 20, 0.4)',
+    borderColor: Colors.borderAccent,
   },
   exerciseSection: {
     gap: 8,
@@ -2816,12 +2892,12 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: 12,
-    backgroundColor: 'rgba(251, 101, 20, 0.16)',
+    backgroundColor: 'rgba(0, 229, 255, 0.16)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   exIndexText: {
-    color: '#FB6514',
+    color: Colors.brand.primary,
     fontSize: 11,
     fontFamily: Fonts.bold,
   },
@@ -2830,7 +2906,7 @@ const styles = StyleSheet.create({
     height: 52,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: 'rgba(251, 101, 20, 0.35)',
+    borderColor: Colors.borderAccent,
   },
   exName: {
     color: '#FFFFFF',
@@ -2850,7 +2926,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     padding: 10,
     borderWidth: 1,
-    borderColor: 'rgba(251, 101, 20, 0.3)',
+    borderColor: Colors.borderAccent,
   },
   cortexTipText: {
     flex: 1,
@@ -2863,12 +2939,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: '#FB6514',
+    backgroundColor: Colors.brand.primary,
     borderRadius: Radius.full,
     paddingVertical: 14,
   },
   startDungeonCircuitText: {
-    color: '#010101',
+    color: Colors.text.inverse,
     fontSize: 13,
     fontFamily: Fonts.bold,
   },
@@ -2960,15 +3036,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: 'rgba(251, 101, 20, 0.14)',
+    backgroundColor: 'rgba(245, 158, 11, 0.14)',
     paddingHorizontal: 9,
     paddingVertical: 3.5,
     borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: 'rgba(251, 101, 20, 0.35)',
+    borderColor: 'rgba(245, 158, 11, 0.45)',
   },
   bossRewardText: {
-    color: '#FD853A',
+    color: Colors.brand.gold,
     fontSize: 11,
     fontFamily: Fonts.bold,
   },
@@ -3032,7 +3108,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     padding: 12,
     borderLeftWidth: 2,
-    borderLeftColor: '#FB6514',
+    borderLeftColor: Colors.brand.secondary,
     gap: 2,
   },
   bossLore: {
@@ -3059,7 +3135,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.full,
   },
   bossBattleBtnText: {
-    color: '#010101',
+    color: Colors.text.inverse,
     fontSize: 13,
     fontFamily: Fonts.bold,
     letterSpacing: 0.4,
@@ -3103,7 +3179,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     padding: 12,
     borderWidth: 1,
-    borderColor: 'rgba(251, 101, 20, 0.3)',
+    borderColor: Colors.borderAccent,
   },
   newWeekOpportunityText: {
     flex: 1,
@@ -3144,7 +3220,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   bossLocationHeaderTitle: {
-    color: '#FB6514',
+    color: Colors.brand.primary,
     fontSize: 10,
     fontFamily: Fonts.bold,
     letterSpacing: 0.6,
@@ -3166,8 +3242,8 @@ const styles = StyleSheet.create({
     borderColor: Colors.borderSubtle,
   },
   bossLocationTabActive: {
-    backgroundColor: 'rgba(251, 101, 20, 0.12)',
-    borderColor: '#FB6514',
+    backgroundColor: 'rgba(0, 229, 255, 0.12)',
+    borderColor: Colors.brand.primary,
   },
   bossLocationTabEmoji: {
     fontSize: 16,
@@ -3309,7 +3385,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   smartwatchWorkoutLaunchBtnText: {
-    color: '#010101',
+    color: Colors.text.inverse,
     fontSize: 11.5,
     fontFamily: Fonts.bold,
   },
@@ -3320,7 +3396,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.xl,
     padding: 16,
     borderWidth: 1.5,
-    borderColor: '#FB6514',
+    borderColor: Colors.brand.primary,
     gap: 12,
   },
   cortexHeroHeader: {
@@ -3334,7 +3410,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   cortexSystemTag: {
-    color: '#FB6514',
+    color: Colors.brand.primary,
     fontSize: 10.5,
     fontFamily: Fonts.bold,
     letterSpacing: 0.6,
@@ -3343,15 +3419,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: 'rgba(251, 101, 20, 0.12)',
+    backgroundColor: 'rgba(0, 229, 255, 0.12)',
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: 'rgba(251, 101, 20, 0.35)',
+    borderColor: Colors.borderAccent,
   },
   cortexRecalibratePillText: {
-    color: '#FB6514',
+    color: Colors.brand.primary,
     fontSize: 10.5,
     fontFamily: Fonts.bold,
   },
@@ -3385,7 +3461,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     padding: 11,
     borderLeftWidth: 3,
-    borderLeftColor: '#FB6514',
+    borderLeftColor: Colors.brand.primary,
     gap: 4,
   },
   cortexSpeechHeader: {
@@ -3394,19 +3470,19 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   cortexSpeechSender: {
-    color: '#FB6514',
+    color: Colors.brand.primary,
     fontSize: 10,
     fontFamily: Fonts.bold,
     letterSpacing: 0.5,
   },
   cortexOverriddenBadge: {
-    backgroundColor: 'rgba(253, 133, 58, 0.16)',
+    backgroundColor: 'rgba(139, 92, 246, 0.18)',
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: Radius.full,
   },
   cortexOverriddenText: {
-    color: '#FD853A',
+    color: '#C4B5FD',
     fontSize: 8.5,
     fontFamily: Fonts.bold,
   },
@@ -3439,7 +3515,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   prescriptionStepVal: {
-    color: '#FB6514',
+    color: Colors.brand.primary,
     fontSize: 10.5,
     fontFamily: Fonts.bold,
     textAlign: 'center',
@@ -3454,12 +3530,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: '#FB6514',
+    backgroundColor: Colors.brand.primary,
     paddingVertical: 13,
     borderRadius: Radius.full,
   },
   cortexLaunchBtnText: {
-    color: '#010101',
+    color: Colors.text.inverse,
     fontSize: 12.5,
     fontFamily: Fonts.bold,
   },
@@ -3480,13 +3556,13 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.bold,
   },
   catalogCountBadge: {
-    backgroundColor: 'rgba(251, 101, 20, 0.14)',
+    backgroundColor: 'rgba(0, 229, 255, 0.14)',
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: Radius.full,
   },
   catalogCountBadgeText: {
-    color: '#FB6514',
+    color: Colors.brand.primary,
     fontSize: 9.5,
     fontFamily: Fonts.bold,
   },
@@ -3506,7 +3582,7 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     borderTopWidth: 1.5,
-    borderTopColor: '#FB6514',
+    borderTopColor: Colors.brand.primary,
     maxHeight: '80%',
     padding: 18,
     gap: 12,

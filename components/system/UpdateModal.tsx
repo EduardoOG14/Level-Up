@@ -55,7 +55,7 @@ export function UpdateModal() {
 
   const borderPulse = pulseAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: ['rgba(251, 101, 20, 0.45)', 'rgba(251, 101, 20, 0.95)'],
+    outputRange: ['rgba(0, 229, 255, 0.45)', 'rgba(0, 229, 255, 0.95)'],
   });
 
   const glowScale = pulseAnim.interpolate({
@@ -293,9 +293,9 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 14,
-    backgroundColor: 'rgba(251, 101, 20, 0.14)',
+    backgroundColor: 'rgba(0, 229, 255, 0.14)',
     borderWidth: 1,
-    borderColor: 'rgba(251, 101, 20, 0.45)',
+    borderColor: Colors.borderAccent,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -375,7 +375,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     padding: 12,
     borderWidth: 1,
-    borderColor: 'rgba(251, 101, 20, 0.3)',
+    borderColor: Colors.borderAccent,
     gap: 8,
   },
   progressHeader: {

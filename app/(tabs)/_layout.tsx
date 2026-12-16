@@ -16,8 +16,8 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarHideOnKeyboard: true,
         tabBarStyle: {
-          backgroundColor: '#0B0B0B',
-          borderTopColor: '#262629',
+          backgroundColor: '#07090F',
+          borderTopColor: 'rgba(0, 229, 255, 0.22)',
           borderTopWidth: 1,
           height: barHeight,
           paddingBottom: bottomPadding,
@@ -25,7 +25,7 @@ export default function TabsLayout() {
           elevation: 12,
           shadowColor: '#000000',
           shadowOffset: { width: 0, height: -3 },
-          shadowOpacity: 0.35,
+          shadowOpacity: 0.45,
           shadowRadius: 8,
         },
         tabBarItemStyle: {
@@ -33,8 +33,8 @@ export default function TabsLayout() {
           justifyContent: 'center',
           alignItems: 'center',
         },
-        tabBarActiveTintColor: '#FB6514',
-        tabBarInactiveTintColor: '#98A2B3',
+        tabBarActiveTintColor: '#00E5FF',
+        tabBarInactiveTintColor: '#94A3B8',
         tabBarLabelStyle: {
           fontSize: 11,
           fontWeight: '700',
@@ -47,12 +47,12 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Hoy',
+          title: 'Sistema',
           tabBarIcon: ({ focused }) => (
             <Ionicons
               name={focused ? 'flash' : 'flash-outline'}
               size={24}
-              color={focused ? '#FB6514' : '#98A2B3'}
+              color={focused ? '#00E5FF' : '#94A3B8'}
             />
           ),
         }}
@@ -60,12 +60,12 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="workouts"
         options={{
-          title: 'Calabozos',
+          title: 'Mazmorras',
           tabBarIcon: ({ focused }) => (
             <Ionicons
               name={focused ? 'barbell' : 'barbell-outline'}
               size={24}
-              color={focused ? '#FB6514' : '#98A2B3'}
+              color={focused ? '#00E5FF' : '#94A3B8'}
             />
           ),
         }}
@@ -78,7 +78,7 @@ export default function TabsLayout() {
             <Ionicons
               name={focused ? 'hardware-chip' : 'hardware-chip-outline'}
               size={24}
-              color={focused ? '#FB6514' : '#98A2B3'}
+              color={focused ? '#00E5FF' : '#94A3B8'}
             />
           ),
         }}
@@ -91,15 +91,9 @@ export default function TabsLayout() {
             <Ionicons
               name={focused ? 'shield' : 'shield-outline'}
               size={24}
-              color={focused ? '#FB6514' : '#98A2B3'}
+              color={focused ? '#00E5FF' : '#94A3B8'}
             />
           ),
-        }}
-      />
-      <Tabs.Screen
-        name="progress"
-        options={{
-          href: null,
         }}
       />
     </Tabs>

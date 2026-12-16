@@ -142,8 +142,8 @@ export function CortexKeyModal({ visible, onClose }: CortexKeyModalProps) {
             {/* Estado Actual */}
             <View style={[styles.statusCard, isUnlimited ? styles.statusCardUnlimited : styles.statusCardStandard]}>
               <View style={styles.statusHeaderRow}>
-                <View style={[styles.statusDot, { backgroundColor: isUnlimited ? '#10B981' : '#FB6514' }]} />
-                <Text style={[styles.statusTitle, { color: isUnlimited ? '#10B981' : '#FB6514' }]}>
+                <View style={[styles.statusDot, { backgroundColor: isUnlimited ? '#10B981' : Colors.brand.primary }]} />
+                <Text style={[styles.statusTitle, { color: isUnlimited ? '#10B981' : Colors.brand.primary }]}>
                   {isUnlimited ? '👑 MODO ILIMITADO ACTIVO' : '⚡ MODO ESTÁNDAR ACTIVO'}
                 </Text>
               </View>
@@ -198,12 +198,12 @@ export function CortexKeyModal({ visible, onClose }: CortexKeyModalProps) {
                   onPress={handleOpenGoogleAIStudio}
                   activeOpacity={0.8}
                 >
-                  <Ionicons name="logo-google" size={18} color="#010101" />
+                  <Ionicons name="logo-google" size={18} color={Colors.text.inverse} />
                   <View style={{ flex: 1 }}>
                     <Text style={styles.stepBtnPrimaryTitle}>1. Abrir Google AI Studio</Text>
                     <Text style={styles.stepBtnPrimarySub}>Toca aquí, inicia sesión y copia tu clave</Text>
                   </View>
-                  <Ionicons name="open-outline" size={18} color="#010101" />
+                  <Ionicons name="open-outline" size={18} color={Colors.text.inverse} />
                 </TouchableOpacity>
 
                 {/* Paso 2: Pegar del portapapeles */}
@@ -212,7 +212,7 @@ export function CortexKeyModal({ visible, onClose }: CortexKeyModalProps) {
                   onPress={handlePasteFromClipboard}
                   activeOpacity={0.8}
                 >
-                  <Ionicons name="clipboard-outline" size={18} color="#FB6514" />
+                  <Ionicons name="clipboard-outline" size={18} color={Colors.brand.primary} />
                   <Text style={styles.stepBtnSecondaryText}>2. Pegar clave desde el portapapeles</Text>
                 </TouchableOpacity>
 
@@ -266,7 +266,7 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: Radius.xl,
     borderTopRightRadius: Radius.xl,
     borderWidth: 1,
-    borderColor: '#FB6514',
+    borderColor: Colors.brand.primary,
     maxHeight: '90%',
   },
   header: {
@@ -309,8 +309,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   statusCardStandard: {
-    backgroundColor: 'rgba(251, 101, 20, 0.06)',
-    borderColor: 'rgba(251, 101, 20, 0.35)',
+    backgroundColor: 'rgba(0, 229, 255, 0.08)',
+    borderColor: Colors.borderAccent,
   },
   statusCardUnlimited: {
     backgroundColor: 'rgba(16, 185, 129, 0.08)',
@@ -348,7 +348,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   manaValue: {
-    color: '#FB6514',
+    color: Colors.brand.primary,
     fontSize: 12,
     fontWeight: 'bold',
   },
@@ -360,7 +360,7 @@ const styles = StyleSheet.create({
   },
   manaFill: {
     height: '100%',
-    backgroundColor: '#FB6514',
+    backgroundColor: Colors.brand.primary,
     borderRadius: 3,
   },
   unlinkBtn: {
@@ -405,34 +405,34 @@ const styles = StyleSheet.create({
   stepBtnPrimary: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FB6514',
+    backgroundColor: Colors.brand.primary,
     padding: 13,
     borderRadius: Radius.full,
     gap: 10,
     marginTop: 4,
   },
   stepBtnPrimaryTitle: {
-    color: '#010101',
+    color: Colors.text.inverse,
     fontSize: 13,
     fontWeight: 'bold',
   },
   stepBtnPrimarySub: {
-    color: '#181818',
+    color: Colors.bg.deepCard,
     fontSize: 10.5,
   },
   stepBtnSecondary: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(251, 101, 20, 0.1)',
+    backgroundColor: 'rgba(0, 229, 255, 0.1)',
     borderWidth: 1,
-    borderColor: 'rgba(251, 101, 20, 0.4)',
+    borderColor: Colors.borderAccent,
     padding: 11,
     borderRadius: Radius.full,
     gap: 8,
   },
   stepBtnSecondaryText: {
-    color: '#FB6514',
+    color: Colors.brand.primary,
     fontSize: 12,
     fontWeight: '700',
   },

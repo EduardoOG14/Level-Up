@@ -17,6 +17,7 @@ import {
 import { useUserStore } from '../stores/userStore';
 import { useUpdateStore } from '../stores/updateStore';
 import { UpdateModal } from '../components/system/UpdateModal';
+import { SystemToast } from '../components/ui/SystemToast';
 import { Colors } from '../constants/theme';
 import { setupNotificationChannels } from '../services/notifications';
 
@@ -63,7 +64,7 @@ export default function RootLayout() {
       }
 
       // Si está en alguna sub-pestaña diferente al Inicio, regresar a Inicio
-      if (pathname === '/workouts' || pathname === '/tutor' || pathname === '/progress' || pathname === '/profile') {
+      if (pathname === '/workouts' || pathname === '/tutor' || pathname === '/profile') {
         router.replace('/(tabs)');
         return true;
       }
@@ -108,6 +109,7 @@ export default function RootLayout() {
         <StatusBar style="light" />
         <NavigationBar hidden={true} style="dark" />
         <Stack screenOptions={{ headerShown: false }} />
+        <SystemToast />
         <UpdateModal />
       </SafeAreaProvider>
     </GestureHandlerRootView>

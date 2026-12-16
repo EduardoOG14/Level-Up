@@ -32,6 +32,47 @@ export type AnatomicalCategory =
   | 'cardio'
   | 'mobility';
 
+export type HunterStatKey = 'strength' | 'agility' | 'vitality' | 'discipline' | 'mind';
+
+/**
+ * Mapea grupos musculares reales o categorías anatómicas al stat RPG correspondiente:
+ * - Tren superior (empuje/tracción/hombros/brazos) -> strength (Fuerza)
+ * - Tren inferior, core y cardio -> agility (Agilidad)
+ * - Movilidad, recuperación e hidratación -> vitality (Vitalidad)
+ */
+export function mapMuscleGroupToStat(
+  muscles: string[] = [],
+  categoryOrName: string = ''
+): HunterStatKey {
+  const joined = `${muscles.join(' ')} ${categoryOrName}`.toLowerCase();
+
+  if (
+    /movilidad|mobility|estiramiento|stretch|yoga|respiraci|hidrata|agua|water|sueño|sleep|recuperaci/.test(
+      joined
+    )
+  ) {
+    return 'vitality';
+  }
+
+  if (
+    /pierna|leg|cuádriceps|quad|glúteo|glute|femoral|isquio|gemelo|pantorrilla|calf|calves|cardio|hiit|salto|jump|burpee|core|abdomen|waist|oblicuo|plancha|plank|mountain/.test(
+      joined
+    )
+  ) {
+    return 'agility';
+  }
+
+  if (
+    /pecho|chest|pectoral|espalda|back|dorsal|lat|hombro|shoulder|deltoid|brazo|arm|bíceps|bicep|tríceps|tricep|antebrazo|forearm|empuje|push|tracción|pull|flexión/.test(
+      joined
+    )
+  ) {
+    return 'strength';
+  }
+
+  return 'discipline';
+}
+
 export interface AdaptedTrainingPlan extends TrainingPlan {
   scaledTotalXP: number;
   statusBadge: {
@@ -582,9 +623,9 @@ export function getAdaptedPlansForUser(
           suitabilityScore += 50;
           statusBadge = {
             text: '⚡ CALIBRADO A TU RANGO (E-RANK)',
-            color: '#FB6514',
-            borderColor: '#FB6514',
-            bgColor: 'rgba(251, 101, 20, 0.14)',
+            color: '#00E5FF',
+            borderColor: '#00E5FF',
+            bgColor: 'rgba(0, 229, 255, 0.14)',
             isRecommended: true,
             isLocked: false,
           };
@@ -592,9 +633,9 @@ export function getAdaptedPlansForUser(
           suitabilityScore += 20;
           statusBadge = {
             text: '⚔️ DESAFÍO DE ASCENSO (RANGO D)',
-            color: '#FD853A',
-            borderColor: '#FD853A',
-            bgColor: 'rgba(253, 133, 58, 0.14)',
+            color: '#8B5CF6',
+            borderColor: '#8B5CF6',
+            bgColor: 'rgba(139, 92, 246, 0.14)',
             isRecommended: false,
             isLocked: false,
           };
@@ -616,9 +657,9 @@ export function getAdaptedPlansForUser(
           suitabilityScore += 50;
           statusBadge = {
             text: '⚡ CALIBRADO A TU RANGO (D-RANK)',
-            color: '#FB6514',
-            borderColor: '#FB6514',
-            bgColor: 'rgba(251, 101, 20, 0.14)',
+            color: '#00E5FF',
+            borderColor: '#00E5FF',
+            bgColor: 'rgba(0, 229, 255, 0.14)',
             isRecommended: true,
             isLocked: false,
           };
@@ -650,9 +691,9 @@ export function getAdaptedPlansForUser(
           suitabilityScore += 45;
           statusBadge = {
             text: `⚡ CALIBRADO A TU RANGO (${userRank.name})`,
-            color: '#FB6514',
-            borderColor: '#FB6514',
-            bgColor: 'rgba(251, 101, 20, 0.14)',
+            color: '#00E5FF',
+            borderColor: '#00E5FF',
+            bgColor: 'rgba(0, 229, 255, 0.14)',
             isRecommended: true,
             isLocked: false,
           };
@@ -674,9 +715,9 @@ export function getAdaptedPlansForUser(
           suitabilityScore += 60;
           statusBadge = {
             text: '👑 CALIBRADO PARA MONARCA (RANGO S)',
-            color: '#FB6514',
-            borderColor: '#FB6514',
-            bgColor: 'rgba(251, 101, 20, 0.16)',
+            color: '#F59E0B',
+            borderColor: '#F59E0B',
+            bgColor: 'rgba(245, 158, 11, 0.16)',
             isRecommended: true,
             isLocked: false,
           };
@@ -684,9 +725,9 @@ export function getAdaptedPlansForUser(
           suitabilityScore -= 20;
           statusBadge = {
             text: '✓ RANGO SUPERADO',
-            color: '#98A2B3',
-            borderColor: '#33363F',
-            bgColor: 'rgba(51, 54, 63, 0.25)',
+            color: '#94A3B8',
+            borderColor: '#2A344A',
+            bgColor: 'rgba(42, 52, 74, 0.25)',
             isRecommended: false,
             isLocked: false,
           };
@@ -710,9 +751,9 @@ export function getAdaptedPlansForUser(
           suitabilityScore -= 30;
           statusBadge = {
             text: '🏠 ADAPTADO A PESO CORPORAL (CASA)',
-            color: '#FD853A',
-            borderColor: '#FD853A',
-            bgColor: 'rgba(253, 133, 58, 0.12)',
+            color: '#38BDF8',
+            borderColor: '#38BDF8',
+            bgColor: 'rgba(56, 189, 248, 0.12)',
             isRecommended: false,
             isLocked: false,
           };
@@ -855,6 +896,7 @@ export function generateProceduralDailyQuests(
     const targetCount = item.targetCount || 10;
     const sets = Math.min(3 + Math.floor(userLevel / 10), 4);
     const xpReward = 120 + Math.floor(userLevel * 3);
+    const resolvedStat = mapMuscleGroupToStat(guide.muscles, `${slot.cat} ${guide.name}`);
 
     return {
       id: `quest_${index + 1}`,
@@ -863,7 +905,7 @@ export function generateProceduralDailyQuests(
       description: `Orden táctica de CORTEX: Ejecuta ${sets} series de ${targetCount} repeticiones controladas.`,
       category: 'exercise',
       xpReward,
-      statBoost: { stat: slot.stat, value: 1 },
+      statBoost: { stat: resolvedStat || slot.stat, value: 1 },
       icon: slot.icon,
       completed: false,
       exerciseName: guide.name,

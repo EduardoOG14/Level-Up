@@ -8,7 +8,6 @@ import {
   Alert,
   Modal,
   ActivityIndicator,
-  Image,
   TextInput,
   KeyboardAvoidingView,
   Platform,
@@ -17,40 +16,27 @@ import {
 import { SafeScreen } from '../../components/ui/SafeScreen';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
 import {
   useUserStore,
-  type UserProfile,
   DEFAULT_STATS,
   getUserBMI,
   getBMICategory,
   isUserKneeSensitive,
 } from '../../stores/userStore';
 import { useProgressStore } from '../../stores/progressStore';
-import { usePlanStore } from '../../stores/planStore';
-import { useWorkoutStore } from '../../stores/workoutStore';
-import { Card } from '../../components/ui/Card';
 import { RankBadge } from '../../components/ui/RankBadge';
 import { getRankByXP, getXPForNextLevel, RANKS } from '../../constants/ranks';
 import { Colors, Fonts, Spacing, Radius } from '../../constants/theme';
 import { WeeklyWeightModal } from '../../components/progress/WeeklyWeightModal';
 import { MacroCalculatorCard } from '../../components/progress/MacroCalculatorCard';
-import { PlanAlarmModal } from '../../components/plans/PlanAlarmModal';
 import { HunterCardModal } from '../../components/profile/HunterCardModal';
 import { AchievementsModal } from '../../components/achievements/AchievementsModal';
 import { useAchievementStore } from '../../stores/achievementStore';
 import { useTitleStore } from '../../stores/titleStore';
-import { SoundEffects } from '../../services/soundEffects';
-import { CORTEXNotifications } from '../../services/notifications';
 import { Haptics } from '../../services/haptics';
-import { useSmartwatchStore } from '../../stores/smartwatchStore';
-import { SmartwatchSyncModal } from '../../components/smartwatch/SmartwatchSyncModal';
-import { SMARTWATCH_BRANDS } from '../../constants/smartwatch';
 import { PRESET_AVATARS, renderAvatarContent } from '../../components/ui/Avatar';
-import { CortexKeyModal } from '../../components/ai/CortexKeyModal';
 import { useCortexEnergyStore } from '../../stores/cortexEnergyStore';
-import { useUpdateStore } from '../../stores/updateStore';
 import { getCurrentAppVersion } from '../../services/updateService';
 import { BossTowerModal } from '../../components/profile/BossTowerModal';
 import { useBossStore } from '../../stores/bossStore';
@@ -76,20 +62,8 @@ const EQUIPMENT_MAP: Record<string, string> = {
   barbell: '🏋️‍♂️ Barra Olímpica',
 };
 
-const EQUIPMENT_OPTIONS = [
-  { id: 'none', label: 'Sin equipo (Peso Corporal)', emoji: '🏠', desc: 'Flexiones, sentadillas, picas, planchas en suelo' },
-  { id: 'dumbbells', label: 'Mancuernas', emoji: '🏋️', desc: 'Mancuernas ajustables o de peso fijo' },
-  { id: 'resistance_band', label: 'Bandas elásticas', emoji: '🔗', desc: 'Bandas de resistencia y bucles' },
-  { id: 'gym', label: 'Gimnasio completo', emoji: '🏟️', desc: 'Acceso a poleas, máquinas y barras olímpicas' },
-  { id: 'barbell', label: 'Barra y discos', emoji: '🏋️‍♂️', desc: 'Barra olímpica con discos de peso' },
-];
-
 export default function ProfileScreen() {
-  const { user, setUser, updateProfile } = useUserStore();
-  const [showAlarmModal, setShowAlarmModal] = useState(false);
-  const [showEquipmentModal, setShowEquipmentModal] = useState(false);
-  const [selectedEq, setSelectedEq] = useState<string[]>(user?.equipment || ['none']);
-  const [isRebirthing, setIsRebirthing] = useState(false);
+  const { user, updateProfile } = useUserStore();
   const [showEditProfileModal, setShowEditProfileModal] = useState(false);
   const [showHunterCardModal, setShowHunterCardModal] = useState(false);
   const [showAchievementsModal, setShowAchievementsModal] = useState(false);
@@ -101,21 +75,17 @@ export default function ProfileScreen() {
   const { defeatedBossIds, getActiveBoss, initialize: initBossStore } = useBossStore();
   const [showBossTowerModal, setShowBossTowerModal] = useState(false);
   const [showShadowArmyModal, setShowShadowArmyModal] = useState(false);
-  const { soldiers, initialize: initShadowArmy } = useShadowArmyStore();
-  const [soundEnabled, setSoundEnabled] = useState(SoundEffects.getIsEnabled());
-  const [showSmartwatchModal, setShowSmartwatchModal] = useState(false);
-  const [showCortexKeyModal, setShowCortexKeyModal] = useState(false);
+  const { soldiers, getEquippedShadow, initialize: initShadowArmy } = useShadowArmyStore();
   const { dailyManaRemaining, isUnlimited, initialize: initEnergy } = useCortexEnergyStore();
-  const { isChecking: isCheckingUpdate, checkUpdate } = useUpdateStore();
   const currentAppVersion = getCurrentAppVersion();
 
-  // Salud, Biomecánica y Protección Articular
+  // Salud y Biometría
   const [showBiometricsModal, setShowBiometricsModal] = useState(false);
   const [editWeight, setEditWeight] = useState(String(user?.weight || 70));
   const [editHeight, setEditHeight] = useState(String(user?.height || 175));
   const [isSavingBio, setIsSavingBio] = useState(false);
 
-  // Selector Táctico del Cazador (Don't Make Me Think)
+  // Selector Táctico del Cazador (2 vistas claras: Atributos RPG | Cuerpo & Sombras)
   const [hunterViewTab, setHunterViewTab] = useState<'rpg' | 'biometrics'>('rpg');
   const [showWeightModal, setShowWeightModal] = useState(false);
   const { weightLogs, loadProgress, isWeeklyCheckinDue } = useProgressStore();
@@ -137,6 +107,7 @@ export default function ProfileScreen() {
   const userBmi = getUserBMI(user?.weight, user?.height);
   const bmiData = getBMICategory(userBmi);
   const isKneeProtected = isUserKneeSensitive(user);
+  const equippedShadow = getEquippedShadow();
 
   const pulseAnim = useRef(new Animated.Value(0)).current;
 
@@ -162,14 +133,7 @@ export default function ProfileScreen() {
     );
     loop.start();
     return () => loop.stop();
-  }, [initEnergy, pulseAnim]);
-  const {
-    brand: watchBrand,
-    deviceName: watchDeviceName,
-    isConnected: isConnectedWatch,
-    metrics: watchMetrics,
-  } = useSmartwatchStore();
-  const watchBrandConfig = watchBrand ? SMARTWATCH_BRANDS[watchBrand] : null;
+  }, [initEnergy, initBossStore, initShadowArmy, pulseAnim, user?.uid]);
   const router = useRouter();
 
   if (!user) {
@@ -181,98 +145,6 @@ export default function ProfileScreen() {
   }
 
   const rank = getRankByXP(user.totalXP);
-
-  const handleToggleEq = (id: string) => {
-    setSelectedEq((prev) => {
-      if (id === 'none') {
-        return prev.includes('none') ? [] : ['none'];
-      }
-      const withoutNone = prev.filter((e) => e !== 'none');
-      return withoutNone.includes(id)
-        ? withoutNone.filter((e) => e !== id)
-        : [...withoutNone, id];
-    });
-  };
-
-  const handleSaveEquipment = async () => {
-    const finalEq = selectedEq.length === 0 ? ['none'] : selectedEq;
-    await updateProfile({ equipment: finalEq });
-    setShowEquipmentModal(false);
-    Alert.alert(
-      'Arsenal Calibrado ⚡',
-      finalEq.includes('none')
-        ? 'Protocolo calibrado a 100% PESO CORPORAL. CORTEX ha adaptado todos tus circuitos y misiones para eliminar ejercicios de gimnasio.'
-        : 'Protocolo calibrado con tu equipamiento disponible.'
-    );
-  };
-
-  const handleRebirth = () => {
-    Alert.alert(
-      '⚠️ ¿ACTIVAR PROTOCOLO RENACER?',
-      `Esta acción purificará tu avatar y borrará permanentemente todo tu progreso:\n\n• Nivel ${user.level} y Rango ${user.rank} (${user.totalXP} XP acumulados)\n• Historial de peso y circuitos completados\n• Misiones diarias y biometría\n\nTu avatar volverá a Nivel 1 y pasarás a la calibración inicial (Onboarding) para empezar desde cero.\n\n¿Deseas Renacer ahora?`,
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        {
-          text: '⚡ Sí, Renacer desde 0',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              setIsRebirthing(true);
-              const uid = user.uid;
-
-              // 1. Limpiar almacenamiento local
-              try {
-                await AsyncStorage.clear();
-              } catch (e) {
-                console.warn('Error limpiando AsyncStorage:', e);
-              }
-
-              // 2. Resetear todos los stores de progreso, planes y entrenamientos
-              await useProgressStore.getState().resetProgress(uid);
-              usePlanStore.getState().resetPlan();
-              await useWorkoutStore.getState().resetWorkoutStore();
-
-              // 3. Crear el nuevo perfil limpio local (Nivel 1, Rango E, 0 XP, goals vacíos)
-              const cleanProfile: UserProfile = {
-                uid,
-                name: user.name || 'Cazador',
-                email: '',
-                totalXP: 0,
-                level: 1,
-                rank: 'E',
-                stats: { ...DEFAULT_STATS },
-                streak: 0,
-                lastActiveDate: '',
-                goals: [], // Goals vacíos disparan la calibración de Onboarding
-                fitnessLevel: 'beginner',
-                equipment: ['none'],
-                workoutsCompleted: 0,
-                questsCompleted: 0,
-                createdAt: new Date().toISOString(),
-                updatedAt: new Date().toISOString(),
-              };
-
-              // 4. Actualizar el estado global del usuario con el nuevo avatar limpio
-              useUserStore.getState().setUser(cleanProfile);
-
-              // 5. Redirigir directamente al Onboarding para calibrar el nuevo avatar desde cero
-              router.replace('/(auth)/onboarding');
-
-              Alert.alert(
-                '✨ Renacimiento Concluido',
-                'Tu progreso ha sido purificado a Nivel 1. Calibra nuevamente los objetivos de tu avatar.'
-              );
-            } catch (error) {
-              console.error('Error durante el protocolo renacer:', error);
-              Alert.alert('Error', 'Hubo un inconveniente al reiniciar la cuenta.');
-            } finally {
-              setIsRebirthing(false);
-            }
-          },
-        },
-      ]
-    );
-  };
 
   const handleOpenEditProfile = () => {
     setEditName(user?.name || '');
@@ -412,7 +284,31 @@ export default function ProfileScreen() {
           <View style={styles.headerSystemBadgeRow}>
             <Animated.View style={[styles.headerLiveDot, { transform: [{ scale: auraScale }] }]} />
             <Text style={styles.headerSystemTag}>Estado del Cazador</Text>
-            <Text style={styles.headerRankSubTag}>CORTEX</Text>
+            <Text style={styles.headerRankSubTag}>NIVEL {user.level}</Text>
+          </View>
+          <View style={styles.headerActionsRow}>
+            <TouchableOpacity
+              style={styles.headerIconBtn}
+              onPress={() => {
+                Haptics.light();
+                setShowHunterCardModal(true);
+              }}
+              accessibilityLabel="Ficha QR del Cazador"
+              activeOpacity={0.8}
+            >
+              <Ionicons name="qr-code-outline" size={18} color={Colors.brand.primary} />
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.headerIconBtn}
+              onPress={() => {
+                Haptics.light();
+                router.push('/settings');
+              }}
+              accessibilityLabel="Ajustes del Sistema"
+              activeOpacity={0.8}
+            >
+              <Ionicons name="settings-outline" size={18} color={Colors.text.primary} />
+            </TouchableOpacity>
           </View>
         </View>
 
@@ -426,7 +322,7 @@ export default function ProfileScreen() {
             >
               {renderAvatarContent(user.avatar, user.name, 90)}
               <View style={styles.avatarCameraBadge}>
-                <Ionicons name="camera" size={13} color="#010101" />
+                <Ionicons name="camera" size={13} color={Colors.text.inverse} />
               </View>
             </TouchableOpacity>
           </Animated.View>
@@ -438,7 +334,7 @@ export default function ProfileScreen() {
           >
             <Text style={styles.userName}>{user.name}</Text>
             <View style={styles.editNamePill}>
-              <Ionicons name="create-outline" size={13} color="#FB6514" />
+              <Ionicons name="create-outline" size={13} color={Colors.brand.primary} />
             </View>
           </TouchableOpacity>
 
@@ -448,6 +344,21 @@ export default function ProfileScreen() {
             </View>
             <Text style={styles.memberSince}>En el Sistema desde {memberSince}</Text>
           </View>
+
+          {/* Barra EXP al Siguiente Nivel dentro del Hero */}
+          {xpInfo && (
+            <View style={styles.heroXpBox}>
+              <View style={styles.heroXpHeaderRow}>
+                <Text style={styles.heroXpLabel}>PROGRESO NIVEL {user.level}</Text>
+                <Text style={styles.heroXpValue}>
+                  {xpInfo.current} / {xpInfo.required} XP ({Math.round(xpInfo.progress)}%)
+                </Text>
+              </View>
+              <View style={styles.heroXpTrack}>
+                <View style={[styles.heroXpFill, { width: `${Math.min(100, xpInfo.progress)}%` }]} />
+              </View>
+            </View>
+          )}
 
           {/* Título Semanal Otorgado por CORTEX */}
           <View style={[styles.titleDisplayCard, { borderColor: currentTitle.color + '55' }]}>
@@ -472,7 +383,7 @@ export default function ProfileScreen() {
           </View>
         </View>
 
-        {/* Switcher Táctico del Cazador (Don't Make Me Think) */}
+        {/* Switcher Táctico del Cazador (2 vistas claras: Atributos RPG | Cuerpo & Sombras) */}
         <View style={styles.cazadorSegmentContainer}>
           <TouchableOpacity
             style={[styles.cazadorSegmentBtn, hunterViewTab === 'rpg' && styles.cazadorSegmentBtnActive]}
@@ -485,13 +396,13 @@ export default function ProfileScreen() {
             <Ionicons
               name="shield-outline"
               size={15}
-              color={hunterViewTab === 'rpg' ? '#010101' : '#FB6514'}
+              color={hunterViewTab === 'rpg' ? Colors.text.inverse : Colors.brand.primary}
             />
             <Text
               style={[styles.cazadorSegmentBtnText, hunterViewTab === 'rpg' && styles.cazadorSegmentBtnTextActive]}
               numberOfLines={1}
             >
-              Estado & Rango
+              Atributos RPG
             </Text>
           </TouchableOpacity>
 
@@ -504,15 +415,15 @@ export default function ProfileScreen() {
             activeOpacity={0.8}
           >
             <Ionicons
-              name="scale-outline"
+              name="body-outline"
               size={15}
-              color={hunterViewTab === 'biometrics' ? '#010101' : '#FB6514'}
+              color={hunterViewTab === 'biometrics' ? Colors.text.inverse : Colors.brand.primary}
             />
             <Text
               style={[styles.cazadorSegmentBtnText, hunterViewTab === 'biometrics' && styles.cazadorSegmentBtnTextActive]}
               numberOfLines={1}
             >
-              Biometría & Peso
+              Cuerpo & Sombras
             </Text>
           </TouchableOpacity>
         </View>
@@ -528,7 +439,7 @@ export default function ProfileScreen() {
                 activeOpacity={0.8}
               >
                 <View style={styles.hunterCardIconCircle}>
-                  <Ionicons name="card" size={20} color="#FB6514" />
+                  <Ionicons name="card" size={20} color={Colors.brand.primary} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <View style={styles.hunterCardTagRow}>
@@ -539,7 +450,7 @@ export default function ProfileScreen() {
                   </View>
                   <Text style={styles.hunterCardSubtitle}>Licencia oficial, telemetría biométrica y QR ›</Text>
                 </View>
-                <Ionicons name="chevron-forward" size={18} color="#FB6514" />
+                <Ionicons name="chevron-forward" size={18} color={Colors.brand.primary} />
               </TouchableOpacity>
 
               {/* Fila de Módulos: Salón de Logros & Ejército de Sombras */}
@@ -553,13 +464,13 @@ export default function ProfileScreen() {
                   <View
                     style={[
                       styles.tacticalTileIconBox,
-                      { backgroundColor: isAllCompleted() ? 'rgba(245, 158, 11, 0.15)' : 'rgba(251, 101, 20, 0.14)' },
+                      { backgroundColor: isAllCompleted() ? 'rgba(245, 158, 11, 0.15)' : 'rgba(0, 229, 255, 0.14)' },
                     ]}
                   >
                     <Ionicons
                       name={isAllCompleted() ? 'trophy' : 'trophy-outline'}
                       size={18}
-                      color={isAllCompleted() ? '#F59E0B' : '#FB6514'}
+                      color={isAllCompleted() ? '#F59E0B' : Colors.brand.primary}
                     />
                   </View>
                   <View style={{ flex: 1 }}>
@@ -581,11 +492,11 @@ export default function ProfileScreen() {
                   onPress={() => setShowShadowArmyModal(true)}
                   activeOpacity={0.8}
                 >
-                  <View style={[styles.tacticalTileIconBox, { backgroundColor: 'rgba(253, 133, 58, 0.15)' }]}>
-                    <Ionicons name="skull" size={18} color="#FD853A" />
+                  <View style={[styles.tacticalTileIconBox, { backgroundColor: 'rgba(139, 92, 246, 0.16)' }]}>
+                    <Ionicons name="skull" size={18} color={Colors.brand.secondary} />
                   </View>
                   <View style={{ flex: 1 }}>
-                    <Text style={[styles.tacticalTileTitle, { color: '#FD853A' }]} numberOfLines={1}>
+                    <Text style={[styles.tacticalTileTitle, { color: Colors.brand.secondary }]} numberOfLines={1}>
                       Sombras
                     </Text>
                     <Text style={styles.tacticalTileValue} numberOfLines={1}>
@@ -605,7 +516,7 @@ export default function ProfileScreen() {
           <View style={styles.bossTowerHeaderRow}>
             <View style={styles.bossTowerTitleRow}>
               <View style={styles.bossTowerIconBox}>
-                <Ionicons name="shield" size={16} color="#FB6514" />
+                <Ionicons name="shield" size={16} color={Colors.brand.secondary} />
               </View>
               <View style={{ flex: 1 }}>
                 <View style={styles.bossTowerTitleBadgeRow}>
@@ -624,7 +535,7 @@ export default function ProfileScreen() {
               </View>
             </View>
             <View style={styles.bossTowerChevronBox}>
-              <Ionicons name="chevron-forward" size={18} color="#FB6514" />
+              <Ionicons name="chevron-forward" size={18} color={Colors.brand.primary} />
             </View>
           </View>
 
@@ -657,7 +568,7 @@ export default function ProfileScreen() {
           <View style={styles.statusWindowHeader}>
             <View style={styles.statusWindowTitleRow}>
               <View style={styles.questsTitleIconBox}>
-                <Ionicons name="hardware-chip-outline" size={17} color="#FB6514" />
+                <Ionicons name="hardware-chip-outline" size={17} color={Colors.brand.primary} />
               </View>
               <Text style={styles.statusWindowTitle}>Ventana de Estado</Text>
             </View>
@@ -709,20 +620,20 @@ export default function ProfileScreen() {
             )}
           </View>
 
-          {/* The 5 Core Solo Leveling Stats */}
+          {/* The 5 Core Solo Leveling Stats mapeados a grupos musculares reales */}
           <View style={styles.statsDivider}>
             <View style={styles.statsDividerLine} />
-            <Text style={styles.statsDividerText}>Atributos del Cazador</Text>
+            <Text style={styles.statsDividerText}>Atributos Físicos del Cazador</Text>
             <View style={styles.statsDividerLine} />
           </View>
 
           <View style={styles.statsGrid}>
             {[
-              { code: 'STR', name: 'FUERZA', value: user.stats?.strength || 10, color: '#EF4444', desc: 'Poder de Empuje & Tracción' },
-              { code: 'AGI', name: 'AGILIDAD', value: user.stats?.agility || 10, color: '#F59E0B', desc: 'Cardio, Tren Inferior & Reflejos' },
-              { code: 'VIT', name: 'VITALIDAD', value: user.stats?.vitality || 10, color: '#10B981', desc: 'Hidratación, Recuperación & Salud' },
-              { code: 'INT', name: 'DISCIPLINA', value: user.stats?.discipline || 10, color: '#3B82F6', desc: 'Rachas Tácticas & Voluntad' },
-              { code: 'PER', name: 'PERCEPCIÓN', value: user.stats?.mind || 10, color: '#8B5CF6', desc: 'Foco Mental & Descanso Biológico' },
+              { code: 'STR', name: 'FUERZA', value: user.stats?.strength || 10, color: '#EF4444', desc: 'Pecho, Espalda, Hombros y Brazos' },
+              { code: 'AGI', name: 'AGILIDAD', value: user.stats?.agility || 10, color: '#00E5FF', desc: 'Piernas, Glúteos, Core y Cardio' },
+              { code: 'VIT', name: 'VITALIDAD', value: user.stats?.vitality || 10, color: '#10B981', desc: 'Movilidad, Hidratación y Recuperación' },
+              { code: 'DIS', name: 'DISCIPLINA', value: user.stats?.discipline || 10, color: '#8B5CF6', desc: 'Misiones, Rachas y Jefes de Mazmorra' },
+              { code: 'PER', name: 'PERCEPCIÓN', value: user.stats?.mind || 10, color: '#F59E0B', desc: 'Descanso Activo y Enlace CORTEX' },
             ].map((st) => (
               <View key={st.code} style={styles.statCard}>
                 <View style={styles.statCardTop}>
@@ -741,52 +652,24 @@ export default function ProfileScreen() {
           </View>
         </View>
 
-        {/* 3. CALIBRACIÓN DEL AVATAR: ARSENAL & TELEMETRÍA */}
+        {/* 3. ARSENAL & OBJETIVOS (Enlace directo a Ajustes) */}
         <View style={styles.cyberCard}>
           <View style={styles.cyberCardHeader}>
             <View style={styles.cyberCardTitleRow}>
               <View style={styles.questsTitleIconBox}>
-                <Ionicons name="barbell-outline" size={17} color="#FB6514" />
+                <Ionicons name="barbell-outline" size={17} color={Colors.brand.primary} />
               </View>
-              <Text style={styles.cyberCardTitle}>Arsenal & Telemetría</Text>
+              <Text style={styles.cyberCardTitle}>Arsenal & Objetivos</Text>
             </View>
             <TouchableOpacity
-              onPress={() => {
-                setSelectedEq(user.equipment || ['none']);
-                setShowEquipmentModal(true);
-              }}
+              onPress={() => router.push('/settings')}
               style={styles.calibrarBtn}
               activeOpacity={0.8}
             >
-              <Text style={styles.calibrarBtnText}>⚙️ Calibrar</Text>
+              <Text style={styles.calibrarBtnText}>⚙️ Ajustes</Text>
             </TouchableOpacity>
           </View>
 
-          {/* Biometría Row en Píldoras Tácticas */}
-          {(user.age || user.weight || user.height) && (
-            <View style={styles.bodyRow}>
-              {user.age && (
-                <View style={styles.bodyItem}>
-                  <Text style={styles.bodyValue}>{user.age}</Text>
-                  <Text style={styles.bodyLabel}>Años</Text>
-                </View>
-              )}
-              {user.weight && (
-                <View style={styles.bodyItem}>
-                  <Text style={styles.bodyValue}>{user.weight}</Text>
-                  <Text style={styles.bodyLabel}>kg</Text>
-                </View>
-              )}
-              {user.height && (
-                <View style={styles.bodyItem}>
-                  <Text style={styles.bodyValue}>{user.height}</Text>
-                  <Text style={styles.bodyLabel}>cm</Text>
-                </View>
-              )}
-            </View>
-          )}
-
-          {/* Arsenal Tags */}
           <View style={styles.tagsRow}>
             {user.equipment?.map((e) => {
               const isNone = e === 'none';
@@ -795,13 +678,13 @@ export default function ProfileScreen() {
                   key={e}
                   style={[
                     styles.tag,
-                    isNone && { borderColor: '#FB651488', backgroundColor: 'rgba(251, 101, 20, 0.14)' },
+                    isNone && { borderColor: Colors.borderAccent, backgroundColor: 'rgba(0, 229, 255, 0.14)' },
                   ]}
                 >
                   <Text
                     style={[
                       styles.tagText,
-                      isNone && { color: '#FB6514', fontWeight: 'bold' },
+                      isNone && { color: Colors.brand.primary, fontFamily: Fonts.bold },
                     ]}
                   >
                     {EQUIPMENT_MAP[e] || e}
@@ -811,7 +694,6 @@ export default function ProfileScreen() {
             })}
           </View>
 
-          {/* Objetivos Tags */}
           {user.goals && user.goals.length > 0 && (
             <View style={styles.tagsRow}>
               {user.goals.map((g) => (
@@ -822,388 +704,121 @@ export default function ProfileScreen() {
             </View>
           )}
         </View>
-
-        {/* 4. CALENDARIO DE ENTRENAMIENTO & BLINDAJE DE RACHA */}
-        <View style={styles.cyberCard}>
-          <View style={styles.cyberCardHeader}>
-            <View style={styles.cyberCardTitleRow}>
-              <View style={styles.questsTitleIconBox}>
-                <Ionicons name="calendar-outline" size={17} color="#FB6514" />
-              </View>
-              <Text style={styles.cyberCardTitle}>Días de Combate & Racha</Text>
-            </View>
-            <View style={styles.restProtectionBadge}>
-              <Ionicons name="shield-checkmark" size={12} color="#10B981" />
-              <Text style={styles.restProtectionBadgeText}>PROTEGIDA</Text>
-            </View>
-          </View>
-
-          <Text style={styles.scheduleDescText}>
-            Selecciona los días que entrenas. Los días no seleccionados (incluyendo fines de semana con gym cerrado) son <Text style={{ color: '#FB6514', fontWeight: 'bold' }}>Días de Descanso Táctico</Text> donde tu racha está 100% blindada y jamás se cortará.
-          </Text>
-
-          {/* Selector de los 7 Días */}
-          <View style={styles.weekDaysGrid}>
-            {[
-              { day: 1, label: 'Lun' },
-              { day: 2, label: 'Mar' },
-              { day: 3, label: 'Mié' },
-              { day: 4, label: 'Jue' },
-              { day: 5, label: 'Vie' },
-              { day: 6, label: 'Sáb' },
-              { day: 0, label: 'Dom' },
-            ].map(({ day, label }) => {
-              const activeWorkoutDays = user.workoutDays || [1, 2, 3, 4, 5];
-              const isSelected = activeWorkoutDays.includes(day);
-
-              return (
-                <TouchableOpacity
-                  key={day}
-                  style={[styles.weekDayPill, isSelected ? styles.weekDayPillActive : styles.weekDayPillRest]}
-                  onPress={async () => {
-                    let nextDays: number[];
-                    if (isSelected) {
-                      if (activeWorkoutDays.length <= 1) {
-                        Alert.alert('Mínimo Requerido ⚔️', 'Debes mantener al menos 1 día de entrenamiento activo.');
-                        return;
-                      }
-                      nextDays = activeWorkoutDays.filter((d) => d !== day);
-                    } else {
-                      nextDays = [...activeWorkoutDays, day].sort((a, b) => a - b);
-                    }
-                    Haptics.light();
-                    await updateProfile({ workoutDays: nextDays });
-                  }}
-                  activeOpacity={0.75}
-                >
-                  <Text style={[styles.weekDayPillLabel, isSelected ? styles.weekDayPillLabelActive : styles.weekDayPillLabelRest]}>
-                    {label}
-                  </Text>
-                  <Text style={[styles.weekDayPillStatus, isSelected ? styles.weekDayPillStatusActive : styles.weekDayPillStatusRest]}>
-                    {isSelected ? '⚔️' : '🛡️'}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-
-          <View style={styles.scheduleFooterRow}>
-            <Text style={styles.scheduleFooterActiveText}>
-              ⚔️ {(user.workoutDays || [1, 2, 3, 4, 5]).length} Días de Entrenamiento
-            </Text>
-            <Text style={styles.scheduleFooterRestText}>
-              🛡️ {7 - (user.workoutDays || [1, 2, 3, 4, 5]).length} Días de Descanso Protegido
-            </Text>
-          </View>
-        </View>
-
-        {/* 5. NEXO SMARTWATCH BIOMÉTRICO */}
-        <View style={styles.cyberCard}>
-          <View style={styles.cyberCardHeader}>
-            <View style={styles.cyberCardTitleRow}>
-              <View style={[styles.questsTitleIconBox, { backgroundColor: 'rgba(16, 185, 129, 0.14)' }]}>
-                <Ionicons name="watch-outline" size={17} color="#10B981" />
-              </View>
-              <Text style={styles.cyberCardTitle}>Bio-Nexo Smartwatch</Text>
-            </View>
-            <TouchableOpacity
-              onPress={() => setShowSmartwatchModal(true)}
-              style={styles.calibrarBtn}
-              activeOpacity={0.8}
-            >
-              <Text style={styles.calibrarBtnText}>{isConnectedWatch ? '⚙️ Gestionar' : '⚡ Vincular'}</Text>
-            </TouchableOpacity>
-          </View>
-
-          {isConnectedWatch && watchBrandConfig ? (
-            <View style={styles.smartwatchProfileConnected}>
-              <View style={styles.smartwatchProfileHeaderRow}>
-                <View style={[styles.smartwatchProfileDot, { backgroundColor: watchBrandConfig.accentColor }]} />
-                <Text style={[styles.smartwatchProfileBrandName, { color: watchBrandConfig.accentColor }]}>
-                  {watchBrandConfig.name.toUpperCase()} • {watchDeviceName}
-                </Text>
-                <Text style={styles.smartwatchProfileBattery}>🔋 {watchMetrics.batteryLevel}%</Text>
-              </View>
-              <Text style={styles.smartwatchProfileProtocol}>{watchBrandConfig.protocolName}</Text>
-              <View style={styles.smartwatchProfileStatsRow}>
-                <Text style={styles.smartwatchProfileStatText}>👟 {watchMetrics.steps.toLocaleString()} pasos</Text>
-                <Text style={styles.smartwatchProfileStatText}>💓 {watchMetrics.currentHeartRate} BPM</Text>
-                <Text style={styles.smartwatchProfileStatText}>🔥 {watchMetrics.activeCalories} kcal</Text>
-                <Text style={styles.smartwatchProfileStatText}>💤 {watchMetrics.sleepHours}h ({watchMetrics.readinessScore}%)</Text>
-              </View>
-            </View>
-          ) : (
-            <View style={styles.smartwatchProfileUnconnected}>
-              <Text style={styles.smartwatchProfileUnconnectedText}>
-                Vincula tu reloj Samsung, Apple, Cubitt o Xiaomi para sincronizar pulso, pasos y descanso, adaptando tus misiones en tiempo real.
-              </Text>
-              <View style={styles.smartwatchBrandsLogosRow}>
-                <Text style={styles.brandBadgePill}>Samsung</Text>
-                <Text style={styles.brandBadgePill}>Apple</Text>
-                <Text style={styles.brandBadgePill}>Cubitt</Text>
-                <Text style={styles.brandBadgePill}>Xiaomi</Text>
-              </View>
-            </View>
-          )}
-        </View>
-
-        {/* 4.5. SALUD, BIOMECÁNICA & PROTECCIÓN ARTICULAR */}
-        <View style={styles.cyberCard}>
-          <View style={styles.cyberCardHeader}>
-            <View style={styles.cyberCardTitleRow}>
-              <View style={[styles.questsTitleIconBox, { backgroundColor: 'rgba(16, 185, 129, 0.15)', borderColor: 'rgba(16, 185, 129, 0.35)' }]}>
-                <Ionicons name="shield-checkmark" size={17} color="#10B981" />
-              </View>
-              <Text style={styles.cyberCardTitle}>Salud & Biomecánica</Text>
-            </View>
-            <TouchableOpacity
-              onPress={() => {
-                setEditWeight(String(user?.weight || 70));
-                setEditHeight(String(user?.height || 175));
-                setShowBiometricsModal(true);
-              }}
-              style={styles.editBioBtn}
-              activeOpacity={0.8}
-            >
-              <Ionicons name="create-outline" size={13} color="#FB6514" />
-              <Text style={styles.editBioBtnText}>EDITAR</Text>
-            </TouchableOpacity>
-          </View>
-
-          {/* Estadísticas de IMC y Biometría */}
-          <View style={styles.bioMetricsRow}>
-            <View style={styles.bioMetricCol}>
-              <Text style={styles.bioMetricLabel}>PESO CORPORAL</Text>
-              <Text style={styles.bioMetricVal}>{user?.weight || 70} kg</Text>
-            </View>
-            <View style={styles.bioMetricDivider} />
-            <View style={styles.bioMetricCol}>
-              <Text style={styles.bioMetricLabel}>ESTATURA</Text>
-              <Text style={styles.bioMetricVal}>{user?.height || 175} cm</Text>
-            </View>
-            <View style={styles.bioMetricDivider} />
-            <View style={styles.bioMetricCol}>
-              <Text style={styles.bioMetricLabel}>IMC CLÍNICO</Text>
-              <Text style={[styles.bioMetricVal, { color: bmiData.color }]}>{userBmi}</Text>
-            </View>
-          </View>
-
-          {/* Aviso Clínico del IMC */}
-          <View style={[styles.bmiNoticeBox, { borderColor: `${bmiData.color}40`, backgroundColor: `${bmiData.color}10` }]}>
-            <Ionicons name="information-circle-outline" size={16} color={bmiData.color} />
-            <Text style={styles.bmiNoticeText}>
-              <Text style={{ fontWeight: 'bold', color: bmiData.color }}>{bmiData.label}: </Text>
-              {bmiData.recommendation}
-            </Text>
-          </View>
-
-          {/* Interruptor de Protección Articular */}
-          <TouchableOpacity
-            style={styles.settingCardItem}
-            onPress={async () => {
-              Haptics.medium();
-              const nextVal = !user?.kneeFriendly;
-              await updateProfile({ kneeFriendly: nextVal });
-              Alert.alert(
-                nextVal ? '🛡️ Protección Articular Activada' : 'Protección Articular Desactivada',
-                nextVal
-                  ? 'CORTEX adaptará automáticamente todas tus rutinas sustituyendo saltos y burpees por ejercicios de cero cizallamiento patelar (Box Squats, Glute Bridges y flexiones inclinadas).'
-                  : 'Las rutinas volverán a incluir la variante estándar y movimientos pliométricos.'
-              );
-            }}
-            activeOpacity={0.7}
-          >
-            <View style={[styles.settingIconBox, { backgroundColor: isKneeProtected ? 'rgba(16, 185, 129, 0.15)' : 'rgba(255, 255, 255, 0.05)', borderColor: isKneeProtected ? 'rgba(16, 185, 129, 0.4)' : 'rgba(255, 255, 255, 0.1)' }]}>
-              <Ionicons name="shield-checkmark" size={18} color={isKneeProtected ? '#10B981' : '#64748B'} />
-            </View>
-            <View style={styles.settingTextCol}>
-              <Text style={styles.settingTitle}>Protección Articular (Rodillas Seguras)</Text>
-              <Text style={styles.settingSubtitle}>
-                {isKneeProtected
-                  ? 'Activo: Filtra saltos y sentadillas balísticas'
-                  : 'Inactivo: Rutinas con saltos estándar'}
-              </Text>
-            </View>
-            <View style={[styles.statusTogglePill, isKneeProtected && styles.statusTogglePillActive]}>
-              <Text style={[styles.statusToggleText, isKneeProtected && styles.statusToggleTextActive]}>
-                {isKneeProtected ? 'ACTIVO 🛡️' : 'OFF'}
-              </Text>
-            </View>
-          </TouchableOpacity>
-        </View>
-
-        {/* 5. CONFIGURACIÓN DEL SISTEMA */}
-        <View style={styles.cyberCard}>
-          <View style={styles.cyberCardHeader}>
-            <View style={styles.cyberCardTitleRow}>
-              <View style={styles.questsTitleIconBox}>
-                <Ionicons name="settings-outline" size={17} color="#FB6514" />
-              </View>
-              <Text style={styles.cyberCardTitle}>Configuración del Sistema</Text>
-            </View>
-          </View>
-
-          <View style={styles.settingsList}>
-            {/* Núcleo CORTEX & Maná */}
-            <TouchableOpacity
-              style={styles.settingCardItem}
-              onPress={() => setShowCortexKeyModal(true)}
-              activeOpacity={0.7}
-            >
-              <View style={[styles.settingIconBox, { backgroundColor: 'rgba(251, 101, 20, 0.14)', borderColor: 'rgba(251, 101, 20, 0.35)' }]}>
-                <Ionicons name="hardware-chip-outline" size={18} color="#FB6514" />
-              </View>
-              <View style={styles.settingTextCol}>
-                <Text style={styles.settingTitle}>Núcleo CORTEX (IA Gemini)</Text>
-                <Text style={styles.settingSubtitle}>
-                  {isUnlimited
-                    ? 'Clave personal vinculada • Modo Ilimitado'
-                    : `${dailyManaRemaining}/5 Maná diario disponible (Toca para BYOK)`}
-                </Text>
-              </View>
-              {isUnlimited ? (
-                <View style={styles.statusPillGold}>
-                  <Text style={styles.statusPillGoldText}>👑 Ilimitado</Text>
-                </View>
-              ) : (
-                <View style={styles.statusPillCyan}>
-                  <Text style={styles.statusPillCyanText}>⚡ {dailyManaRemaining}/5</Text>
-                </View>
-              )}
-            </TouchableOpacity>
-
-            {/* Alarmas */}
-            <TouchableOpacity
-              style={styles.settingCardItem}
-              onPress={() => setShowAlarmModal(true)}
-              activeOpacity={0.7}
-            >
-              <View style={[styles.settingIconBox, { backgroundColor: 'rgba(245, 158, 11, 0.12)', borderColor: 'rgba(245, 158, 11, 0.3)' }]}>
-                <Ionicons name="alarm-outline" size={18} color="#F59E0B" />
-              </View>
-              <View style={styles.settingTextCol}>
-                <Text style={styles.settingTitle}>Alarmas & Misiones</Text>
-                <Text style={styles.settingSubtitle}>Recordatorios de agua y rutinas</Text>
-              </View>
-              <Ionicons name="chevron-forward" size={16} color="#64748B" />
-            </TouchableOpacity>
-
-            {/* Sonidos */}
-            <TouchableOpacity
-              style={styles.settingCardItem}
-              onPress={async () => {
-                const next = !soundEnabled;
-                setSoundEnabled(next);
-                await SoundEffects.setEnabled(next);
-                if (next) SoundEffects.playChime();
-                Haptics.light();
-              }}
-              activeOpacity={0.7}
-            >
-              <View style={[styles.settingIconBox, { backgroundColor: 'rgba(139, 92, 246, 0.12)', borderColor: 'rgba(139, 92, 246, 0.3)' }]}>
-                <Ionicons name="volume-high-outline" size={18} color="#8B5CF6" />
-              </View>
-              <View style={styles.settingTextCol}>
-                <Text style={styles.settingTitle}>Efectos de Sonido</Text>
-                <Text style={styles.settingSubtitle}>Acústica táctica en ejercicios</Text>
-              </View>
-              <View style={[styles.statusTogglePill, soundEnabled && styles.statusTogglePillActive]}>
-                <Text style={[styles.statusToggleText, soundEnabled && styles.statusToggleTextActive]}>
-                  {soundEnabled ? 'ACTIVO' : 'OFF'}
-                </Text>
-              </View>
-            </TouchableOpacity>
-
-            {/* Notificaciones Push */}
-            <TouchableOpacity
-              style={styles.settingCardItem}
-              onPress={async () => {
-                Haptics.medium();
-                const granted = await CORTEXNotifications.requestPermissions();
-                if (granted) {
-                  await CORTEXNotifications.scheduleDailyDirectives();
-                  await CORTEXNotifications.sendImmediateNotification(
-                    '⚡ DIRECTIVAS CORTEX VINCULADAS',
-                    'Canal táctico local sincronizado. Recibirás tus misiones y recordatorios.'
-                  );
-                  Alert.alert('Directivas CORTEX', 'Notificaciones del sistema programadas exitosamente.');
-                } else {
-                  Alert.alert('Permiso Requerido', 'Activa las notificaciones en los ajustes de tu dispositivo para recibir las directivas.');
-                }
-              }}
-              activeOpacity={0.7}
-            >
-              <View style={[styles.settingIconBox, { backgroundColor: 'rgba(16, 185, 129, 0.12)', borderColor: 'rgba(16, 185, 129, 0.3)' }]}>
-                <Ionicons name="notifications-outline" size={18} color="#10B981" />
-              </View>
-              <View style={styles.settingTextCol}>
-                <Text style={styles.settingTitle}>Directivas Push</Text>
-                <Text style={styles.settingSubtitle}>Alertas locales en tu teléfono</Text>
-              </View>
-              <Ionicons name="chevron-forward" size={16} color="#64748B" />
-            </TouchableOpacity>
-
-            {/* Actualizaciones del Sistema (GitHub OTA) */}
-            <TouchableOpacity
-              style={styles.settingCardItem}
-              onPress={() => {
-                Haptics.light();
-                checkUpdate(true);
-              }}
-              disabled={isCheckingUpdate}
-              activeOpacity={0.7}
-            >
-              <View style={[styles.settingIconBox, { backgroundColor: 'rgba(251, 101, 20, 0.14)', borderColor: 'rgba(251, 101, 20, 0.35)' }]}>
-                {isCheckingUpdate ? (
-                  <ActivityIndicator size="small" color="#FB6514" />
-                ) : (
-                  <Ionicons name="cloud-download-outline" size={18} color="#FB6514" />
-                )}
-              </View>
-              <View style={styles.settingTextCol}>
-                <Text style={styles.settingTitle}>Actualizaciones del Sistema</Text>
-                <Text style={styles.settingSubtitle}>
-                  {isCheckingUpdate
-                    ? 'Sincronizando con satélite GitHub...'
-                    : `Versión v${currentAppVersion} • Comprobar parches CORTEX`}
-                </Text>
-              </View>
-              <View style={styles.statusPillCyan}>
-                <Text style={styles.statusPillCyanText}>
-                  {isCheckingUpdate ? 'ESCANEANDO' : 'BUSCAR'}
-                </Text>
-              </View>
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        {/* 6. GESTIÓN DEL CAZADOR (Protocolo Renacer) */}
-        <View style={styles.rebirthCard}>
-          <TouchableOpacity
-            style={styles.rebirthBtn}
-            onPress={handleRebirth}
-            disabled={isRebirthing}
-            activeOpacity={0.75}
-          >
-            <View style={styles.rebirthIconBox}>
-              <Ionicons name="refresh-circle-outline" size={22} color="#EF4444" />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.rebirthTitle}>Protocolo Renacer</Text>
-              <Text style={styles.rebirthSubDesc}>Purifica tu avatar y reinicia a Nivel 1 desde cero</Text>
-            </View>
-            <Ionicons name="chevron-forward" size={18} color="#EF4444" />
-          </TouchableOpacity>
-        </View>
           </>
         ) : (
           <>
-            {/* ================= 1. CALIBRACIÓN BIOMÉTRICA SEMANAL ================= */}
+            {/* ================= 1. COMANDANTE DE SOMBRA ACTIVO ================= */}
+            <TouchableOpacity
+              style={styles.shadowCommanderCard}
+              onPress={() => setShowShadowArmyModal(true)}
+              activeOpacity={0.85}
+            >
+              <View style={styles.cyberCardHeader}>
+                <View style={styles.cyberCardTitleRow}>
+                  <View style={[styles.questsTitleIconBox, { backgroundColor: 'rgba(139, 92, 246, 0.18)' }]}>
+                    <Ionicons name="skull" size={17} color={Colors.brand.secondary} />
+                  </View>
+                  <Text style={styles.cyberCardTitle}>Comandante de Sombra</Text>
+                </View>
+                <Text style={styles.shadowManageLink}>Ejército ({soldiers.length}) ›</Text>
+              </View>
+
+              {equippedShadow ? (
+                <View style={styles.shadowEquippedRow}>
+                  <View style={styles.shadowEmojiOrb}>
+                    <Text style={styles.shadowEmojiText}>{equippedShadow.emoji}</Text>
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <View style={styles.shadowNameRow}>
+                      <Text style={styles.shadowName}>{equippedShadow.name}</Text>
+                      <View style={styles.shadowGradePill}>
+                        <Text style={styles.shadowGradeText}>{equippedShadow.grade}</Text>
+                      </View>
+                    </View>
+                    <Text style={styles.shadowTitleSub}>{equippedShadow.shadowTitle}</Text>
+                    <Text style={styles.shadowBuffText}>⚡ {equippedShadow.buffDescription}</Text>
+                  </View>
+                </View>
+              ) : (
+                <Text style={styles.shadowEmptyText}>
+                  {soldiers.length > 0
+                    ? 'No hay sombra equipada. Toca aquí para equipar un comandante y activar su bonificación en combate.'
+                    : 'Derrota Jefes en la pestaña Mazmorras para extraer Sombras con bonificaciones reales de XP, estadísticas o descanso.'}
+                </Text>
+              )}
+            </TouchableOpacity>
+
+            {/* ================= 2. SALUD & BIOMETRÍA CLÍNICA ================= */}
             <View style={styles.cyberCard}>
               <View style={styles.cyberCardHeader}>
                 <View style={styles.cyberCardTitleRow}>
-                  <View style={[styles.questsTitleIconBox, { backgroundColor: 'rgba(251, 101, 20, 0.15)' }]}>
-                    <Ionicons name="scale-outline" size={17} color="#FB6514" />
+                  <View style={[styles.questsTitleIconBox, { backgroundColor: 'rgba(16, 185, 129, 0.15)' }]}>
+                    <Ionicons name="shield-checkmark" size={17} color="#10B981" />
+                  </View>
+                  <Text style={styles.cyberCardTitle}>Salud & Biometría</Text>
+                </View>
+                <TouchableOpacity
+                  onPress={() => {
+                    setEditWeight(String(user?.weight || 70));
+                    setEditHeight(String(user?.height || 175));
+                    setShowBiometricsModal(true);
+                  }}
+                  style={styles.editBioBtn}
+                  activeOpacity={0.8}
+                >
+                  <Ionicons name="create-outline" size={13} color={Colors.brand.primary} />
+                  <Text style={styles.editBioBtnText}>EDITAR</Text>
+                </TouchableOpacity>
+              </View>
+
+              <View style={styles.bioMetricsRow}>
+                <View style={styles.bioMetricCol}>
+                  <Text style={styles.bioMetricLabel}>PESO CORPORAL</Text>
+                  <Text style={styles.bioMetricVal}>{user?.weight || 70} kg</Text>
+                </View>
+                <View style={styles.bioMetricDivider} />
+                <View style={styles.bioMetricCol}>
+                  <Text style={styles.bioMetricLabel}>ESTATURA</Text>
+                  <Text style={styles.bioMetricVal}>{user?.height || 175} cm</Text>
+                </View>
+                <View style={styles.bioMetricDivider} />
+                <View style={styles.bioMetricCol}>
+                  <Text style={styles.bioMetricLabel}>IMC CLÍNICO</Text>
+                  <Text style={[styles.bioMetricVal, { color: bmiData.color }]}>{userBmi}</Text>
+                </View>
+              </View>
+
+              <View style={[styles.bmiNoticeBox, { borderColor: `${bmiData.color}40`, backgroundColor: `${bmiData.color}10` }]}>
+                <Ionicons name="information-circle-outline" size={16} color={bmiData.color} />
+                <Text style={styles.bmiNoticeText}>
+                  <Text style={{ fontFamily: Fonts.bold, color: bmiData.color }}>{bmiData.label}: </Text>
+                  {bmiData.recommendation}
+                </Text>
+              </View>
+
+              <TouchableOpacity
+                style={styles.kneeStatusBanner}
+                onPress={() => router.push('/settings')}
+                activeOpacity={0.8}
+              >
+                <Ionicons
+                  name="shield-checkmark"
+                  size={16}
+                  color={isKneeProtected ? '#10B981' : Colors.text.muted}
+                />
+                <Text style={styles.kneeStatusBannerText}>
+                  Rodillas Seguras: {isKneeProtected ? 'Activo (sin impacto)' : 'Estándar'}
+                </Text>
+                <Text style={styles.kneeStatusLink}>Ajustes ›</Text>
+              </TouchableOpacity>
+            </View>
+
+            {/* ================= 3. CALIBRACIÓN BIOMÉTRICA SEMANAL ================= */}
+            <View style={styles.cyberCard}>
+              <View style={styles.cyberCardHeader}>
+                <View style={styles.cyberCardTitleRow}>
+                  <View style={[styles.questsTitleIconBox, { backgroundColor: 'rgba(0, 229, 255, 0.14)' }]}>
+                    <Ionicons name="scale-outline" size={17} color={Colors.brand.primary} />
                   </View>
                   <Text style={styles.cyberCardTitle}>Calibración Semanal</Text>
                 </View>
@@ -1215,7 +830,7 @@ export default function ProfileScreen() {
                   }}
                   activeOpacity={0.8}
                 >
-                  <Ionicons name="scale" size={13} color="#010101" />
+                  <Ionicons name="scale" size={13} color={Colors.text.inverse} />
                   <Text style={styles.calibrateActionBtnText}>Calibrar</Text>
                 </TouchableOpacity>
               </View>
@@ -1325,7 +940,7 @@ export default function ProfileScreen() {
               {/* Transmisión Táctica de CORTEX */}
               <View style={styles.cortexMotivationalCard}>
                 <View style={styles.cortexMotivationalIconBox}>
-                  <Ionicons name="hardware-chip-outline" size={16} color="#FB6514" />
+                  <Ionicons name="hardware-chip-outline" size={16} color={Colors.brand.primary} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.cortexMotivationalTag}>Transmisión CORTEX</Text>
@@ -1340,7 +955,7 @@ export default function ProfileScreen() {
               </View>
             </View>
 
-            {/* ================= 2. CALCULADORA TÁCTICA DE MACROS Y CALORÍAS ================= */}
+            {/* ================= 4. CALCULADORA TÁCTICA DE MACROS Y CALORÍAS ================= */}
             <MacroCalculatorCard
               weight={currentWeight}
               height={user.height || 175}
@@ -1348,12 +963,12 @@ export default function ProfileScreen() {
               userGoal={user.goals?.[0]}
             />
 
-            {/* ================= 3. ESCALA DE RANGOS DEL SISTEMA ================= */}
+            {/* ================= 5. ESCALA DE RANGOS DEL SISTEMA ================= */}
             <View style={styles.cyberCard}>
               <View style={styles.cyberCardHeader}>
                 <View style={styles.cyberCardTitleRow}>
-                  <View style={[styles.questsTitleIconBox, { backgroundColor: 'rgba(251, 101, 20, 0.15)' }]}>
-                    <Ionicons name="layers-outline" size={17} color="#FB6514" />
+                  <View style={[styles.questsTitleIconBox, { backgroundColor: 'rgba(0, 229, 255, 0.14)' }]}>
+                    <Ionicons name="layers-outline" size={17} color={Colors.brand.primary} />
                   </View>
                   <Text style={styles.cyberCardTitle}>Escala de Rangos del Sistema</Text>
                 </View>
@@ -1401,85 +1016,11 @@ export default function ProfileScreen() {
         <Text style={styles.version}>Level Up System v{currentAppVersion} • Impulsado por CORTEX AI</Text>
       </ScrollView>
 
-      <PlanAlarmModal visible={showAlarmModal} onClose={() => setShowAlarmModal(false)} />
-
       {/* Modal de Calibración de Peso Semanal */}
       <WeeklyWeightModal
         visible={showWeightModal}
         onClose={() => setShowWeightModal(false)}
       />
-
-      {/* Modal de Calibración de Equipamiento */}
-      <Modal
-        visible={showEquipmentModal}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setShowEquipmentModal(false)}
-      >
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalBox}>
-            <View style={styles.modalHeader}>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.modalTitle}>Calibrar Arsenal Táctico</Text>
-                <Text style={styles.modalSubtitle}>
-                  CORTEX adaptará en tiempo real todos los circuitos y misiones según tus implementos.
-                </Text>
-              </View>
-              <TouchableOpacity
-                onPress={() => setShowEquipmentModal(false)}
-                style={styles.modalCloseBtn}
-              >
-                <Ionicons name="close" size={20} color={Colors.text.primary} />
-              </TouchableOpacity>
-            </View>
-
-            <ScrollView style={{ maxHeight: 380 }} showsVerticalScrollIndicator={false}>
-              {EQUIPMENT_OPTIONS.map((item) => {
-                const isSelected = selectedEq.includes(item.id);
-                return (
-                  <TouchableOpacity
-                    key={item.id}
-                    style={[
-                      styles.eqOptionCard,
-                      isSelected && styles.eqOptionCardSelected,
-                    ]}
-                    onPress={() => handleToggleEq(item.id)}
-                    activeOpacity={0.8}
-                  >
-                    <Text style={styles.eqOptionEmoji}>{item.emoji}</Text>
-                    <View style={{ flex: 1 }}>
-                      <Text
-                        style={[
-                          styles.eqOptionLabel,
-                          isSelected && styles.eqOptionLabelSelected,
-                        ]}
-                      >
-                        {item.label}
-                      </Text>
-                      <Text style={styles.eqOptionDesc}>{item.desc}</Text>
-                    </View>
-                    <Ionicons
-                      name={isSelected ? 'checkbox' : 'square-outline'}
-                      size={22}
-                      color={isSelected ? '#FB6514' : Colors.text.muted}
-                    />
-                  </TouchableOpacity>
-                );
-              })}
-            </ScrollView>
-
-            <View style={styles.modalFooter}>
-              <TouchableOpacity
-                style={styles.saveEqBtn}
-                onPress={handleSaveEquipment}
-                activeOpacity={0.85}
-              >
-                <Text style={styles.saveEqBtnText}>GUARDAR CALIBRACIÓN</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
-      </Modal>
 
       {/* Modal de Calibración de Biometría & Salud */}
       <Modal
@@ -1622,7 +1163,7 @@ export default function ProfileScreen() {
                     onPress={handlePickFromGallery}
                     activeOpacity={0.8}
                   >
-                    <Ionicons name="images-outline" size={18} color="#FB6514" />
+                    <Ionicons name="images-outline" size={18} color={Colors.brand.primary} />
                     <Text style={styles.photoActionBtnText}>Galería</Text>
                   </TouchableOpacity>
 
@@ -1631,7 +1172,7 @@ export default function ProfileScreen() {
                     onPress={handleTakePhoto}
                     activeOpacity={0.8}
                   >
-                    <Ionicons name="camera-outline" size={18} color="#FB6514" />
+                    <Ionicons name="camera-outline" size={18} color={Colors.brand.primary} />
                     <Text style={styles.photoActionBtnText}>Cámara</Text>
                   </TouchableOpacity>
 
@@ -1696,7 +1237,7 @@ export default function ProfileScreen() {
                   activeOpacity={0.85}
                 >
                   {isSavingProfile ? (
-                    <ActivityIndicator size="small" color="#010101" />
+                    <ActivityIndicator size="small" color={Colors.text.inverse} />
                   ) : (
                     <Text style={styles.saveEqBtnText}>GUARDAR CAMBIOS</Text>
                   )}
@@ -1732,18 +1273,6 @@ export default function ProfileScreen() {
         onClose={() => setShowShadowArmyModal(false)}
         uid={user?.uid || 'guest'}
       />
-
-      {/* Modal de Gestión y Sincronización Smartwatch */}
-      <SmartwatchSyncModal
-        visible={showSmartwatchModal}
-        onClose={() => setShowSmartwatchModal(false)}
-      />
-
-      {/* Modal de Configuración Clave CORTEX (BYOK) */}
-      <CortexKeyModal
-        visible={showCortexKeyModal}
-        onClose={() => setShowCortexKeyModal(false)}
-      />
     </SafeScreen>
   );
 }
@@ -1754,6 +1283,9 @@ const styles = StyleSheet.create({
 
   // Header del Sistema
   header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     marginBottom: 2,
   },
   headerSystemBadgeRow: {
@@ -1766,13 +1298,12 @@ const styles = StyleSheet.create({
     borderRadius: Radius.full,
     paddingHorizontal: 12,
     paddingVertical: 6,
-    alignSelf: 'flex-start',
   },
   headerLiveDot: {
     width: 7,
     height: 7,
     borderRadius: 3.5,
-    backgroundColor: '#FB6514',
+    backgroundColor: Colors.brand.primary,
   },
   headerSystemTag: {
     color: '#FFFFFF',
@@ -1780,9 +1311,24 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.bold,
   },
   headerRankSubTag: {
-    color: '#FB6514',
+    color: Colors.brand.primary,
     fontSize: 10,
     fontFamily: Fonts.bold,
+  },
+  headerActionsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  headerIconBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    backgroundColor: Colors.bg.deepCard,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 
   // Hero Card del Cazador
@@ -1795,6 +1341,46 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     overflow: 'hidden',
+  },
+  heroXpBox: {
+    width: '100%',
+    gap: 5,
+    marginTop: 6,
+    backgroundColor: Colors.bg.card,
+    borderRadius: Radius.md,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderWidth: 1,
+    borderColor: Colors.borderSubtle,
+  },
+  heroXpHeaderRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  heroXpLabel: {
+    color: Colors.brand.primary,
+    fontSize: 10,
+    fontFamily: Fonts.bold,
+    letterSpacing: 0.6,
+  },
+  heroXpValue: {
+    color: Colors.text.secondary,
+    fontSize: 10.5,
+    fontFamily: Fonts.semibold,
+    fontVariant: ['tabular-nums'],
+  },
+  heroXpTrack: {
+    width: '100%',
+    height: 6,
+    backgroundColor: Colors.bg.elevated,
+    borderRadius: 3,
+    overflow: 'hidden',
+  },
+  heroXpFill: {
+    height: '100%',
+    backgroundColor: Colors.brand.primary,
+    borderRadius: 3,
   },
 
   // Segmented Controller Cazador
@@ -1818,7 +1404,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.full,
   },
   cazadorSegmentBtnActive: {
-    backgroundColor: '#FB6514',
+    backgroundColor: Colors.brand.primary,
   },
   cazadorSegmentBtnText: {
     color: Colors.text.secondary,
@@ -1826,7 +1412,102 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.semibold,
   },
   cazadorSegmentBtnTextActive: {
-    color: '#010101',
+    color: Colors.text.inverse,
+    fontFamily: Fonts.bold,
+  },
+
+  // Comandante de Sombra (Cuerpo & Sombras)
+  shadowCommanderCard: {
+    backgroundColor: Colors.bg.deepCard,
+    borderWidth: 1,
+    borderColor: Colors.borderViolet,
+    borderRadius: Radius.xl,
+    padding: 16,
+    gap: 10,
+  },
+  shadowManageLink: {
+    color: Colors.brand.secondary,
+    fontSize: 12,
+    fontFamily: Fonts.bold,
+  },
+  shadowEquippedRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: 'rgba(139, 92, 246, 0.1)',
+    borderRadius: Radius.lg,
+    padding: 12,
+    borderWidth: 1,
+    borderColor: Colors.borderViolet,
+  },
+  shadowEmojiOrb: {
+    width: 46,
+    height: 46,
+    borderRadius: 14,
+    backgroundColor: 'rgba(139, 92, 246, 0.2)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  shadowEmojiText: {
+    fontSize: 24,
+  },
+  shadowNameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  shadowName: {
+    color: Colors.text.primary,
+    fontSize: 14,
+    fontFamily: Fonts.bold,
+  },
+  shadowGradePill: {
+    backgroundColor: 'rgba(139, 92, 246, 0.25)',
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderRadius: Radius.full,
+  },
+  shadowGradeText: {
+    color: '#C4B5FD',
+    fontSize: 9.5,
+    fontFamily: Fonts.bold,
+  },
+  shadowTitleSub: {
+    color: Colors.text.secondary,
+    fontSize: 11,
+    marginTop: 1,
+  },
+  shadowBuffText: {
+    color: Colors.brand.primary,
+    fontSize: 11.5,
+    fontFamily: Fonts.semibold,
+    marginTop: 3,
+  },
+  shadowEmptyText: {
+    color: Colors.text.secondary,
+    fontSize: 12,
+    lineHeight: 17,
+  },
+  kneeStatusBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: Colors.bg.card,
+    borderRadius: Radius.md,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderWidth: 1,
+    borderColor: Colors.borderSubtle,
+  },
+  kneeStatusBannerText: {
+    flex: 1,
+    color: Colors.text.light,
+    fontSize: 12,
+    fontFamily: Fonts.medium,
+  },
+  kneeStatusLink: {
+    color: Colors.brand.primary,
+    fontSize: 11.5,
     fontFamily: Fonts.bold,
   },
 
@@ -1835,13 +1516,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#FB6514',
+    backgroundColor: Colors.brand.primary,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: Radius.full,
   },
   calibrateActionBtnText: {
-    color: '#010101',
+    color: Colors.text.inverse,
     fontSize: 11.5,
     fontFamily: Fonts.bold,
   },
@@ -1849,22 +1530,22 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: 'rgba(251, 101, 20, 0.12)',
+    backgroundColor: 'rgba(245, 158, 11, 0.12)',
     borderRadius: 16,
     padding: 12,
     borderWidth: 1,
-    borderColor: 'rgba(251, 101, 20, 0.45)',
+    borderColor: 'rgba(245, 158, 11, 0.45)',
   },
   pendingBannerIcon: {
     width: 34,
     height: 34,
     borderRadius: 12,
-    backgroundColor: 'rgba(251, 101, 20, 0.2)',
+    backgroundColor: 'rgba(245, 158, 11, 0.2)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   pendingBannerTitle: {
-    color: '#FB6514',
+    color: Colors.brand.gold,
     fontSize: 11.5,
     fontFamily: Fonts.bold,
   },
@@ -1899,12 +1580,12 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.bold,
   },
   weightMetricUnit: {
-    color: '#FD853A',
+    color: Colors.brand.primary,
     fontSize: 11,
     fontFamily: Fonts.semibold,
   },
   changeGreen: { color: '#10B981' },
-  changeOrange: { color: '#FB6514' },
+  changeOrange: { color: Colors.brand.primary },
   weightMetricDivider: {
     width: 1,
     backgroundColor: Colors.border,
@@ -1952,14 +1633,14 @@ const styles = StyleSheet.create({
     borderRadius: Radius.full,
   },
   historyPillDown: { backgroundColor: 'rgba(16, 185, 129, 0.15)' },
-  historyPillUp: { backgroundColor: 'rgba(251, 101, 20, 0.15)' },
+  historyPillUp: { backgroundColor: 'rgba(0, 229, 255, 0.15)' },
   historyPillText: {
     color: Colors.text.secondary,
     fontSize: 10.5,
     fontFamily: Fonts.bold,
   },
   historyPillTextDown: { color: '#10B981' },
-  historyPillTextUp: { color: '#FB6514' },
+  historyPillTextUp: { color: Colors.brand.primary },
   cortexMotivationalCard: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -1968,19 +1649,19 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 12,
     borderWidth: 1,
-    borderColor: 'rgba(251, 101, 20, 0.35)',
+    borderColor: Colors.borderAccent,
   },
   cortexMotivationalIconBox: {
     width: 30,
     height: 30,
     borderRadius: 10,
-    backgroundColor: 'rgba(251, 101, 20, 0.15)',
+    backgroundColor: 'rgba(0, 229, 255, 0.14)',
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 1,
   },
   cortexMotivationalTag: {
-    color: '#FB6514',
+    color: Colors.brand.primary,
     fontSize: 10.5,
     fontFamily: Fonts.bold,
   },
@@ -2033,20 +1714,20 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: '#FB6514',
+    backgroundColor: Colors.brand.primary,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
-    borderColor: '#010101',
+    borderColor: Colors.bg.primary,
   },
   userNameContainer: { flexDirection: 'row', alignItems: 'center', gap: 6, marginVertical: 2 },
   userName: { color: Colors.text.primary, fontSize: Fonts.sizes['2xl'], fontFamily: Fonts.bold },
   editNamePill: {
     padding: 5,
     borderRadius: 10,
-    backgroundColor: 'rgba(251, 101, 20, 0.14)',
+    backgroundColor: 'rgba(0, 229, 255, 0.14)',
     borderWidth: 1,
-    borderColor: 'rgba(251, 101, 20, 0.35)',
+    borderColor: Colors.borderAccent,
   },
   hunterStatusSubRow: {
     flexDirection: 'row',
@@ -2067,7 +1748,7 @@ const styles = StyleSheet.create({
   hunterCardHeroBtn: {
     backgroundColor: Colors.bg.deepCard,
     borderWidth: 1,
-    borderColor: '#FB6514',
+    borderColor: Colors.borderAccent,
     borderRadius: Radius.xl,
     padding: 14,
     flexDirection: 'row',
@@ -2078,9 +1759,9 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 13,
-    backgroundColor: 'rgba(251, 101, 20, 0.14)',
+    backgroundColor: 'rgba(0, 229, 255, 0.14)',
     borderWidth: 1,
-    borderColor: 'rgba(251, 101, 20, 0.4)',
+    borderColor: Colors.borderAccent,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -2096,13 +1777,13 @@ const styles = StyleSheet.create({
     letterSpacing: 0.4,
   },
   hunterCardRankTag: {
-    backgroundColor: 'rgba(251, 101, 20, 0.16)',
+    backgroundColor: 'rgba(0, 229, 255, 0.16)',
     paddingHorizontal: 7,
     paddingVertical: 2,
     borderRadius: Radius.full,
   },
   hunterCardRankTagText: {
-    color: '#FB6514',
+    color: Colors.brand.primary,
     fontSize: 9.5,
     fontFamily: Fonts.bold,
   },
@@ -2132,7 +1813,7 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(245, 158, 11, 0.45)',
   },
   tacticalTilePurple: {
-    borderColor: 'rgba(253, 133, 58, 0.35)',
+    borderColor: Colors.borderViolet,
   },
   tacticalTileIconBox: {
     width: 34,
@@ -2142,7 +1823,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   tacticalTileTitle: {
-    color: '#FB6514',
+    color: Colors.brand.primary,
     fontSize: 12,
     fontFamily: Fonts.bold,
   },
@@ -2182,9 +1863,9 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 12,
-    backgroundColor: 'rgba(251, 101, 20, 0.14)',
+    backgroundColor: 'rgba(139, 92, 246, 0.15)',
     borderWidth: 1,
-    borderColor: 'rgba(251, 101, 20, 0.4)',
+    borderColor: Colors.borderViolet,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -2200,13 +1881,13 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.bold,
   },
   bossTowerFloorTag: {
-    backgroundColor: 'rgba(251, 101, 20, 0.18)',
+    backgroundColor: 'rgba(139, 92, 246, 0.18)',
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: Radius.full,
   },
   bossTowerFloorTagText: {
-    color: '#FD853A',
+    color: '#C4B5FD',
     fontSize: 9.5,
     fontFamily: Fonts.bold,
   },
@@ -2227,7 +1908,7 @@ const styles = StyleSheet.create({
   },
   bossTowerProgressFill: {
     height: '100%',
-    backgroundColor: '#FB6514',
+    backgroundColor: Colors.brand.secondary,
     borderRadius: 3,
   },
   bossTowerFooterRow: {
@@ -2241,7 +1922,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.medium,
   },
   bossTowerActionText: {
-    color: '#FB6514',
+    color: Colors.brand.primary,
     fontSize: 10.5,
     fontFamily: Fonts.bold,
   },
@@ -2269,7 +1950,7 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 11,
-    backgroundColor: 'rgba(251, 101, 20, 0.14)',
+    backgroundColor: 'rgba(0, 229, 255, 0.14)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -2277,15 +1958,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: 'rgba(251, 101, 20, 0.12)',
+    backgroundColor: 'rgba(0, 229, 255, 0.12)',
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: 'rgba(251, 101, 20, 0.35)',
+    borderColor: Colors.borderAccent,
   },
   editBioBtnText: {
-    color: '#FB6514',
+    color: Colors.brand.primary,
     fontSize: 10.5,
     fontFamily: Fonts.bold,
   },
@@ -2344,15 +2025,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: 'rgba(251, 101, 20, 0.15)',
+    backgroundColor: 'rgba(245, 158, 11, 0.14)',
     borderWidth: 1,
-    borderColor: 'rgba(251, 101, 20, 0.45)',
+    borderColor: 'rgba(245, 158, 11, 0.45)',
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: Radius.full,
   },
   combatPowerText: {
-    color: '#FD853A',
+    color: '#FCD34D',
     fontSize: 10.5,
     fontFamily: Fonts.bold,
   },
@@ -2390,18 +2071,18 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   vitalNameMP: {
-    color: '#FB6514',
+    color: Colors.brand.primary,
     fontSize: 11.5,
     fontFamily: Fonts.bold,
   },
   vitalValueMP: {
-    color: '#FD853A',
+    color: '#7DD3FC',
     fontSize: 11,
     fontFamily: Fonts.bold,
   },
   vitalFillMP: {
     height: '100%',
-    backgroundColor: '#FB6514',
+    backgroundColor: Colors.brand.primary,
     borderRadius: 4,
   },
   vitalNameEXP: {
@@ -2547,8 +2228,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   weekDayPillActive: {
-    backgroundColor: 'rgba(251, 101, 20, 0.16)',
-    borderColor: '#FB6514',
+    backgroundColor: 'rgba(0, 229, 255, 0.16)',
+    borderColor: Colors.brand.primary,
   },
   weekDayPillRest: {
     backgroundColor: Colors.bg.card,
@@ -2559,7 +2240,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.bold,
   },
   weekDayPillLabelActive: {
-    color: '#FB6514',
+    color: Colors.brand.primary,
   },
   weekDayPillLabelRest: {
     color: Colors.text.muted,
@@ -2569,7 +2250,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   weekDayPillStatusActive: {
-    color: '#FB6514',
+    color: Colors.brand.primary,
   },
   weekDayPillStatusRest: {
     color: Colors.text.secondary,
@@ -2583,7 +2264,7 @@ const styles = StyleSheet.create({
     borderTopColor: Colors.borderSubtle,
   },
   scheduleFooterActiveText: {
-    color: '#FD853A',
+    color: Colors.brand.primary,
     fontSize: 11,
     fontFamily: Fonts.bold,
   },
@@ -2618,17 +2299,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: Radius.full,
-    backgroundColor: 'rgba(251, 101, 20, 0.14)',
+    backgroundColor: 'rgba(0, 229, 255, 0.14)',
     borderWidth: 1,
-    borderColor: 'rgba(251, 101, 20, 0.4)',
+    borderColor: Colors.borderAccent,
   },
   calibrarBtnText: {
-    color: '#FB6514',
+    color: Colors.brand.primary,
     fontSize: Fonts.sizes.xs,
     fontFamily: Fonts.bold,
   },
   bodyweightBadgeNote: {
-    color: '#FD853A',
+    color: Colors.brand.primary,
     fontSize: 11,
     marginTop: 10,
     lineHeight: 16,
@@ -2726,15 +2407,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: 'rgba(251, 101, 20, 0.14)',
+    backgroundColor: 'rgba(0, 229, 255, 0.14)',
     borderRadius: Radius.full,
     paddingHorizontal: 9,
     paddingVertical: 3.5,
     borderWidth: 1,
-    borderColor: 'rgba(251, 101, 20, 0.4)',
+    borderColor: Colors.borderAccent,
   },
   statusPillCyanText: {
-    color: '#FB6514',
+    color: Colors.brand.primary,
     fontSize: 10,
     fontFamily: Fonts.bold,
   },
@@ -2747,8 +2428,8 @@ const styles = StyleSheet.create({
     borderColor: Colors.border,
   },
   statusTogglePillActive: {
-    backgroundColor: 'rgba(251, 101, 20, 0.18)',
-    borderColor: '#FB6514',
+    backgroundColor: 'rgba(0, 229, 255, 0.18)',
+    borderColor: Colors.brand.primary,
   },
   statusToggleText: {
     color: Colors.text.muted,
@@ -2756,7 +2437,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.bold,
   },
   statusToggleTextActive: {
-    color: '#FB6514',
+    color: Colors.brand.primary,
   },
   chevron: { color: Colors.text.muted, fontSize: Fonts.sizes.lg },
   signOutBtn: {
@@ -2844,7 +2525,7 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 28,
     padding: 20,
     borderWidth: 1,
-    borderColor: '#FB6514',
+    borderColor: Colors.borderAccent,
     maxHeight: '85%',
   },
   modalHeader: {
@@ -2881,8 +2562,8 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   eqOptionCardSelected: {
-    borderColor: '#FB6514',
-    backgroundColor: 'rgba(251, 101, 20, 0.1)',
+    borderColor: Colors.brand.primary,
+    backgroundColor: 'rgba(0, 229, 255, 0.1)',
   },
   eqOptionEmoji: {
     fontSize: 26,
@@ -2893,7 +2574,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.semibold,
   },
   eqOptionLabelSelected: {
-    color: '#FB6514',
+    color: Colors.brand.primary,
     fontFamily: Fonts.bold,
   },
   eqOptionDesc: {
@@ -2908,13 +2589,13 @@ const styles = StyleSheet.create({
     borderTopColor: Colors.border,
   },
   saveEqBtn: {
-    backgroundColor: '#FB6514',
+    backgroundColor: Colors.brand.primary,
     borderRadius: Radius.full,
     paddingVertical: 14,
     alignItems: 'center',
   },
   saveEqBtnText: {
-    color: '#010101',
+    color: Colors.text.inverse,
     fontFamily: Fonts.bold,
     fontSize: 14,
   },
@@ -2943,7 +2624,7 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 28,
     padding: 20,
     borderWidth: 1,
-    borderColor: '#FB6514',
+    borderColor: Colors.borderAccent,
     maxHeight: '90%',
   },
   avatarPreviewCenter: {
@@ -2951,7 +2632,7 @@ const styles = StyleSheet.create({
     marginVertical: 12,
   },
   avatarPreviewGlow: {
-    shadowColor: '#FB6514',
+    shadowColor: Colors.brand.primary,
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.45,
     shadowRadius: 10,
@@ -2980,7 +2661,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.border,
   },
   photoActionBtnText: {
-    color: '#FB6514',
+    color: Colors.brand.primary,
     fontSize: 12,
     fontFamily: Fonts.semibold,
   },
@@ -3156,7 +2837,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 4,
     borderRadius: Radius.full,
-    color: '#FD853A',
+    color: Colors.brand.primary,
     fontSize: 10.5,
     fontFamily: Fonts.bold,
     borderWidth: 1,

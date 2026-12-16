@@ -1,6 +1,6 @@
 {
   "name": "level-up",
-  "version": "1.0.19",
+  "version": "2.0.0",
   "main": "expo-router/entry",
   "dependencies": {
     "@expo-google-fonts/inter": "^0.4.2",

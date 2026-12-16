@@ -2,11 +2,11 @@
   "expo": {
     "name": "Level Up",
     "slug": "level-up",
-    "version": "1.0.19",
+    "version": "2.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
-    "backgroundColor": "#0B0B0B",
+    "backgroundColor": "#07090F",
     "scheme": "levelup",
     "ios": {
       "supportsTablet": false,
@@ -14,14 +14,14 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#FB6514",
+        "backgroundColor": "#07090F",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.levelup.app",
-      "versionCode": 23,
+      "versionCode": 24,
       "permissions": [
         "android.permission.REQUEST_INSTALL_PACKAGES",
         "android.permission.INTERNET",
@@ -42,7 +42,7 @@
         "expo-notifications",
         {
           "icon": "./assets/icon.png",
-          "color": "#FB6514"
+          "color": "#00E5FF"
         }
       ],
       "expo-status-bar",

@@ -420,7 +420,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.border,
   },
   quickHourBtnActive: {
-    backgroundColor: 'rgba(251, 101, 20, 0.16)',
+    backgroundColor: 'rgba(0, 229, 255, 0.16)',
     borderColor: Colors.brand.primary,
   },
   quickHourText: {
@@ -471,12 +471,12 @@ const styles = StyleSheet.create({
     marginVertical: Spacing.xs,
   },
   testBtn: {
-    backgroundColor: 'rgba(251, 101, 20, 0.14)',
+    backgroundColor: 'rgba(0, 229, 255, 0.14)',
     borderRadius: Radius.full,
     paddingVertical: Spacing.md,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(251, 101, 20, 0.45)',
+    borderColor: Colors.borderAccent,
     marginTop: Spacing.xs,
   },
   testBtnText: {

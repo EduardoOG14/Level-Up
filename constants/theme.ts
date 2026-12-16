@@ -1,46 +1,49 @@
 export const Colors = {
-  // Background (Figma MaxFit Dark Mode: Carbon + Deep Obsidian Layers)
+  // Background (El Sistema: Carbón Profundo + Azul Medianoche)
   bg: {
-    primary: '#0B0B0B',
-    secondary: '#121212',
-    card: '#181818',
-    elevated: '#1F1F1F',
-    deepCard: '#010101',
+    primary: '#07090F',
+    secondary: '#0B0F1A',
+    card: '#0E131F',
+    elevated: '#161D2E',
+    deepCard: '#0B0F1A',
+    glass: 'rgba(14, 19, 31, 0.85)',
   },
-  // Brand (Figma Main Color & Orange/400 Accent)
+  // Brand (Acentos Neón Funcionales Solo Leveling)
   brand: {
-    primary: '#FB6514',    // Figma Main Color / Orange 500
-    secondary: '#FD853A',  // Figma Orange 400
-    accent: '#FB6514',     // Primary CTA / XP / active progress
-    danger: '#EF4444',     // Red alert
-    success: '#10B981',    // Green success
-    info: '#FD853A',       // Highlight orange
+    primary: '#00E5FF',    // Cian Eléctrico: Acciones principales, Sistema, EXP
+    secondary: '#8B5CF6',  // Violeta Índigo: Logros, Jefes, Sombras, Rangos altos
+    accent: '#00E5FF',     // CTA principal y progreso activo
+    danger: '#EF4444',     // Rojo Carmesí: Penalizaciones, Racha en peligro, Red Gate
+    success: '#10B981',    // Esmeralda: Completado, Descanso protegido, Rodillas Seguras
+    gold: '#F59E0B',       // Dorado: Level-Up, Recompensas, Cofre, Rango S+
+    info: '#38BDF8',       // Telemetría / Datos biométricos
   },
-  // Rank colors (Preserving semantic progression tiers)
+  // Rank colors (Progresión E -> SSS)
   ranks: {
-    E: '#98A2B3',   // Gray 400
-    D: '#78716C',   // Bronze
-    C: '#D1D5DB',   // Silver
-    B: '#FD853A',   // Orange 400
-    A: '#10B981',   // Emerald
-    S: '#FB6514',   // Blaze Orange
-    SS: '#F59E0B',  // Gold
-    SSS: '#FF5A00', // Monarch Flame
+    E: '#94A3B8',   // Acero
+    D: '#A8A29E',   // Bronce
+    C: '#CBD5E1',   // Plata
+    B: '#00E5FF',   // Cian Sistema
+    A: '#8B5CF6',   // Violeta Monarca
+    S: '#F59E0B',   // Dorado Legendario
+    SS: '#EF4444',  // Carmesí Mítico
+    SSS: '#FBBF24', // Llama Dorada Suprema
   },
-  // Text
+  // Text (Jerarquía WCAG AA legible sobre #07090F / #0E131F)
   text: {
-    primary: '#FFFFFF',
-    secondary: '#A6AFBE',  // High-readability secondary copy
-    muted: '#8892A2',      // Accessible subtle copy (>= 5:1 on #181818)
-    light: '#F2F2F2',      // Figma Gray 6
-    inverse: '#010101',    // Text on orange/light buttons
+    primary: '#F8FAFC',
+    secondary: '#CBD5E1',
+    muted: '#94A3B8',
+    light: '#F1F5F9',
+    inverse: '#040711',    // Alto contraste sobre botones #00E5FF / #F59E0B
   },
-  // UI
-  border: '#2A2A2E',
-  borderSubtle: '#222226',
-  borderAccent: '#FB6514',
-  lineIcon: '#33363F',
-  overlay: 'rgba(0,0,0,0.78)',
+  // UI (Bordes finos luminosos controlados)
+  border: 'rgba(148, 163, 184, 0.16)',
+  borderSubtle: 'rgba(148, 163, 184, 0.10)',
+  borderAccent: 'rgba(0, 229, 255, 0.35)',
+  borderViolet: 'rgba(139, 92, 246, 0.38)',
+  lineIcon: '#2A344A',
+  overlay: 'rgba(4, 7, 15, 0.86)',
 };
 
 export const Fonts = {

@@ -10,12 +10,12 @@ export interface PresetAvatar {
 }
 
 export const PRESET_AVATARS: PresetAvatar[] = [
-  { id: 'shadow_hunter', label: 'Sombra', emoji: '⚔️', color: '#FB6514' },
-  { id: 'lightning_hunter', label: 'Rayo', emoji: '⚡', color: '#FD853A' },
+  { id: 'shadow_hunter', label: 'Sombra', emoji: '⚔️', color: '#8B5CF6' },
+  { id: 'lightning_hunter', label: 'Rayo', emoji: '⚡', color: '#00E5FF' },
   { id: 'titan_warrior', label: 'Titán', emoji: '🛡️', color: '#F59E0B' },
   { id: 'fire_dragon', label: 'Dragón', emoji: '🐉', color: '#EF4444' },
   { id: 'cortex_cyborg', label: 'Cortex', emoji: '🤖', color: '#10B981' },
-  { id: 'lone_wolf', label: 'Lobo', emoji: '🐺', color: '#98A2B3' },
+  { id: 'lone_wolf', label: 'Lobo', emoji: '🐺', color: '#CBD5E1' },
 ];
 
 export function renderAvatarContent(avatar?: string, name?: string, size: number = 80) {

@@ -222,7 +222,7 @@ export default function TutorScreen() {
           <Ionicons
             name={isUnlimited ? 'key' : 'flash'}
             size={12}
-            color={isUnlimited ? '#F59E0B' : '#FB6514'}
+            color={isUnlimited ? '#F59E0B' : Colors.brand.primary}
           />
           <Text style={isUnlimited ? styles.manaBadgeUnlimitedText : styles.manaBadgeStandardText}>
             {isUnlimited ? 'ILIMITADO' : `${dailyManaRemaining}/5 MANÁ`}
@@ -252,7 +252,7 @@ export default function TutorScreen() {
                 <Text style={[styles.bubbleText, msg.role === 'user' && styles.userText]}>
                   {msg.content}
                 </Text>
-                <Text style={styles.bubbleTime}>{formatTime(msg.timestamp)}</Text>
+                <Text style={[styles.bubbleTime, msg.role === 'user' && styles.userTimeText]}>{formatTime(msg.timestamp)}</Text>
               </View>
             </View>
           ))}
@@ -262,7 +262,7 @@ export default function TutorScreen() {
                 <CortexAvatar size="sm" showPulse={true} />
               </View>
               <View style={[styles.bubbleContent, styles.cortexContent]}>
-                <ActivityIndicator size="small" color="#FB6514" />
+                <ActivityIndicator size="small" color={Colors.brand.primary} />
                 <Text style={styles.typingText}>CORTEX procesando telemetría neural...</Text>
               </View>
             </View>
@@ -348,15 +348,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: 'rgba(251, 101, 20, 0.12)',
+    backgroundColor: 'rgba(0, 229, 255, 0.12)',
     borderWidth: 1,
-    borderColor: 'rgba(251, 101, 20, 0.45)',
+    borderColor: Colors.borderAccent,
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: Radius.full,
   },
   manaBadgeStandardText: {
-    color: '#FB6514',
+    color: Colors.brand.primary,
     fontSize: 10,
     fontFamily: Fonts.bold,
     letterSpacing: 0.6,
@@ -407,7 +407,7 @@ const styles = StyleSheet.create({
     gap: 5,
   },
   userContent: {
-    backgroundColor: '#FB6514',
+    backgroundColor: Colors.brand.primary,
     borderBottomRightRadius: 4,
   },
   cortexContent: {
@@ -417,9 +417,10 @@ const styles = StyleSheet.create({
     borderColor: Colors.border,
   },
   bubbleText: { color: '#FFFFFF', fontSize: 13.5, lineHeight: 21, fontFamily: Fonts.regular },
-  userText: { color: '#010101', fontFamily: Fonts.medium },
+  userText: { color: Colors.text.inverse, fontFamily: Fonts.medium },
   bubbleTime: { color: 'rgba(255,255,255,0.55)', fontSize: 10, alignSelf: 'flex-end' },
-  typingText: { color: '#FB6514', fontSize: 11.5, fontStyle: 'italic', marginLeft: Spacing.xs },
+  userTimeText: { color: 'rgba(4, 7, 17, 0.65)' },
+  typingText: { color: Colors.brand.primary, fontSize: 11.5, fontStyle: 'italic', marginLeft: Spacing.xs },
   quickActions: { maxHeight: 44, marginBottom: Spacing.sm },
   quickBtn: {
     backgroundColor: Colors.bg.deepCard,
@@ -427,9 +428,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.base,
     paddingVertical: Spacing.xs + 2,
     borderWidth: 1,
-    borderColor: 'rgba(251, 101, 20, 0.45)',
+    borderColor: Colors.borderAccent,
   },
-  quickBtnText: { color: '#FD853A', fontSize: 11.5, fontFamily: Fonts.bold },
+  quickBtnText: { color: Colors.brand.primary, fontSize: 11.5, fontFamily: Fonts.bold },
   inputArea: {
     flexDirection: 'row',
     alignItems: 'flex-end',
@@ -455,7 +456,7 @@ const styles = StyleSheet.create({
     width: 46,
     height: 46,
     borderRadius: Radius.full,
-    backgroundColor: '#FB6514',
+    backgroundColor: Colors.brand.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },

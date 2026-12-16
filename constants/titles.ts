@@ -40,7 +40,7 @@ export const HUNTER_TITLES: HunterTitle[] = [
     id: 'perfect_discipline',
     name: 'Señor de la Disciplina',
     badgeEmoji: '⚡',
-    color: '#FB6514',
+    color: '#00E5FF',
     lore: 'La motivación es efímera, pero su constancia es inquebrantable. Cumplió todas las directivas diarias durante la semana.',
     criteriaLabel: 'Conquistar las directivas diarias 5 o más días en la semana',
     priority: 60,

@@ -196,7 +196,8 @@ export default function HomeScreen() {
   const [showDailyChestModal, setShowDailyChestModal] = useState(false);
   const [isDailyChestClaimedToday, setIsDailyChestClaimedToday] = useState(false);
   const [showTodayPlanModal, setShowTodayPlanModal] = useState(false);
-  const [isSoundMuted, setIsSoundMuted] = useState(!SoundEffects.getIsEnabled());
+  const [todayCircuitAutoStart, setTodayCircuitAutoStart] = useState(true);
+  const [activeQuestCircuit, setActiveQuestCircuit] = useState<{ questId: string; data: CustomCircuitData } | null>(null);
   const [cortexTip, setCortexTip] = useState<string>(
     'Controla la cadencia excéntrica en cada repetición para potenciar la hipertrofia y la fortaleza neural. ⚡'
   );
@@ -241,17 +242,12 @@ export default function HomeScreen() {
   );
 
   useEffect(() => {
-    // Al abrir el inicio, la burbuja de CORTEX aparece por unos segundos y luego se oculta
-    const launchTimer = setTimeout(() => {
-      triggerCortexBubble(7500);
-    }, 600);
     return () => {
-      clearTimeout(launchTimer);
       if (bubbleTimerRef.current) {
         clearTimeout(bubbleTimerRef.current);
       }
     };
-  }, [triggerCortexBubble]);
+  }, []);
 
   const checkDailyChestStatus = useCallback(async () => {
     try {
@@ -274,7 +270,6 @@ export default function HomeScreen() {
     useCallback(() => {
       refreshStreakStatus();
       checkDailyChestStatus();
-      setIsSoundMuted(!SoundEffects.getIsEnabled());
       if (user) {
         usePlanStore.getState().syncCortexDailyDirective(user);
       }
@@ -310,7 +305,7 @@ export default function HomeScreen() {
 
   const borderPulse = pulseAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: ['rgba(251, 101, 20, 0.25)', 'rgba(251, 101, 20, 0.65)'],
+    outputRange: ['rgba(0, 229, 255, 0.25)', 'rgba(0, 229, 255, 0.65)'],
   });
 
   const {
@@ -713,6 +708,34 @@ export default function HomeScreen() {
     setShowAdaptedCircuitModal(true);
   };
 
+  const handleLaunchQuestPlayer = (quest: Quest) => {
+    const parsedReps = parseInt((quest.reps || '12').match(/\d+/)?.[0] || '12', 10);
+    const key = quest.exerciseKey || 'pushups';
+    const guide = resolveExerciseGuide(key);
+    const circuitData: CustomCircuitData = {
+      title: quest.exerciseName || quest.title.replace(/^Misión \d+:\s*/, ''),
+      subtitle: 'Misión Diaria del Sistema',
+      duration: 6,
+      xpReward: quest.xpReward,
+      emoji: quest.icon || '⚔️',
+      circuit: [
+        {
+          id: quest.id,
+          name: quest.exerciseName || guide.name || quest.title,
+          targetCount: Number.isFinite(parsedReps) && parsedReps > 0 ? parsedReps : 12,
+          repsLabel: quest.reps || '12 reps',
+          imageKey: key,
+          muscles: quest.targetMuscles || guide.muscles || ['Cuerpo Completo'],
+          sets: quest.sets || 3,
+          restTimeSeconds: 20,
+          xpReward: quest.xpReward,
+        },
+      ],
+    };
+    Haptics.medium();
+    setActiveQuestCircuit({ questId: quest.id, data: circuitData });
+  };
+
   const handleCompleteAdaptedCircuit = async (_dayNumber: number, xpReward: number) => {
     setShowAdaptedCircuitModal(false);
     if (xpReward > 0 && user?.uid) {
@@ -772,7 +795,7 @@ export default function HomeScreen() {
             <Text style={styles.systemBadgeTag}>Estado del Cazador</Text>
           </View>
 
-          {/* Acciones Rápidas del Cazador: CORTEX Bubble, Cofre Diario y Audio Mute */}
+          {/* Acciones Rápidas del Cazador: CORTEX Bubble y Cofre Diario */}
           <View style={styles.systemHeaderActions}>
             <TouchableOpacity
               style={[
@@ -792,7 +815,7 @@ export default function HomeScreen() {
               <Ionicons
                 name="chatbubble-ellipses"
                 size={13}
-                color={showCortexBubble ? '#010101' : '#FB6514'}
+                color={showCortexBubble ? Colors.text.inverse : Colors.brand.primary}
               />
               <Text
                 style={[
@@ -821,22 +844,6 @@ export default function HomeScreen() {
               <Text style={styles.systemChestBtnText}>
                 {isDailyChestClaimedToday ? 'Reclamado' : 'Cofre'}
               </Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={styles.systemAudioToggleBtn}
-              onPress={async () => {
-                const next = await SoundEffects.toggleEnabled();
-                setIsSoundMuted(!next);
-                Haptics.light();
-              }}
-              activeOpacity={0.75}
-            >
-              <Ionicons
-                name={isSoundMuted ? 'volume-mute' : 'volume-high'}
-                size={15}
-                color={isSoundMuted ? '#6F6F6F' : '#FB6514'}
-              />
             </TouchableOpacity>
           </View>
         </View>
@@ -899,13 +906,20 @@ export default function HomeScreen() {
           </View>
         )}
 
-        {/* 3. DIRECTIVA HERO DE HOY: 1-TOQUE PARA ACCIÓN (Don't Make Me Think) */}
+        {/* 3. DIRECTIVA HERO DE HOY: 1-TOQUE DIRECTO (Don't Make Me Think) */}
         <TodayWorkoutCard
           activePlan={currentActivePlan || null}
           activePlanDay={activeDayNumber}
           isCompletedToday={streakStatus?.isRoutineCompleted ?? false}
           completedTitle={streakStatus?.completedRoutineTitle}
-          onStartTodayWorkout={() => setShowTodayPlanModal(true)}
+          onStartTodayWorkout={() => {
+            setTodayCircuitAutoStart(true);
+            setShowTodayPlanModal(true);
+          }}
+          onPreviewWorkout={() => {
+            setTodayCircuitAutoStart(false);
+            setShowTodayPlanModal(true);
+          }}
           onExplorePlans={() => router.push('/(tabs)/workouts')}
         />
 
@@ -923,6 +937,7 @@ export default function HomeScreen() {
           onPressQuests={() => {}}
           onPressRoutine={() => {
             if (currentActivePlan) {
+              setTodayCircuitAutoStart(true);
               setShowTodayPlanModal(true);
             } else {
               router.push('/(tabs)/workouts');
@@ -955,7 +970,7 @@ export default function HomeScreen() {
           <View style={styles.questsHeader}>
             <View style={styles.questsTitleWrapper}>
               <View style={styles.questsTitleIconBox}>
-                <Ionicons name="shield-checkmark" size={18} color="#FB6514" />
+                <Ionicons name="shield-checkmark" size={18} color={Colors.brand.primary} />
               </View>
               <Text style={styles.questsTitle}>Misiones Diarias</Text>
               <View
@@ -1011,7 +1026,7 @@ export default function HomeScreen() {
           {/* Lista de Misiones */}
           {loadingQuests ? (
             <View style={styles.questsLoadingBox}>
-              <ActivityIndicator color="#FB6514" size="small" />
+              <ActivityIndicator color={Colors.brand.primary} size="small" />
               <Text style={styles.questsLoadingText}>Sincronizando directivas con CORTEX...</Text>
             </View>
           ) : (
@@ -1037,7 +1052,7 @@ export default function HomeScreen() {
                       ]}
                     >
                       {quest.completed ? (
-                        <Ionicons name="checkmark" size={18} color="#010101" />
+                        <Ionicons name="checkmark" size={18} color={Colors.text.inverse} />
                       ) : (
                         <View style={styles.questCheckInnerRing} />
                       )}
@@ -1078,24 +1093,24 @@ export default function HomeScreen() {
                           quest.completed && styles.questRewardPillTextDone,
                         ]}
                       >
-                        {quest.completed ? `✓ +${quest.xpReward} XP` : `+${quest.xpReward} XP`}
+                        {quest.completed ? `✓ +${quest.xpReward}` : `+${quest.xpReward} XP`}
                       </Text>
                     </View>
 
-                    {/* Botón Táctico para Abrir Guía 3D y Entrenador */}
+                    {/* Botón Directo al Reproductor Unificado + Info con Pulsación Larga */}
                     <TouchableOpacity
-                      style={styles.questInfoBtn}
+                      style={[styles.questPlayBtn, quest.completed && styles.questPlayBtnDone]}
                       onPress={(e) => {
                         e.stopPropagation?.();
-                        setSelectedQuest(quest);
+                        handleLaunchQuestPlayer(quest);
                       }}
-                      hitSlop={{ top: 12, bottom: 12, left: 8, right: 8 }}
-                      activeOpacity={0.65}
+                      hitSlop={{ top: 10, bottom: 10, left: 6, right: 6 }}
+                      activeOpacity={0.7}
                     >
                       <Ionicons
-                        name="information-circle-outline"
-                        size={20}
-                        color={quest.completed ? '#6F6F6F' : '#FB6514'}
+                        name={quest.completed ? 'refresh' : 'play'}
+                        size={14}
+                        color={quest.completed ? '#10B981' : Colors.text.inverse}
                       />
                     </TouchableOpacity>
                   </TouchableOpacity>
@@ -1126,7 +1141,7 @@ export default function HomeScreen() {
           >
             <View style={styles.telemetryCardTop}>
               <View style={styles.telemetryIconContainerWater}>
-                <Ionicons name="water" size={18} color="#FB6514" />
+                <Ionicons name="water" size={18} color={Colors.brand.primary} />
               </View>
               <View style={styles.telemetryTagWater}>
                 <Text style={styles.telemetryTagWaterText}>{waterProgress}%</Text>
@@ -1156,7 +1171,7 @@ export default function HomeScreen() {
                 }}
                 activeOpacity={0.7}
               >
-                <Ionicons name="water-outline" size={12} color="#FB6514" />
+                <Ionicons name="water-outline" size={12} color={Colors.brand.primary} />
                 <Text style={styles.hydrationChipText}>+250 ml</Text>
               </TouchableOpacity>
 
@@ -1170,7 +1185,7 @@ export default function HomeScreen() {
                 }}
                 activeOpacity={0.7}
               >
-                <Ionicons name="flask-outline" size={12} color="#FB6514" />
+                <Ionicons name="flask-outline" size={12} color={Colors.brand.primary} />
                 <Text style={styles.hydrationChipText}>+500 ml</Text>
               </TouchableOpacity>
             </View>
@@ -1300,7 +1315,7 @@ export default function HomeScreen() {
 
               {/* Footer con llamada a la acción */}
               <View style={styles.floatingBubbleFooter}>
-                <Ionicons name="chatbubbles-outline" size={12} color="#FB6514" />
+                <Ionicons name="chatbubbles-outline" size={12} color={Colors.brand.primary} />
                 <Text style={styles.floatingBubbleHint}>Toca para abrir Tutor ›</Text>
               </View>
             </TouchableOpacity>
@@ -1308,7 +1323,7 @@ export default function HomeScreen() {
         </Animated.View>
       )}
 
-      {/* Ventana Táctica de Misión Diaria */}
+      {/* Ventana Táctica de Misión Diaria (Pulsación larga o guía técnica) */}
       {selectedQuest && (
         <QuestDetailModal
           quest={selectedQuest}
@@ -1317,6 +1332,24 @@ export default function HomeScreen() {
           onComplete={handleCompleteQuest}
         />
       )}
+
+      {/* Reproductor Unificado para Misión Individual */}
+      <PlanCircuitModal
+        visible={!!activeQuestCircuit}
+        customCircuit={activeQuestCircuit?.data || null}
+        autoStart={true}
+        onClose={() => setActiveQuestCircuit(null)}
+        onCompleteDay={async () => {
+          const targetId = activeQuestCircuit?.questId;
+          setActiveQuestCircuit(null);
+          if (targetId) {
+            const q = quests.find((item) => item.id === targetId);
+            if (q && !q.completed) {
+              await handleToggleQuest(targetId);
+            }
+          }
+        }}
+      />
 
       {/* Modal de Felicitación al Completar las 5 Misiones */}
       <DailyCompletionModal
@@ -1343,7 +1376,7 @@ export default function HomeScreen() {
       <PlanCircuitModal
         visible={showAdaptedCircuitModal}
         customCircuit={smartwatchCircuitData}
-        autoStart={false}
+        autoStart={true}
         onClose={() => setShowAdaptedCircuitModal(false)}
         onCompleteDay={handleCompleteAdaptedCircuit}
       />
@@ -1353,7 +1386,7 @@ export default function HomeScreen() {
         visible={showTodayPlanModal}
         plan={currentActivePlan || null}
         dayNumber={activeDayNumber}
-        autoStart={false}
+        autoStart={todayCircuitAutoStart}
         onClose={() => setShowTodayPlanModal(false)}
         onCompleteDay={async (dayNum, xpReward) => {
           setShowTodayPlanModal(false);
@@ -1409,23 +1442,23 @@ const styles = StyleSheet.create({
     gap: 4,
     backgroundColor: Colors.bg.deepCard,
     borderWidth: 1,
-    borderColor: 'rgba(251, 101, 20, 0.45)',
+    borderColor: Colors.borderAccent,
     borderRadius: Radius.full,
     paddingHorizontal: 10,
     paddingVertical: 5,
   },
   systemCortexBtnActive: {
-    backgroundColor: '#FB6514',
-    borderColor: '#FB6514',
+    backgroundColor: Colors.brand.primary,
+    borderColor: Colors.brand.primary,
   },
   systemCortexBtnText: {
-    color: '#FB6514',
+    color: Colors.brand.primary,
     fontSize: 10.5,
     fontFamily: Fonts.bold,
     letterSpacing: 0.3,
   },
   systemCortexBtnTextActive: {
-    color: '#010101',
+    color: Colors.text.inverse,
   },
   systemChestBtn: {
     flexDirection: 'row',
@@ -1433,7 +1466,7 @@ const styles = StyleSheet.create({
     gap: 4,
     backgroundColor: Colors.bg.deepCard,
     borderWidth: 1,
-    borderColor: 'rgba(251, 101, 20, 0.4)',
+    borderColor: 'rgba(245, 158, 11, 0.45)',
     borderRadius: Radius.full,
     paddingHorizontal: 10,
     paddingVertical: 5,
@@ -1445,19 +1478,10 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   systemChestBtnText: {
-    color: '#FD853A',
+    color: Colors.brand.gold,
     fontSize: 10.5,
     fontFamily: Fonts.bold,
     letterSpacing: 0.3,
-  },
-  systemAudioToggleBtn: {
-    backgroundColor: Colors.bg.deepCard,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: Radius.full,
-    padding: 6,
-    justifyContent: 'center',
-    alignItems: 'center',
   },
   hydrationChipsRow: {
     flexDirection: 'row',
@@ -1470,14 +1494,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 4,
-    backgroundColor: 'rgba(251, 101, 20, 0.1)',
+    backgroundColor: 'rgba(0, 229, 255, 0.1)',
     borderWidth: 1,
-    borderColor: 'rgba(251, 101, 20, 0.35)',
+    borderColor: Colors.borderAccent,
     borderRadius: Radius.full,
     paddingVertical: 5,
   },
   hydrationChipText: {
-    color: '#FD853A',
+    color: Colors.brand.primary,
     fontSize: 10.5,
     fontFamily: Fonts.bold,
   },
@@ -1497,7 +1521,7 @@ const styles = StyleSheet.create({
     width: 7,
     height: 7,
     borderRadius: 3.5,
-    backgroundColor: '#FB6514',
+    backgroundColor: Colors.brand.primary,
   },
   systemBadgeTag: {
     color: '#FFFFFF',
@@ -1510,14 +1534,14 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.medium,
   },
 
-  // 1. HERO HUD DEL CAZADOR (Estilo Tarjeta #010101 Figma)
+  // 1. HERO HUD DEL CAZADOR (El Sistema)
   heroCard: {
     backgroundColor: Colors.bg.deepCard,
     borderRadius: Radius.xl,
     paddingHorizontal: 16,
     paddingVertical: 14,
     borderWidth: 1.2,
-    borderColor: 'rgba(251, 101, 20, 0.35)',
+    borderColor: Colors.borderAccent,
   },
   heroTopRow: {
     flexDirection: 'row',
@@ -1537,15 +1561,15 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: -4,
     right: -4,
-    backgroundColor: '#FB6514',
+    backgroundColor: Colors.brand.primary,
     borderRadius: 12,
     paddingHorizontal: 7,
     paddingVertical: 2,
     borderWidth: 2,
-    borderColor: '#010101',
+    borderColor: Colors.bg.primary,
   },
   avatarLevelText: {
-    color: '#010101',
+    color: Colors.text.inverse,
     fontSize: 11,
     fontFamily: Fonts.extrabold,
   },
@@ -1590,15 +1614,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: 'rgba(251, 101, 20, 0.14)',
+    backgroundColor: 'rgba(0, 229, 255, 0.14)',
     borderRadius: Radius.full,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderWidth: 1,
-    borderColor: 'rgba(251, 101, 20, 0.45)',
+    borderColor: Colors.borderAccent,
   },
   streakIcon: { fontSize: 15 },
-  streakCount: { color: '#FB6514', fontSize: 15, fontFamily: Fonts.bold },
+  streakCount: { color: Colors.brand.primary, fontSize: 15, fontFamily: Fonts.bold },
   streakUnit: { color: Colors.text.secondary, fontSize: 11, fontFamily: Fonts.medium },
 
   // Barra XP
@@ -1622,7 +1646,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.semibold,
   },
   xpPointsValue: {
-    color: '#FB6514',
+    color: Colors.brand.primary,
     fontSize: 12.5,
     fontFamily: Fonts.bold,
   },
@@ -1634,7 +1658,7 @@ const styles = StyleSheet.create({
   },
   xpFill: {
     height: '100%',
-    backgroundColor: '#FB6514',
+    backgroundColor: Colors.brand.primary,
     borderRadius: 4,
   },
 
@@ -1707,7 +1731,7 @@ const styles = StyleSheet.create({
     lineHeight: 15,
   },
 
-  // 3. BURBUJA FLOTANTE TÁCTICA CORTEX (Estilo FAQ Card Borde Naranja Figma)
+  // 3. BURBUJA FLOTANTE TÁCTICA CORTEX
   floatingCortexBubble: {
     position: 'absolute',
     top: 50,
@@ -1726,24 +1750,24 @@ const styles = StyleSheet.create({
     right: 36,
     width: 12,
     height: 12,
-    backgroundColor: '#010101',
+    backgroundColor: Colors.bg.deepCard,
     borderTopWidth: 1.5,
     borderLeftWidth: 1.5,
-    borderColor: '#FB6514',
+    borderColor: Colors.brand.primary,
     transform: [{ rotate: '45deg' }],
     zIndex: 10,
   },
   floatingBubbleCard: {
-    backgroundColor: '#010101',
+    backgroundColor: Colors.bg.deepCard,
     borderRadius: 20,
     borderTopRightRadius: 4,
     borderWidth: 1.5,
-    borderColor: '#FB6514',
+    borderColor: Colors.brand.primary,
     paddingHorizontal: 14,
     paddingVertical: 12,
-    shadowColor: '#FB6514',
+    shadowColor: Colors.brand.primary,
     shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.25,
+    shadowOpacity: 0.28,
     shadowRadius: 12,
     gap: 6,
   },
@@ -1761,10 +1785,10 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#FB6514',
+    backgroundColor: Colors.brand.primary,
   },
   floatingBubbleTitle: {
-    color: '#FB6514',
+    color: Colors.brand.primary,
     fontSize: 10.5,
     fontFamily: Fonts.bold,
     letterSpacing: 0.6,
@@ -1792,7 +1816,7 @@ const styles = StyleSheet.create({
     borderTopColor: Colors.borderSubtle,
   },
   floatingBubbleHint: {
-    color: '#FD853A',
+    color: Colors.brand.primary,
     fontSize: 10,
     fontFamily: Fonts.semibold,
   },
@@ -1820,7 +1844,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 12,
-    backgroundColor: 'rgba(251, 101, 20, 0.14)',
+    backgroundColor: 'rgba(0, 229, 255, 0.14)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1833,13 +1857,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   telemetryTagWater: {
-    backgroundColor: 'rgba(251, 101, 20, 0.16)',
+    backgroundColor: 'rgba(0, 229, 255, 0.16)',
     borderRadius: Radius.full,
     paddingHorizontal: 8,
     paddingVertical: 2.5,
   },
   telemetryTagWaterText: {
-    color: '#FB6514',
+    color: Colors.brand.primary,
     fontSize: 11.5,
     fontFamily: Fonts.bold,
   },
@@ -1900,7 +1924,7 @@ const styles = StyleSheet.create({
   },
   telemetryProgressBarFillWater: {
     height: '100%',
-    backgroundColor: '#FB6514',
+    backgroundColor: Colors.brand.primary,
     borderRadius: 3,
   },
   telemetryProgressBarFillWatch: {
@@ -1919,12 +1943,12 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   telemetryActionBtnText: {
-    color: '#FD853A',
+    color: Colors.brand.primary,
     fontSize: 11,
     fontFamily: Fonts.semibold,
   },
 
-  // 5. PROTOCOLO DE MISIONES DIARIAS (Contenedor #181818 + Tiles #010101)
+  // 5. PROTOCOLO DE MISIONES DIARIAS
   questsCard: {
     backgroundColor: Colors.bg.card,
     borderRadius: Radius.xl,
@@ -1947,7 +1971,7 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 11,
-    backgroundColor: 'rgba(251, 101, 20, 0.14)',
+    backgroundColor: 'rgba(0, 229, 255, 0.14)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1957,19 +1981,19 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.bold,
   },
   questProgressBadge: {
-    backgroundColor: 'rgba(251, 101, 20, 0.14)',
+    backgroundColor: 'rgba(0, 229, 255, 0.14)',
     paddingHorizontal: 9,
     paddingVertical: 3,
     borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: 'rgba(251, 101, 20, 0.4)',
+    borderColor: Colors.borderAccent,
   },
   questProgressBadgeComplete: {
     backgroundColor: 'rgba(16, 185, 129, 0.15)',
     borderColor: 'rgba(16, 185, 129, 0.5)',
   },
   questProgressText: {
-    color: '#FB6514',
+    color: Colors.brand.primary,
     fontSize: 11,
     fontFamily: Fonts.bold,
   },
@@ -1977,19 +2001,19 @@ const styles = StyleSheet.create({
     color: '#10B981',
   },
   bonusBadge: {
-    backgroundColor: 'rgba(251, 101, 20, 0.12)',
+    backgroundColor: 'rgba(245, 158, 11, 0.12)',
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: 'rgba(251, 101, 20, 0.4)',
+    borderColor: 'rgba(245, 158, 11, 0.45)',
   },
   bonusBadgeClaimed: {
     backgroundColor: 'rgba(16, 185, 129, 0.15)',
     borderColor: 'rgba(16, 185, 129, 0.5)',
   },
   bonusBadgeText: {
-    color: '#FD853A',
+    color: Colors.brand.gold,
     fontSize: 11,
     fontFamily: Fonts.bold,
   },
@@ -2009,7 +2033,7 @@ const styles = StyleSheet.create({
     borderRadius: 2.5,
   },
   progressSegmentDone: {
-    backgroundColor: '#FB6514',
+    backgroundColor: Colors.brand.primary,
   },
   questsLoadingBox: {
     paddingVertical: 24,
@@ -2043,7 +2067,7 @@ const styles = StyleSheet.create({
     height: 30,
     borderRadius: 15,
     borderWidth: 2,
-    borderColor: '#FB6514',
+    borderColor: Colors.brand.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -2055,7 +2079,7 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: 'rgba(251, 101, 20, 0.55)',
+    backgroundColor: 'rgba(0, 229, 255, 0.55)',
   },
   questContent: {
     flex: 1,
@@ -2092,28 +2116,36 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   questRewardPill: {
-    backgroundColor: 'rgba(251, 101, 20, 0.12)',
+    backgroundColor: 'rgba(0, 229, 255, 0.12)',
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: 'rgba(251, 101, 20, 0.35)',
+    borderColor: Colors.borderAccent,
   },
   questRewardPillDone: {
     backgroundColor: 'rgba(16, 185, 129, 0.12)',
     borderColor: 'rgba(16, 185, 129, 0.3)',
   },
   questRewardPillText: {
-    color: '#FD853A',
+    color: Colors.brand.primary,
     fontSize: 10.5,
     fontFamily: Fonts.bold,
   },
   questRewardPillTextDone: {
     color: '#10B981',
   },
-  questInfoBtn: {
-    padding: 4,
+  questPlayBtn: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: Colors.brand.primary,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  questPlayBtnDone: {
+    backgroundColor: 'rgba(16, 185, 129, 0.16)',
+    borderWidth: 1,
+    borderColor: 'rgba(16, 185, 129, 0.45)',
   },
 });

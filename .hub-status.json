@@ -1,6 +1,6 @@
 {
   "name": "Level Up (FitRise)",
-  "description": "Aplicación móvil fitness en React Native y Expo con gamificación RPG, asistente biomecánico CORTEX y catálogo de 1,324 ejercicios adaptados al rango y protección articular del usuario.",
+  "description": "Aplicación móvil fitness en React Native y Expo con gamificación RPG de El Sistema (Solo Leveling), UX Don't Make Me Think, asistente biomecánico CORTEX y catálogo de 1,324 ejercicios adaptados.",
   "status": "produccion",
   "progress": 100,
   "stack": [
@@ -19,7 +19,7 @@
       "done": true
     },
     {
-      "title": "Mecánicas RPG (Rangos, Calabozos, Torre de Jefes, Sombras y Logros)",
+      "title": "Mecánicas RPG (Rangos, Mazmorras, Jefes, Ejército de Sombras y Logros)",
       "done": true
     },
     {
@@ -27,18 +27,24 @@
       "done": true
     },
     {
-      "title": "Rediseño UX Don't Make Me Think y estética MaxFit Dark Mode",
+      "title": "Identidad visual El Sistema (Solo Leveling) y SystemToast global",
       "done": true
     },
     {
-      "title": "Auditoría de contraste/menús y publicación APK v1.0.19",
+      "title": "Reestructuración UX Don't Make Me Think (4 pestañas, reproductor 1-toque y Onboarding en 4 pasos)",
+      "done": true
+    },
+    {
+      "title": "Publicación release v2.0.0 (versionCode 24) en GitHub Releases",
       "done": true
     }
   ],
   "latest_highlights": [
-    "Rediseño completo al sistema visual MaxFit Dark Mode (#0B0B0B / #FB6514) con fuentes Inter",
-    "Corrección de contraste WCAG y legibilidad en menús, pestañas y modales",
-    "Release v1.0.19 (level-up-v1.0.19.apk) compilada y publicada en GitHub Releases"
+    "Migración estética integral al estilo El Sistema (Solo Leveling) con cian eléctrico #00E5FF y cero tokens naranjas heredados",
+    "Navegación global simplificada a 4 pestañas (Sistema, Mazmorras, CORTEX, Cazador) más pantalla dedicada de Ajustes",
+    "Reproductor activo unificado sin scroll con arranque directo en 1 toque, telemetría en descanso y reducción por Sombras",
+    "Mapeo real de grupos musculares a stats RPG, progreso X/7 de Escudo en Cofre Diario y buffs del Ejército de Sombras",
+    "Onboarding reducido a 4 pasos y actualización de compilación a v2.0.0 (versionCode 24)"
   ],
   "agents_involved": [
     "Antigravity Agent",
@@ -48,6 +54,6 @@
   "deployment": {
     "server": "GitHub Releases",
     "port": 443,
-    "url": "https://github.com/EduardoOG14/Level-Up/releases/tag/v1.0.19"
+    "url": "https://github.com/EduardoOG14/Level-Up/releases/tag/v2.0.0"
   }
 }

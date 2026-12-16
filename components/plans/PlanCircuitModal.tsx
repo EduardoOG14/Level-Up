@@ -30,12 +30,22 @@ import {
 } from '../../constants/plans';
 import { useProgressStore } from '../../stores/progressStore';
 import { useUserStore } from '../../stores/userStore';
+import { useShadowArmyStore } from '../../stores/shadowArmyStore';
+import { mapMuscleGroupToStat, type HunterStatKey } from '../../services/exerciseRoutineEngine';
 import { Haptics } from '../../services/haptics';
 import { SoundEffects } from '../../services/soundEffects';
 import { RecoveryModal } from '../recovery/RecoveryModal';
 import { GymFocusControls } from '../workout/GymFocusControls';
 import { ExerciseLogbookCard } from '../workout/ExerciseLogbookCard';
 import { RaidClearShareModal } from '../workout/RaidClearShareModal';
+
+const STAT_LABEL_MAP: Record<HunterStatKey, { label: string; color: string }> = {
+  strength: { label: 'STR • Fuerza', color: '#EF4444' },
+  agility: { label: 'AGI • Agilidad', color: '#00E5FF' },
+  vitality: { label: 'VIT • Vitalidad', color: '#10B981' },
+  discipline: { label: 'DIS • Disciplina', color: '#8B5CF6' },
+  mind: { label: 'PER • Percepción', color: '#F59E0B' },
+};
 
 export interface CustomCircuitData {
   title: string;
@@ -53,7 +63,7 @@ export interface PlanCircuitModalProps {
   customCircuit?: CustomCircuitData | null;
   autoStart?: boolean;
   onClose: () => void;
-  onCompleteDay: (dayNumber: number, xpReward: number) => void;
+  onCompleteDay: (dayNumber: number, xpReward: number, primaryStat?: HunterStatKey) => void;
 }
 
 type ModalView = 'overview' | 'workout' | 'rest' | 'celebration';
@@ -102,7 +112,7 @@ function PlanCircuitContent({
   customCircuit?: CustomCircuitData | null;
   autoStart?: boolean;
   onClose: () => void;
-  onCompleteDay: (dayNumber: number, xpReward: number) => void;
+  onCompleteDay: (dayNumber: number, xpReward: number, primaryStat?: HunterStatKey) => void;
 }) {
   const isCustom = !!customCircuit;
   const daySchedule = !isCustom && plan
@@ -143,8 +153,17 @@ function PlanCircuitContent({
     (user?.weight && user?.height ? (user.weight / Math.pow(user.height / 100, 2) >= 27.5) : false);
   const hasAdaptedJointSafeExercises = circuit.some((c: any) => c.adaptedForJointSafety);
 
+  const equippedShadow = useShadowArmyStore((s) => s.getEquippedShadow());
+  const recoveryMult = useShadowArmyStore((s) => s.getActiveBuffMultiplier('recovery'));
+  const restBuffPct = recoveryMult > 1 ? Math.round((recoveryMult - 1) * 100) : 0;
+
+  const primaryCircuitStat: HunterStatKey = useMemo(() => {
+    const allMuscles = circuit.flatMap((c) => c.muscles || []);
+    return mapMuscleGroupToStat(allMuscles, circuitTitle);
+  }, [circuit, circuitTitle]);
+
   // Estados de navegación
-  const [view, setView] = useState<ModalView>('overview');
+  const [view, setView] = useState<ModalView>(autoStart && circuit.length > 0 ? 'workout' : 'overview');
   const [currentExerciseIndex, setCurrentExerciseIndex] = useState(0);
   const [completedExercises, setCompletedExercises] = useState<number[]>([]);
 
@@ -248,8 +267,8 @@ function PlanCircuitContent({
     };
   }, []);
 
-  // Iniciar el ejercicio con la locución de briefing guiada paso a paso
-  const startExercise = (index: number) => {
+  // Iniciar el ejercicio directo al 3-2-1 rápido (briefing opcional bajo demanda)
+  const startExercise = (index: number, withBriefing = false) => {
     circuitTourActiveRef.current = false;
     CortexVoice.stop();
     setCurrentExerciseIndex(index);
@@ -258,13 +277,20 @@ function PlanCircuitContent({
     circuitPhaseRef.current = 'down';
     setCadencePhase('down');
 
-    const targetEx = circuit[index];
-    const targetGuide = resolveExerciseGuide(targetEx.id);
+    const targetEx = circuit[index] || circuit[0];
+    if (!targetEx) return;
+    const targetGuide = resolveExerciseGuide(targetEx.id || targetEx.name);
     circuitSecondsRef.current = targetGuide.cadence.down;
     setSecondsLeft(targetGuide.cadence.down);
 
     setView('workout');
     setIsCadenceActive(false);
+
+    if (!withBriefing) {
+      startPreExerciseCountdown();
+      return;
+    }
+
     setIsBriefing(true);
     setActiveBriefingStep(0);
 
@@ -499,13 +525,14 @@ function PlanCircuitContent({
         `¡Circuito Conquistado! Has superado los ${circuit.length} ejercicios con éxito absoluto. Sumas ${xpReward} puntos de experiencia.`
       );
     } else {
-      // Entrar en pausa de descanso adaptada antes del siguiente ejercicio
+      // Entrar en pausa de descanso adaptada antes del siguiente ejercicio (con buff de Sombra si aplica)
       Haptics.success();
       SoundEffects.playChime();
       setView('rest');
-      const restTime = activeExercise?.restTimeSeconds || 20;
-      setRestSecondsLeft(restTime);
-      speakRobot(`¡Ejercicio completado! Tómate ${restTime} segundos de descanso antes del siguiente.`);
+      const baseRest = activeExercise?.restTimeSeconds || 20;
+      const adaptedRest = Math.max(10, Math.round(baseRest / (recoveryMult || 1)));
+      setRestSecondsLeft(adaptedRest);
+      speakRobot(`¡Ejercicio completado! Tómate ${adaptedRest} segundos de descanso antes del siguiente.`);
     }
   };
 
@@ -551,10 +578,10 @@ function PlanCircuitContent({
     }
   };
 
-  // Auto-iniciar ejercicio 1 si autoStart es true
+  // Auto-iniciar ejercicio 1 directo sin paso extra si autoStart es true
   useEffect(() => {
     if (autoStart && circuit.length > 0) {
-      startExercise(0);
+      startExercise(0, false);
     }
   }, []);
 
@@ -566,7 +593,7 @@ function PlanCircuitContent({
     if (currentUser) {
       useProgressStore.getState().logCircuit(circuitTitle, isCustom ? 'dungeon' : 'plan', xpReward, currentUser.uid);
     }
-    onCompleteDay(dayNumber, xpReward);
+    onCompleteDay(dayNumber, xpReward, primaryCircuitStat);
     onClose();
   };
 
@@ -817,6 +844,34 @@ function PlanCircuitContent({
             </View>
 
             <TouchableOpacity
+              style={[styles.techniqueToggleBtn, isBriefing && styles.techniqueToggleBtnActive]}
+              onPress={() => {
+                Haptics.light();
+                if (isBriefing) {
+                  skipBriefingAndStart();
+                } else {
+                  setIsCadenceActive(false);
+                  if (preCountdownTimerRef.current) {
+                    clearInterval(preCountdownTimerRef.current);
+                    preCountdownTimerRef.current = null;
+                  }
+                  setPreCountdown(null);
+                  setIsBriefing(true);
+                }
+              }}
+              activeOpacity={0.75}
+            >
+              <Ionicons
+                name={isBriefing ? 'play' : 'book-outline'}
+                size={14}
+                color={isBriefing ? Colors.text.inverse : Colors.brand.primary}
+              />
+              <Text style={[styles.techniqueToggleText, isBriefing && styles.techniqueToggleTextActive]}>
+                {isBriefing ? 'Ritmo' : 'Técnica'}
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
               style={styles.voiceToggleBtn}
               onPress={() => {
                 if (isVoiceEnabled) {
@@ -861,80 +916,32 @@ function PlanCircuitContent({
             }}
           />
 
-          <ScrollView contentContainerStyle={styles.workoutScrollContent} showsVerticalScrollIndicator={false}>
-            {/* Video / GIF Biomecánico del Ejercicio con Escáner Láser */}
-            <View style={styles.robotImageWrapper}>
-              <ExerciseMedia
-                gifUrl={guide.cdnGifUrl}
-                rawGifUrl={guide.rawGifUrl}
-                thumbnailUrl={guide.thumbnailUrl}
-                style={styles.robotImage}
-                resizeMode="contain"
-              />
-
-              {/* Escáner Láser Animado */}
-              <Animated.View
-                style={[
-                  styles.laserScannerLine,
-                  {
-                    transform: [
-                      {
-                        translateY: scanAnim.interpolate({
-                          inputRange: [0, 1],
-                          outputRange: [0, 265],
-                        }),
-                      },
-                    ],
-                  },
-                ]}
-              />
-
-              {/* HUD Superior */}
-              <View style={styles.hologramHeaderOverlay}>
-                <View style={styles.hologramLivePill}>
-                  <Animated.View style={[styles.hologramLiveDot, { opacity: pulseAnim }]} />
-                  <Text style={styles.hologramLiveText}>ANDROIDE BIOMECÁNICO</Text>
-                </View>
-                <Text style={styles.hologramAngleText}>
-                  CADENCIA: {guide.cadence.down}-{guide.cadence.hold}-{guide.cadence.up}s
-                </Text>
+          {isBriefing ? (
+            <ScrollView contentContainerStyle={styles.workoutScrollContent} showsVerticalScrollIndicator={false}>
+              {/* Video / GIF Biomecánico del Ejercicio */}
+              <View style={styles.robotImageWrapper}>
+                <ExerciseMedia
+                  gifUrl={guide.cdnGifUrl}
+                  rawGifUrl={guide.rawGifUrl}
+                  thumbnailUrl={guide.thumbnailUrl}
+                  style={styles.robotImage}
+                  resizeMode="contain"
+                />
               </View>
 
-              {/* HUD Inferior con Métricas */}
-              <View style={styles.hologramMetricsRow}>
-                {guide.jointMetrics.slice(0, 2).map((m, i) => (
-                  <View key={i} style={styles.jointMetricItem}>
-                    <Text style={styles.jointMetricLabel}>{m.label}</Text>
-                    <Text style={styles.jointMetricTarget}>{m.target}</Text>
-                  </View>
-                ))}
-              </View>
-            </View>
-
-            {/* Banner de Briefing o Panel de Cadencia */}
-            {isBriefing ? (
               <View style={styles.briefingContainer}>
                 <View style={styles.briefingNoticeCard}>
                   <View style={styles.briefingTop}>
                     <Ionicons name="sparkles" size={18} color={Colors.brand.accent} />
                     <Text style={styles.briefingNoticeTitle}>
-                      CORTEX explicando técnica ({((activeBriefingStep ?? 0) + 1)}/{guide.steps.length})
+                      Guía Técnica CORTEX ({guide.steps.length} pasos)
                     </Text>
                   </View>
                   <Text style={styles.briefingNoticeSub}>
-                    Escucha los pasos o presiona cualquiera para escucharlo individualmente.
+                    Toca cualquier paso para escucharlo o pulsa Iniciar Ritmo cuando estés listo.
                   </Text>
-                  <TouchableOpacity
-                    style={styles.skipBriefingBtn}
-                    onPress={skipBriefingAndStart}
-                    activeOpacity={0.8}
-                  >
-                    <Ionicons name="flash" size={13} color={Colors.text.inverse} />
-                    <Text style={styles.skipBriefingBtnText}>Saltar e Iniciar Ritmo</Text>
-                  </TouchableOpacity>
                 </View>
 
-                {/* Lista de Pasos Guiados Tácticos */}
                 <View style={styles.circuitBriefingStepsList}>
                   {guide.steps.map((step, idx) => {
                     const isStepActive = activeBriefingStep === idx;
@@ -974,166 +981,169 @@ function PlanCircuitContent({
                   })}
                 </View>
               </View>
-            ) : preCountdown !== null ? (
-              /* Panel de Cuenta Atrás Táctica de 3 Segundos */
-              <View style={styles.countdownContainer}>
-                <View style={styles.countdownHeaderRow}>
-                  <View style={styles.countdownSystemBadge}>
-                    <Animated.View style={[styles.statusDot, { opacity: pulseAnim }]} />
-                    <Text style={styles.countdownSystemText}>SISTEMA: PREPARACIÓN</Text>
+            </ScrollView>
+          ) : (
+            /* Pantalla Activa Fija Sin Scroll (Zero-Friction) */
+            <View style={styles.workoutFixedStage}>
+              <View style={styles.robotImageWrapper}>
+                <ExerciseMedia
+                  gifUrl={guide.cdnGifUrl}
+                  rawGifUrl={guide.rawGifUrl}
+                  thumbnailUrl={guide.thumbnailUrl}
+                  style={styles.robotImage}
+                  resizeMode="contain"
+                />
+
+                {/* Escáner Láser Animado */}
+                <Animated.View
+                  style={[
+                    styles.laserScannerLine,
+                    {
+                      transform: [
+                        {
+                          translateY: scanAnim.interpolate({
+                            inputRange: [0, 1],
+                            outputRange: [0, 210],
+                          }),
+                        },
+                      ],
+                    },
+                  ]}
+                />
+
+                {/* HUD Superior */}
+                <View style={styles.hologramHeaderOverlay}>
+                  <View style={styles.hologramLivePill}>
+                    <Animated.View style={[styles.hologramLiveDot, { opacity: pulseAnim }]} />
+                    <Text style={styles.hologramLiveText}>ANDROIDE BIOMECÁNICO</Text>
                   </View>
-                  <Text style={styles.countdownCadenceHint}>
-                    OBJETIVO: {activeExercise.targetCount} REPS
+                  <Text style={styles.hologramAngleText}>
+                    CADENCIA: {guide.cadence.down}-{guide.cadence.hold}-{guide.cadence.up}s
                   </Text>
                 </View>
 
-                {/* Círculo Holográfico Central de la Cuenta Atrás */}
-                <View style={styles.countdownCircleWrapper}>
-                  <View
-                    style={[
-                      styles.countdownOuterRing,
-                      preCountdown === 3 && styles.countdownRingCyan,
-                      preCountdown === 2 && styles.countdownRingViolet,
-                      preCountdown === 1 && styles.countdownRingEmerald,
-                    ]}
-                  >
-                    <Animated.Text
+                {/* HUD Inferior con Métricas */}
+                <View style={styles.hologramMetricsRow}>
+                  {guide.jointMetrics.slice(0, 2).map((m, i) => (
+                    <View key={i} style={styles.jointMetricItem}>
+                      <Text style={styles.jointMetricLabel}>{m.label}</Text>
+                      <Text style={styles.jointMetricTarget}>{m.target}</Text>
+                    </View>
+                  ))}
+                </View>
+              </View>
+
+              {preCountdown !== null ? (
+                /* Panel de Cuenta Atrás Táctica de 3 Segundos */
+                <View style={styles.countdownContainer}>
+                  <View style={styles.countdownHeaderRow}>
+                    <View style={styles.countdownSystemBadge}>
+                      <Animated.View style={[styles.statusDot, { opacity: pulseAnim }]} />
+                      <Text style={styles.countdownSystemText}>PREPARACIÓN</Text>
+                    </View>
+                    <Text style={styles.countdownCadenceHint}>
+                      META: {activeExercise.targetCount} REPS
+                    </Text>
+                  </View>
+
+                  <View style={styles.countdownCircleWrapper}>
+                    <View
                       style={[
-                        styles.countdownBigNumber,
-                        {
-                          transform: [{ scale: countdownScaleAnim }],
-                          color:
-                            preCountdown === 3
-                              ? Colors.brand.primary
-                              : preCountdown === 2
-                              ? Colors.brand.secondary
-                              : '#10B981',
-                        },
+                        styles.countdownOuterRing,
+                        preCountdown === 3 && styles.countdownRingCyan,
+                        preCountdown === 2 && styles.countdownRingViolet,
+                        preCountdown === 1 && styles.countdownRingEmerald,
                       ]}
                     >
-                      {preCountdown}
-                    </Animated.Text>
+                      <Animated.Text
+                        style={[
+                          styles.countdownBigNumber,
+                          {
+                            transform: [{ scale: countdownScaleAnim }],
+                            color:
+                              preCountdown === 3
+                                ? Colors.brand.primary
+                                : preCountdown === 2
+                                ? Colors.brand.secondary
+                                : '#10B981',
+                          },
+                        ]}
+                      >
+                        {preCountdown}
+                      </Animated.Text>
+                    </View>
+                  </View>
+
+                  <Text style={styles.countdownPostureAdvice}>
+                    {preCountdown === 3
+                      ? 'COLÓCATE EN POSICIÓN'
+                      : preCountdown === 2
+                      ? 'AJUSTA TU POSTURA'
+                      : '¡LISTO! INICIAMOS'}
+                  </Text>
+                </View>
+              ) : (
+                /* Panel del Entrenador de Cadencia */
+                <View style={styles.cadenceCoachBox}>
+                  <View style={styles.cadencePhaseRow}>
+                    <View
+                      style={[
+                        styles.phasePill,
+                        cadencePhase === 'down' && styles.phasePillActiveDown,
+                      ]}
+                    >
+                      <Text style={styles.phasePillName}>BAJADA</Text>
+                      <Text style={styles.phasePillSecs}>{guide.cadence.down}s</Text>
+                    </View>
+                    <View
+                      style={[
+                        styles.phasePill,
+                        cadencePhase === 'hold' && styles.phasePillActiveHold,
+                      ]}
+                    >
+                      <Text style={styles.phasePillName}>SOSTÉN</Text>
+                      <Text style={styles.phasePillSecs}>{guide.cadence.hold}s</Text>
+                    </View>
+                    <View
+                      style={[
+                        styles.phasePill,
+                        cadencePhase === 'up' && styles.phasePillActiveUp,
+                      ]}
+                    >
+                      <Text style={styles.phasePillName}>SUBIDA</Text>
+                      <Text style={styles.phasePillSecs}>{guide.cadence.up}s</Text>
+                    </View>
+                  </View>
+
+                  <View style={styles.cadenceCountdownRow}>
+                    <View style={styles.cadenceCountdownCircle}>
+                      <Text style={styles.cadenceSecondsNumber}>{secondsLeft}</Text>
+                      <Text style={styles.cadencePhaseLabel}>
+                        {cadencePhase === 'down'
+                          ? 'DESCENSO'
+                          : cadencePhase === 'hold'
+                          ? 'ISOMETRÍA'
+                          : 'SUBIDA'}
+                      </Text>
+                    </View>
+
+                    <View style={styles.repsCounterCard}>
+                      <Text style={styles.repsDoneLabel}>REPETICIONES</Text>
+                      <Text style={styles.repsCountText}>
+                        <Text style={{ color: Colors.brand.accent }}>{currentReps}</Text> /{' '}
+                        {activeExercise.targetCount}
+                      </Text>
+                      <Text style={styles.repsTargetSub}>
+                        {activeExercise.repsLabel}
+                      </Text>
+                    </View>
                   </View>
                 </View>
-
-                <Text style={styles.countdownPostureAdvice}>
-                  {preCountdown === 3
-                    ? 'COLÓCATE EN POSICIÓN'
-                    : preCountdown === 2
-                    ? 'AJUSTA TU POSTURA Y AGARRE'
-                    : '¡TODO LISTO! INICIAMOS'}
-                </Text>
-                <Text style={styles.countdownSubtext}>
-                  Iniciando ritmo en {preCountdown} segundo{preCountdown === 1 ? '' : 's'}...
-                </Text>
-
-                <TouchableOpacity
-                  style={styles.countdownSkipBtn}
-                  onPress={executeStartExerciseCadence}
-                  activeOpacity={0.8}
-                >
-                  <Ionicons name="flash" size={14} color={Colors.text.inverse} />
-                  <Text style={styles.countdownSkipBtnText}>Comenzar de Inmediato</Text>
-                </TouchableOpacity>
-              </View>
-            ) : (
-              /* Panel del Entrenador de Cadencia */
-              <View style={styles.cadenceCoachBox}>
-                <View style={styles.cadencePhaseRow}>
-                  {/* Fase 1: Bajada */}
-                  <View
-                    style={[
-                      styles.phasePill,
-                      cadencePhase === 'down' && styles.phasePillActiveDown,
-                    ]}
-                  >
-                    <Text style={styles.phasePillName}>BAJADA</Text>
-                    <Text style={styles.phasePillSecs}>{guide.cadence.down}s</Text>
-                  </View>
-
-                  {/* Fase 2: Pausa Isométrica */}
-                  <View
-                    style={[
-                      styles.phasePill,
-                      cadencePhase === 'hold' && styles.phasePillActiveHold,
-                    ]}
-                  >
-                    <Text style={styles.phasePillName}>SOSTÉN</Text>
-                    <Text style={styles.phasePillSecs}>{guide.cadence.hold}s</Text>
-                  </View>
-
-                  {/* Fase 3: Subida */}
-                  <View
-                    style={[
-                      styles.phasePill,
-                      cadencePhase === 'up' && styles.phasePillActiveUp,
-                    ]}
-                  >
-                    <Text style={styles.phasePillName}>SUBIDA</Text>
-                    <Text style={styles.phasePillSecs}>{guide.cadence.up}s</Text>
-                  </View>
-                </View>
-
-                {/* Gran Cuenta Regresiva de Segundos de la Fase */}
-                <View style={styles.cadenceCountdownRow}>
-                  <View style={styles.cadenceCountdownCircle}>
-                    <Text style={styles.cadenceSecondsNumber}>{secondsLeft}</Text>
-                    <Text style={styles.cadencePhaseLabel}>
-                      {cadencePhase === 'down'
-                        ? 'DESCENSO'
-                        : cadencePhase === 'hold'
-                        ? 'ISOMETRÍA'
-                        : 'SUBIDA'}
-                    </Text>
-                  </View>
-
-                  {/* Contador de Repeticiones */}
-                  <View style={styles.repsCounterCard}>
-                    <Text style={styles.repsDoneLabel}>REPETICIONES</Text>
-                    <Text style={styles.repsCountText}>
-                      <Text style={{ color: Colors.brand.accent }}>{currentReps}</Text> /{' '}
-                      {activeExercise.targetCount}
-                    </Text>
-                    <Text style={styles.repsTargetSub}>
-                      {activeExercise.repsLabel}
-                    </Text>
-                  </View>
-                </View>
-
-                {/* Botón para volver a ver los pasos técnicos */}
-                <TouchableOpacity
-                  style={styles.reviewGuideBtn}
-                  onPress={() => {
-                    setIsCadenceActive(false);
-                    setIsBriefing(true);
-                    CortexVoice.stop();
-                  }}
-                  activeOpacity={0.7}
-                >
-                  <Ionicons name="book-outline" size={14} color={Colors.brand.accent} />
-                  <Text style={styles.reviewGuideBtnText}>Repasar Guía de Técnica Paso a Paso</Text>
-                </TouchableOpacity>
-
-                {/* Logbook Táctico: Registro de Cargas y Repeticiones Reales */}
-                <ExerciseLogbookCard
-                  exerciseId={activeExercise.id || activeExercise.name}
-                  exerciseName={activeExercise.name}
-                  currentSet={currentExerciseIndex + 1}
-                  totalSets={circuit.length}
-                  uid={user?.uid || 'guest'}
-                  targetRepsLabel={activeExercise.repsLabel}
-                />
-              </View>
-            )}
-
-            {/* Consejo Táctico CORTEX */}
-            <View style={styles.cortexTipCard}>
-              <Ionicons name="hardware-chip-outline" size={16} color={Colors.brand.accent} />
-              <Text style={styles.cortexTipText}>{guide.cortexAdvice}</Text>
+              )}
             </View>
-          </ScrollView>
+          )}
 
-          {/* Botones de Acción del Ejercicio */}
+          {/* Botones de Acción en Zona del Pulgar */}
           <View style={styles.workoutFooterActions}>
             {isBriefing ? (
               <TouchableOpacity
@@ -1150,128 +1160,156 @@ function PlanCircuitContent({
                 onPress={executeStartExerciseCadence}
                 activeOpacity={0.8}
               >
-                <Ionicons name="play-forward" size={18} color="#FFFFFF" />
-                <Text style={[styles.mainStartWorkoutBtnText, { color: '#FFFFFF' }]}>
-                  Saltar Espera • Iniciar Ya
+                <Ionicons name="play-forward" size={18} color={Colors.text.inverse} />
+                <Text style={styles.mainStartWorkoutBtnText}>
+                  Saltar Espera • Empezar Ya
                 </Text>
               </TouchableOpacity>
             ) : (
-              <>
-                <TouchableOpacity
-                  style={styles.pauseResumeBtn}
-                  onPress={toggleCircuitCadencePause}
-                  activeOpacity={0.8}
-                >
-                  <Ionicons
-                    name={isCadenceActive ? 'pause' : 'play'}
-                    size={16}
-                    color={Colors.text.primary}
-                  />
-                  <Text style={styles.pauseResumeText}>
-                    {isCadenceActive ? 'Pausar' : 'Reanudar'}
-                  </Text>
-                </TouchableOpacity>
+              <View style={styles.thumbZoneControlsCol}>
+                <View style={styles.secondaryControlsRow}>
+                  <TouchableOpacity
+                    style={styles.pauseResumeBtn}
+                    onPress={toggleCircuitCadencePause}
+                    activeOpacity={0.8}
+                  >
+                    <Ionicons
+                      name={isCadenceActive ? 'pause' : 'play'}
+                      size={16}
+                      color={Colors.text.primary}
+                    />
+                    <Text style={styles.pauseResumeText}>
+                      {isCadenceActive ? 'Pausar' : 'Reanudar'}
+                    </Text>
+                  </TouchableOpacity>
 
-                <TouchableOpacity
-                  style={styles.nextRepManualBtn}
-                  onPress={() => {
-                    const nextRep = circuitRepsRef.current + 1;
-                    circuitRepsRef.current = nextRep;
-                    setCurrentReps(nextRep);
-                    circuitPhaseRef.current = 'down';
-                    circuitSecondsRef.current = guide.cadence.down;
-                    setCadencePhase('down');
-                    setSecondsLeft(guide.cadence.down);
+                  <TouchableOpacity
+                    style={styles.nextRepManualBtn}
+                    onPress={() => {
+                      const nextRep = circuitRepsRef.current + 1;
+                      circuitRepsRef.current = nextRep;
+                      setCurrentReps(nextRep);
+                      circuitPhaseRef.current = 'down';
+                      circuitSecondsRef.current = guide.cadence.down;
+                      setCadencePhase('down');
+                      setSecondsLeft(guide.cadence.down);
 
-                    if (nextRep >= activeExercise.targetCount) {
-                      handleExerciseCompleted();
-                    } else {
-                      announceCircuitRep(nextRep, activeExercise.targetCount);
-                    }
-                  }}
-                  activeOpacity={0.8}
-                >
-                  <Text style={styles.nextRepManualText}>+1 Repetición</Text>
-                </TouchableOpacity>
+                      if (nextRep >= activeExercise.targetCount) {
+                        handleExerciseCompleted();
+                      } else {
+                        announceCircuitRep(nextRep, activeExercise.targetCount);
+                      }
+                    }}
+                    activeOpacity={0.8}
+                  >
+                    <Text style={styles.nextRepManualText}>+1 Rep</Text>
+                  </TouchableOpacity>
+                </View>
 
                 <TouchableOpacity
                   style={styles.finishExerciseBtn}
                   onPress={handleExerciseCompleted}
-                  activeOpacity={0.8}
+                  activeOpacity={0.85}
                 >
-                  <Ionicons name="checkmark-circle" size={18} color={Colors.text.inverse} />
-                  <Text style={styles.finishExerciseText}>Completar</Text>
+                  <Ionicons name="checkmark-circle" size={20} color={Colors.text.inverse} />
+                  <Text style={styles.finishExerciseText}>COMPLETAR ESTACIÓN</Text>
                 </TouchableOpacity>
-              </>
+              </View>
             )}
           </View>
         </View>
       )}
 
-      {/* ================= VISTA 3: PAUSA DE 20 SEGUNDOS ================= */}
+      {/* ================= VISTA 3: PAUSA DE RECUPERACIÓN + LOGBOOK ================= */}
       {view === 'rest' && (
-        <View style={[styles.viewContainer, styles.restCenterContainer]}>
-          <View style={styles.restHeaderSection}>
-            <View style={styles.restBadge}>
-              <Ionicons name="shield-checkmark" size={16} color="#10B981" />
-              <Text style={styles.restBadgeText}>ESTACIÓN SUPERADA</Text>
-            </View>
-            <Text style={styles.restTitle}>Recuperación Táctica</Text>
-            <Text style={styles.restSubtitle}>
-              Pausa de 20 segundos para reoxigenar y disipar ácido láctico
-            </Text>
-          </View>
-
-          {/* Círculo Gigante de 20 Segundos */}
-          <View style={styles.restTimerCircle}>
-            <Text style={styles.restSecondsNumber}>{restSecondsLeft}</Text>
-            <Text style={styles.restSecondsLabel}>SEGUNDOS</Text>
-          </View>
-
-          {/* Vista Previa del Próximo Ejercicio */}
-          {currentExerciseIndex + 1 < circuit.length && (
-            <View style={styles.nextExercisePreviewCard}>
-              <Text style={styles.nextExerciseBadge}>A CONTINUACIÓN:</Text>
-              <View style={styles.nextPreviewRow}>
-                {(() => {
-                  const nextExGuide = resolveExerciseGuide(
-                    circuit[currentExerciseIndex + 1].id ||
-                    circuit[currentExerciseIndex + 1].imageKey
-                  );
-                  return (
-                    <ExerciseMedia
-                      gifUrl={nextExGuide.cdnGifUrl}
-                      rawGifUrl={nextExGuide.rawGifUrl}
-                      thumbnailUrl={nextExGuide.thumbnailUrl}
-                      style={styles.nextPreviewThumb}
-                      resizeMode="cover"
-                    />
-                  );
-                })()}
-                <View style={{ flex: 1, gap: 2 }}>
-                  <Text style={styles.nextPreviewName}>
-                    {circuit[currentExerciseIndex + 1].name}
-                  </Text>
-                  <Text style={styles.nextPreviewReps}>
-                    {circuit[currentExerciseIndex + 1].repsLabel}
-                  </Text>
-                  <Text style={styles.nextPreviewMuscles}>
-                    {circuit[currentExerciseIndex + 1].muscles.join(', ')}
+        <View style={styles.viewContainer}>
+          <ScrollView contentContainerStyle={styles.restScrollContent} showsVerticalScrollIndicator={false}>
+            <View style={styles.restHeaderSection}>
+              <View style={styles.restBadge}>
+                <Ionicons name="shield-checkmark" size={16} color="#10B981" />
+                <Text style={styles.restBadgeText}>ESTACIÓN SUPERADA</Text>
+              </View>
+              <Text style={styles.restTitle}>Recuperación Táctica</Text>
+              {restBuffPct > 0 && equippedShadow && (
+                <View style={styles.shadowBuffRestPill}>
+                  <Text style={styles.shadowBuffRestText}>
+                    {equippedShadow.emoji} Sombra {equippedShadow.name}: -{restBuffPct}% descanso
                   </Text>
                 </View>
-              </View>
+              )}
             </View>
-          )}
 
-          {/* Botón para Saltar Descanso */}
-          <TouchableOpacity
-            style={styles.skipRestBtn}
-            onPress={advanceToNextExercise}
-            activeOpacity={0.8}
-          >
-            <Ionicons name="play-skip-forward" size={18} color={Colors.text.inverse} />
-            <Text style={styles.skipRestBtnText}>Saltar Descanso y Continuar</Text>
-          </TouchableOpacity>
+            {/* Círculo de Descanso */}
+            <View style={styles.restTimerCircle}>
+              <Text style={styles.restSecondsNumber}>{restSecondsLeft}</Text>
+              <Text style={styles.restSecondsLabel}>SEGUNDOS</Text>
+            </View>
+
+            {/* Logbook Táctico durante el descanso para no saturar pantalla activa */}
+            <View style={{ width: '100%' }}>
+              <ExerciseLogbookCard
+                exerciseId={activeExercise.id || activeExercise.name}
+                exerciseName={activeExercise.name}
+                currentSet={currentExerciseIndex + 1}
+                totalSets={circuit.length}
+                uid={user?.uid || 'guest'}
+                targetRepsLabel={activeExercise.repsLabel}
+              />
+            </View>
+
+            {/* Consejo Táctico CORTEX */}
+            <View style={[styles.cortexTipCard, { width: '100%' }]}>
+              <Ionicons name="hardware-chip-outline" size={16} color={Colors.brand.accent} />
+              <Text style={styles.cortexTipText}>{guide.cortexAdvice}</Text>
+            </View>
+
+            {/* Vista Previa del Próximo Ejercicio */}
+            {currentExerciseIndex + 1 < circuit.length && (
+              <View style={styles.nextExercisePreviewCard}>
+                <Text style={styles.nextExerciseBadge}>SIGUIENTE ESTACIÓN:</Text>
+                <View style={styles.nextPreviewRow}>
+                  {(() => {
+                    const nextExGuide = resolveExerciseGuide(
+                      circuit[currentExerciseIndex + 1].id ||
+                      circuit[currentExerciseIndex + 1].imageKey
+                    );
+                    return (
+                      <ExerciseMedia
+                        gifUrl={nextExGuide.cdnGifUrl}
+                        rawGifUrl={nextExGuide.rawGifUrl}
+                        thumbnailUrl={nextExGuide.thumbnailUrl}
+                        style={styles.nextPreviewThumb}
+                        resizeMode="cover"
+                      />
+                    );
+                  })()}
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <Text style={styles.nextPreviewName}>
+                      {circuit[currentExerciseIndex + 1].name}
+                    </Text>
+                    <Text style={styles.nextPreviewReps}>
+                      {circuit[currentExerciseIndex + 1].repsLabel}
+                    </Text>
+                    <Text style={styles.nextPreviewMuscles}>
+                      {circuit[currentExerciseIndex + 1].muscles.join(', ')}
+                    </Text>
+                  </View>
+                </View>
+              </View>
+            )}
+          </ScrollView>
+
+          {/* Botón Fijo para Saltar Descanso */}
+          <View style={styles.restFooterFixed}>
+            <TouchableOpacity
+              style={styles.skipRestBtn}
+              onPress={advanceToNextExercise}
+              activeOpacity={0.85}
+            >
+              <Ionicons name="play-skip-forward" size={18} color={Colors.text.inverse} />
+              <Text style={styles.skipRestBtnText}>Saltar Descanso y Continuar</Text>
+            </TouchableOpacity>
+          </View>
         </View>
       )}
 
@@ -1287,14 +1325,18 @@ function PlanCircuitContent({
             Completaste todas las estaciones en {planName}
           </Text>
 
-          {/* Tarjeta de Recompensa */}
           <View style={styles.rewardCard}>
             <View style={styles.rewardXpRow}>
               <Ionicons name="sparkles" size={24} color={Colors.brand.accent} />
               <Text style={styles.rewardXpAmount}>+{xpReward} XP</Text>
             </View>
+            <View style={[styles.statGainChip, { borderColor: STAT_LABEL_MAP[primaryCircuitStat].color }]}>
+              <Text style={[styles.statGainChipText, { color: STAT_LABEL_MAP[primaryCircuitStat].color }]}>
+                Atributo Principal: {STAT_LABEL_MAP[primaryCircuitStat].label}
+              </Text>
+            </View>
             <Text style={styles.rewardSubtext}>
-              Experiencia añadida directamente a tus atributos de Cazador
+              Experiencia calibrada directamente hacia tus músculos y rango de Cazador
             </Text>
           </View>
 
@@ -1420,12 +1462,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: 'rgba(251, 101, 20, 0.14)',
+    backgroundColor: 'rgba(0, 229, 255, 0.14)',
     paddingHorizontal: 9,
     paddingVertical: 5,
     borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: 'rgba(251, 101, 20, 0.35)',
+    borderColor: Colors.borderAccent,
   },
   xpBadgeText: {
     color: Colors.brand.accent,
@@ -1473,12 +1515,12 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.md,
   },
   calibTagCyan: {
-    backgroundColor: 'rgba(251, 101, 20, 0.12)',
+    backgroundColor: 'rgba(0, 229, 255, 0.12)',
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: 'rgba(251, 101, 20, 0.35)',
+    borderColor: Colors.borderAccent,
   },
   calibTagCyanText: {
     color: Colors.brand.primary,
@@ -1522,7 +1564,7 @@ const styles = StyleSheet.create({
     padding: Spacing.sm,
     borderRadius: Radius.lg,
     borderWidth: 1,
-    borderColor: 'rgba(251, 101, 20, 0.35)',
+    borderColor: Colors.borderAccent,
     marginBottom: Spacing.sm,
   },
   jointAlertTitle: {
@@ -1576,8 +1618,8 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(16, 185, 129, 0.3)',
   },
   circuitItemCardNext: {
-    borderColor: 'rgba(251, 101, 20, 0.55)',
-    backgroundColor: 'rgba(251, 101, 20, 0.08)',
+    borderColor: Colors.borderAccent,
+    backgroundColor: 'rgba(0, 229, 255, 0.08)',
   },
   circuitIndexBadge: {
     width: 26,
@@ -1606,7 +1648,7 @@ const styles = StyleSheet.create({
     height: 62,
     borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: 'rgba(251, 101, 20, 0.35)',
+    borderColor: Colors.borderAccent,
   },
   circuitExName: {
     color: Colors.text.primary,
@@ -1692,6 +1734,36 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  techniqueToggleBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 10,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: Colors.bg.card,
+    borderWidth: 1,
+    borderColor: Colors.borderAccent,
+    marginRight: 6,
+  },
+  techniqueToggleBtnActive: {
+    backgroundColor: Colors.brand.primary,
+    borderColor: Colors.brand.primary,
+  },
+  techniqueToggleText: {
+    color: Colors.brand.primary,
+    fontSize: 11,
+    fontFamily: Fonts.bold,
+  },
+  techniqueToggleTextActive: {
+    color: Colors.text.inverse,
+  },
+  workoutFixedStage: {
+    flex: 1,
+    justifyContent: 'space-between',
+    gap: 8,
+    paddingTop: 4,
+  },
   circuitProgressBarTrack: {
     height: 4,
     backgroundColor: Colors.bg.secondary,
@@ -1712,11 +1784,11 @@ const styles = StyleSheet.create({
   // Robot Image & Laser Scanner
   robotImageWrapper: {
     position: 'relative',
-    height: 265,
+    height: 210,
     borderRadius: Radius.xl,
     overflow: 'hidden',
     borderWidth: 1.5,
-    borderColor: 'rgba(251, 101, 20, 0.45)',
+    borderColor: Colors.borderAccent,
     backgroundColor: Colors.bg.deepCard,
   },
   robotImage: {
@@ -1749,12 +1821,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: 'rgba(0, 0, 0, 0.75)',
+    backgroundColor: 'rgba(7, 9, 15, 0.8)',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: 'rgba(251, 101, 20, 0.5)',
+    borderColor: Colors.borderAccent,
   },
   hologramLiveDot: {
     width: 6,
@@ -1785,12 +1857,12 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   jointMetricItem: {
-    backgroundColor: 'rgba(1, 1, 1, 0.85)',
+    backgroundColor: 'rgba(7, 9, 15, 0.88)',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: Radius.sm,
     borderWidth: 1,
-    borderColor: 'rgba(251, 101, 20, 0.35)',
+    borderColor: Colors.borderAccent,
   },
   jointMetricLabel: {
     color: Colors.text.muted,
@@ -1804,11 +1876,11 @@ const styles = StyleSheet.create({
 
   // Briefing Box
   briefingNoticeCard: {
-    backgroundColor: 'rgba(251, 101, 20, 0.08)',
+    backgroundColor: 'rgba(0, 229, 255, 0.08)',
     borderRadius: Radius.lg,
     padding: Spacing.sm,
     borderWidth: 1,
-    borderColor: 'rgba(251, 101, 20, 0.35)',
+    borderColor: Colors.borderAccent,
     gap: 4,
   },
   briefingContainer: {
@@ -1830,7 +1902,7 @@ const styles = StyleSheet.create({
   },
   circuitBriefingStepItemActive: {
     borderColor: Colors.brand.primary,
-    backgroundColor: 'rgba(251, 101, 20, 0.1)',
+    backgroundColor: 'rgba(0, 229, 255, 0.1)',
   },
   circuitBriefingStepBadge: {
     width: 22,
@@ -1925,12 +1997,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: 'rgba(251, 101, 20, 0.14)',
+    backgroundColor: 'rgba(0, 229, 255, 0.14)',
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: 'rgba(251, 101, 20, 0.45)',
+    borderColor: Colors.borderAccent,
   },
   countdownSystemText: {
     color: Colors.brand.primary,
@@ -1961,7 +2033,7 @@ const styles = StyleSheet.create({
     borderRadius: 60,
     borderWidth: 3,
     borderColor: Colors.brand.primary,
-    backgroundColor: 'rgba(251, 101, 20, 0.1)',
+    backgroundColor: 'rgba(0, 229, 255, 0.1)',
     alignItems: 'center',
     justifyContent: 'center',
     shadowColor: Colors.brand.primary,
@@ -1973,12 +2045,12 @@ const styles = StyleSheet.create({
   countdownRingCyan: {
     borderColor: Colors.brand.primary,
     shadowColor: Colors.brand.primary,
-    backgroundColor: 'rgba(251, 101, 20, 0.1)',
+    backgroundColor: 'rgba(0, 229, 255, 0.1)',
   },
   countdownRingViolet: {
     borderColor: Colors.brand.secondary,
     shadowColor: Colors.brand.secondary,
-    backgroundColor: 'rgba(253, 133, 58, 0.1)',
+    backgroundColor: 'rgba(139, 92, 246, 0.12)',
   },
   countdownRingEmerald: {
     borderColor: '#10B981',
@@ -2046,7 +2118,7 @@ const styles = StyleSheet.create({
   },
   phasePillActiveDown: {
     borderColor: Colors.brand.primary,
-    backgroundColor: 'rgba(251, 101, 20, 0.16)',
+    backgroundColor: 'rgba(0, 229, 255, 0.16)',
   },
   phasePillActiveHold: {
     borderColor: '#F59E0B',
@@ -2075,7 +2147,7 @@ const styles = StyleSheet.create({
     width: 80,
     height: 80,
     borderRadius: 40,
-    backgroundColor: 'rgba(251, 101, 20, 0.12)',
+    backgroundColor: 'rgba(0, 229, 255, 0.12)',
     borderWidth: 2,
     borderColor: Colors.brand.primary,
     alignItems: 'center',
@@ -2184,23 +2256,67 @@ const styles = StyleSheet.create({
     fontSize: Fonts.sizes.xs,
     fontWeight: 'bold',
   },
+  thumbZoneControlsCol: {
+    flex: 1,
+    gap: 8,
+  },
+  secondaryControlsRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
   finishExerciseBtn: {
-    flex: 1.5,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
-    backgroundColor: '#10B981',
+    gap: 8,
+    backgroundColor: Colors.brand.primary,
     borderRadius: Radius.full,
-    paddingVertical: Spacing.sm,
+    paddingVertical: 14,
   },
   finishExerciseText: {
     color: Colors.text.inverse,
-    fontSize: Fonts.sizes.xs,
-    fontWeight: 'bold',
+    fontSize: Fonts.sizes.sm,
+    fontFamily: Fonts.bold,
+    letterSpacing: 0.4,
   },
 
   // Rest Screen
+  restScrollContent: {
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 12,
+  },
+  restFooterFixed: {
+    paddingTop: 8,
+    paddingBottom: 4,
+  },
+  shadowBuffRestPill: {
+    marginTop: 4,
+    backgroundColor: 'rgba(139, 92, 246, 0.16)',
+    borderWidth: 1,
+    borderColor: Colors.borderViolet,
+    borderRadius: Radius.full,
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+  },
+  shadowBuffRestText: {
+    color: '#C4B5FD',
+    fontSize: 11,
+    fontFamily: Fonts.bold,
+  },
+  statGainChip: {
+    borderWidth: 1,
+    borderRadius: Radius.full,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    marginTop: 6,
+    marginBottom: 4,
+    backgroundColor: Colors.bg.deepCard,
+  },
+  statGainChipText: {
+    fontSize: 11.5,
+    fontFamily: Fonts.bold,
+  },
   restCenterContainer: {
     alignItems: 'center',
     justifyContent: 'center',
@@ -2238,10 +2354,10 @@ const styles = StyleSheet.create({
     maxWidth: 280,
   },
   restTimerCircle: {
-    width: 140,
-    height: 140,
-    borderRadius: 70,
-    backgroundColor: 'rgba(251, 101, 20, 0.12)',
+    width: 114,
+    height: 114,
+    borderRadius: 57,
+    backgroundColor: 'rgba(0, 229, 255, 0.12)',
     borderWidth: 3,
     borderColor: Colors.brand.primary,
     alignItems: 'center',

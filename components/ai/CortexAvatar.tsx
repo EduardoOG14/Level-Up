@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { View, StyleSheet, Animated, Image, Text } from 'react-native';
+import { Colors } from '../../constants/theme';
 
 interface CortexAvatarProps {
   size?: 'sm' | 'md' | 'lg';
@@ -112,9 +113,9 @@ const styles = StyleSheet.create({
   glowRing: {
     position: 'absolute',
     borderWidth: 2,
-    borderColor: '#FB6514',
-    backgroundColor: 'rgba(251, 101, 20, 0.22)',
-    shadowColor: '#FB6514',
+    borderColor: Colors.brand.primary,
+    backgroundColor: 'rgba(0, 229, 255, 0.22)',
+    shadowColor: Colors.brand.primary,
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.85,
     shadowRadius: 10,
@@ -123,9 +124,9 @@ const styles = StyleSheet.create({
   core: {
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#010101',
+    backgroundColor: Colors.bg.primary,
     borderWidth: 1.5,
-    borderColor: '#FD853A',
+    borderColor: Colors.brand.primary,
     overflow: 'hidden',
   },
 });

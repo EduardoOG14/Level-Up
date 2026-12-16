@@ -80,7 +80,7 @@ export function HunterCardModal({ visible, onClose }: HunterCardModalProps) {
           {/* Header */}
           <View style={styles.modalHeader}>
             <View style={styles.headerTitleRow}>
-              <Ionicons name="card-outline" size={18} color="#FB6514" />
+              <Ionicons name="card-outline" size={18} color={Colors.brand.primary} />
               <Text style={styles.modalTitle}>Credencial de Cazador</Text>
             </View>
             <TouchableOpacity onPress={onClose} style={styles.closeBtn} activeOpacity={0.7}>
@@ -94,7 +94,7 @@ export function HunterCardModal({ visible, onClose }: HunterCardModalProps) {
               {/* Encabezado de la Tarjeta */}
               <View style={styles.cardTopRow}>
                 <View style={styles.watermarkBadge}>
-                  <Ionicons name="shield-checkmark" size={12} color="#FB6514" />
+                  <Ionicons name="shield-checkmark" size={12} color={Colors.brand.primary} />
                   <Text style={styles.watermarkText}>ASOCIACIÓN DE CAZADORES</Text>
                 </View>
                 <Text style={styles.hunterIdText}>{hunterId}</Text>
@@ -204,7 +204,7 @@ export function HunterCardModal({ visible, onClose }: HunterCardModalProps) {
             onPress={handleShare}
             activeOpacity={0.85}
           >
-            <Ionicons name="share-social-outline" size={17} color="#010101" />
+            <Ionicons name="share-social-outline" size={17} color={Colors.text.inverse} />
             <Text style={styles.shareBtnText}>Compartir Ficha</Text>
           </TouchableOpacity>
         </View>
@@ -229,7 +229,7 @@ const styles = StyleSheet.create({
     maxHeight: '88%',
     padding: 18,
     borderWidth: 1.5,
-    borderColor: '#FB6514',
+    borderColor: Colors.brand.primary,
   },
   modalHeader: {
     flexDirection: 'row',
@@ -274,7 +274,7 @@ const styles = StyleSheet.create({
     gap: 5,
   },
   watermarkText: {
-    color: '#FB6514',
+    color: Colors.brand.primary,
     fontSize: 8.5,
     fontWeight: 'bold',
     letterSpacing: 0.8,
@@ -294,7 +294,7 @@ const styles = StyleSheet.create({
     borderRadius: 36,
     padding: 2,
     borderWidth: 1.5,
-    borderColor: '#FB6514',
+    borderColor: Colors.brand.primary,
   },
   rankBadgeMini: {
     position: 'absolute',
@@ -306,7 +306,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1.5,
-    borderColor: '#010101',
+    borderColor: Colors.bg.primary,
   },
   rankBadgeMiniText: {
     color: '#FFFFFF',
@@ -333,7 +333,7 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   rankPill: {
-    backgroundColor: 'rgba(251, 101, 20, 0.12)',
+    backgroundColor: 'rgba(0, 229, 255, 0.14)',
     borderRadius: Radius.full,
     paddingHorizontal: 8,
     paddingVertical: 2.5,
@@ -373,7 +373,7 @@ const styles = StyleSheet.create({
     fontSize: 10.5,
   },
   xpValue: {
-    color: '#FD853A',
+    color: Colors.brand.primary,
     fontSize: 10.5,
     fontWeight: 'bold',
   },
@@ -385,7 +385,7 @@ const styles = StyleSheet.create({
   },
   xpBar: {
     height: '100%',
-    backgroundColor: '#FB6514',
+    backgroundColor: Colors.brand.primary,
     borderRadius: 3,
   },
   statsGrid: {
@@ -453,7 +453,7 @@ const styles = StyleSheet.create({
     fontSize: 8.5,
   },
   shareBtn: {
-    backgroundColor: '#FB6514',
+    backgroundColor: Colors.brand.primary,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -463,7 +463,7 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   shareBtnText: {
-    color: '#010101',
+    color: Colors.text.inverse,
     fontSize: 13,
     fontWeight: 'bold',
   },

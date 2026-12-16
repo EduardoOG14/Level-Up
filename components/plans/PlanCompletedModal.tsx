@@ -143,7 +143,7 @@ export function PlanCompletedModal({
             <View style={styles.divider} />
 
             <View style={styles.rewardRow}>
-              <View style={[styles.rewardIconBg, { backgroundColor: 'rgba(251, 101, 20, 0.14)' }]}>
+              <View style={[styles.rewardIconBg, { backgroundColor: 'rgba(0, 229, 255, 0.14)' }]}>
                 <Ionicons name="shield-checkmark" size={20} color={Colors.brand.primary} />
               </View>
               <View style={{ flex: 1 }}>
@@ -231,7 +231,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.xl,
     padding: Spacing.lg,
     borderWidth: 1.5,
-    borderColor: 'rgba(251, 101, 20, 0.5)',
+    borderColor: Colors.borderAccent,
     alignItems: 'center',
     shadowColor: Colors.brand.primary,
     shadowOffset: { width: 0, height: 8 },
@@ -279,8 +279,8 @@ const styles = StyleSheet.create({
     letterSpacing: 0.8,
   },
   planNameBadge: {
-    backgroundColor: 'rgba(251, 101, 20, 0.14)',
-    borderColor: 'rgba(251, 101, 20, 0.4)',
+    backgroundColor: 'rgba(0, 229, 255, 0.14)',
+    borderColor: Colors.borderAccent,
     borderWidth: 1,
     paddingHorizontal: 14,
     paddingVertical: 4,
@@ -399,10 +399,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     paddingVertical: 10,
-    backgroundColor: 'rgba(251, 101, 20, 0.12)',
+    backgroundColor: 'rgba(0, 229, 255, 0.12)',
     borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: 'rgba(251, 101, 20, 0.4)',
+    borderColor: Colors.borderAccent,
   },
   browsePlansBtnText: {
     color: Colors.brand.primary,

@@ -293,7 +293,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: 'rgba(251, 101, 20, 0.14)',
+    backgroundColor: 'rgba(0, 229, 255, 0.14)',
     paddingHorizontal: Spacing.sm,
     paddingVertical: 4,
     borderRadius: Radius.full,
@@ -336,7 +336,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.border,
   },
   genderBtnActive: {
-    backgroundColor: 'rgba(251, 101, 20, 0.16)',
+    backgroundColor: 'rgba(0, 229, 255, 0.16)',
     borderColor: Colors.brand.primary,
   },
   genderBtnText: {
@@ -377,7 +377,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.border,
   },
   goalBtnActive: {
-    backgroundColor: 'rgba(251, 101, 20, 0.16)',
+    backgroundColor: 'rgba(0, 229, 255, 0.16)',
     borderColor: Colors.brand.primary,
   },
   goalBtnText: {
@@ -481,7 +481,7 @@ const styles = StyleSheet.create({
     padding: Spacing.sm,
     borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: 'rgba(251, 101, 20, 0.25)',
+    borderColor: Colors.borderAccent,
   },
   fiberCol: {
     flex: 1,
@@ -511,7 +511,7 @@ const styles = StyleSheet.create({
     padding: Spacing.sm,
     borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: 'rgba(251, 101, 20, 0.25)',
+    borderColor: Colors.borderAccent,
   },
   directiveText: {
     flex: 1,

@@ -96,7 +96,7 @@ export function BossTowerModal({ visible, onClose, onNavigateToWorkouts }: BossT
         <View style={styles.header}>
           <View style={styles.headerTitleContainer}>
             <View style={styles.headerBadge}>
-              <Ionicons name="shield" size={13} color="#FB6514" />
+              <Ionicons name="shield" size={13} color={Colors.brand.primary} />
               <Text style={styles.headerBadgeText}>SISTEMA CORTEX • MAZMORRA ASCENDENTE</Text>
             </View>
             <Text style={styles.titleMain}>LA TORRE DE JEFES</Text>
@@ -104,7 +104,7 @@ export function BossTowerModal({ visible, onClose, onNavigateToWorkouts }: BossT
           </View>
           <View style={styles.headerActions}>
             <TouchableOpacity onPress={handleShareTowerProgress} style={styles.iconBtn} activeOpacity={0.7}>
-              <Ionicons name="share-social-outline" size={20} color="#FB6514" />
+              <Ionicons name="share-social-outline" size={20} color={Colors.brand.primary} />
             </TouchableOpacity>
             <TouchableOpacity onPress={onClose} style={styles.closeBtn} activeOpacity={0.7}>
               <Ionicons name="close" size={22} color={Colors.text.primary} />
@@ -201,7 +201,7 @@ export function BossTowerModal({ visible, onClose, onNavigateToWorkouts }: BossT
             }}
             activeOpacity={0.7}
           >
-            <Ionicons name="swap-vertical" size={14} color="#FB6514" />
+            <Ionicons name="swap-vertical" size={14} color={Colors.brand.primary} />
             <Text style={styles.sortToggleText}>
               {sortOrder === 'asc' ? 'Piso 1 → 22' : 'Cúspide → 1'}
             </Text>
@@ -288,7 +288,7 @@ function BossFloorCard({
             <Text
               style={[
                 styles.floorNumberText,
-                { color: isDefeated ? (boss.color || '#F59E0B') : isCurrent ? '#FB6514' : '#6F6F6F' },
+                { color: isDefeated ? (boss.color || '#F59E0B') : isCurrent ? Colors.brand.primary : '#6F6F6F' },
               ]}
             >
               PISO {floorNumber.toString().padStart(2, '0')}
@@ -309,7 +309,7 @@ function BossFloorCard({
             </View>
           ) : isCurrent ? (
             <View style={styles.currentBadge}>
-              <Ionicons name="flash" size={13} color="#FB6514" />
+              <Ionicons name="flash" size={13} color={Colors.brand.primary} />
               <Text style={styles.currentBadgeText}>EN ASALTO</Text>
             </View>
           ) : (
@@ -355,7 +355,7 @@ function BossFloorCard({
             <Text style={[styles.bossName, { color: isLocked ? '#94A3B8' : '#FFFFFF' }]}>
               {boss.name}
             </Text>
-            <Text style={[styles.bossTitle, { color: isLocked ? '#6F6F6F' : boss.color || '#FB6514' }]}>
+            <Text style={[styles.bossTitle, { color: isLocked ? '#6F6F6F' : boss.color || Colors.brand.primary }]}>
               {boss.title}
             </Text>
           </View>
@@ -410,7 +410,7 @@ function BossFloorCard({
             <Ionicons
               name={isDefeated ? 'barbell' : 'shield-half-outline'}
               size={15}
-              color={isDefeated ? '#10B981' : '#FB6514'}
+              color={isDefeated ? '#10B981' : Colors.brand.primary}
             />
             <Text style={styles.routineHeaderTitle}>
               {isDefeated ? 'Rutina Ejecutada en el Asalto' : 'Circuito Requerido para Desafío'}
@@ -453,14 +453,14 @@ function BossFloorCard({
       {/* 6. Botón de Acción según Estado */}
       {isCurrent && (
         <TouchableOpacity
-          style={[styles.actionBtnCurrent, { backgroundColor: boss.color || '#FB6514' }]}
+          style={[styles.actionBtnCurrent, { backgroundColor: boss.color || Colors.brand.primary }]}
           onPress={() => {
             Haptics.heavy();
             onChallenge();
           }}
           activeOpacity={0.85}
         >
-          <Ionicons name="skull" size={16} color="#010101" />
+          <Ionicons name="skull" size={16} color={Colors.text.inverse} />
           <Text style={styles.actionBtnCurrentText}>IR A LA PUERTA ROJA (DESAFIAR)</Text>
         </TouchableOpacity>
       )}
@@ -507,7 +507,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   headerBadgeText: {
-    color: '#FB6514',
+    color: Colors.brand.primary,
     fontSize: 9.5,
     fontWeight: 'bold',
     letterSpacing: 0.8,
@@ -537,7 +537,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(251, 101, 20, 0.4)',
+    borderColor: Colors.borderAccent,
   },
   closeBtn: {
     width: 36,
@@ -575,12 +575,12 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.border,
   },
   statValGold: {
-    color: '#FD853A',
+    color: Colors.brand.gold,
     fontSize: 16,
     fontWeight: 'bold',
   },
   statValCyan: {
-    color: '#FB6514',
+    color: Colors.brand.primary,
     fontSize: 16,
     fontWeight: 'bold',
   },
@@ -606,7 +606,7 @@ const styles = StyleSheet.create({
   },
   towerProgressBarFill: {
     height: '100%',
-    backgroundColor: '#FB6514',
+    backgroundColor: Colors.brand.primary,
     borderRadius: 3,
   },
   progressLabelRow: {
@@ -621,7 +621,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   currentFloorBadge: {
-    color: '#FD853A',
+    color: Colors.brand.primary,
     fontSize: 10,
     fontWeight: 'bold',
   },
@@ -648,16 +648,16 @@ const styles = StyleSheet.create({
     borderColor: Colors.border,
   },
   filterPillActive: {
-    backgroundColor: 'rgba(251, 101, 20, 0.16)',
-    borderColor: '#FB6514',
+    backgroundColor: 'rgba(0, 229, 255, 0.16)',
+    borderColor: Colors.brand.primary,
   },
   filterPillActiveGold: {
     backgroundColor: 'rgba(245, 158, 11, 0.15)',
     borderColor: '#F59E0B',
   },
   filterPillActiveCyan: {
-    backgroundColor: 'rgba(253, 133, 58, 0.15)',
-    borderColor: '#FD853A',
+    backgroundColor: 'rgba(139, 92, 246, 0.16)',
+    borderColor: Colors.brand.secondary,
   },
   filterPillText: {
     color: Colors.text.secondary,
@@ -665,7 +665,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   filterPillTextActive: {
-    color: '#FB6514',
+    color: Colors.brand.primary,
     fontWeight: 'bold',
   },
   filterPillTextActiveGold: {
@@ -673,7 +673,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   filterPillTextActiveCyan: {
-    color: '#FD853A',
+    color: '#C4B5FD',
     fontWeight: 'bold',
   },
   sortToggleBtn: {
@@ -686,7 +686,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.bg.card,
   },
   sortToggleText: {
-    color: '#FB6514',
+    color: Colors.brand.primary,
     fontSize: 10.5,
     fontWeight: 'bold',
   },
@@ -711,7 +711,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   cardContainerCurrent: {
-    borderColor: '#FB6514',
+    borderColor: Colors.brand.primary,
     backgroundColor: Colors.bg.card,
   },
   cardContainerLocked: {
@@ -775,15 +775,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: 'rgba(251, 101, 20, 0.16)',
+    backgroundColor: 'rgba(0, 229, 255, 0.16)',
     paddingVertical: 3,
     paddingHorizontal: 8,
     borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: 'rgba(251, 101, 20, 0.45)',
+    borderColor: Colors.borderAccent,
   },
   currentBadgeText: {
-    color: '#FB6514',
+    color: Colors.brand.primary,
     fontSize: 9.5,
     fontWeight: 'bold',
   },
@@ -997,7 +997,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   exerciseStepText: {
-    color: '#FB6514',
+    color: Colors.brand.primary,
     fontSize: 10,
     fontWeight: 'bold',
   },
@@ -1012,7 +1012,7 @@ const styles = StyleSheet.create({
     marginTop: 1,
   },
   exerciseMusclesText: {
-    color: '#FD853A',
+    color: Colors.brand.secondary,
     fontSize: 10,
     marginTop: 2,
   },
@@ -1027,7 +1027,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.full,
   },
   actionBtnCurrentText: {
-    color: '#010101',
+    color: Colors.text.inverse,
     fontSize: 12.5,
     fontWeight: 'bold',
     letterSpacing: 0.4,
