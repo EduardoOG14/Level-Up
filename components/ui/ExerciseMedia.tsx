@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, ActivityIndicator, Text } from 'react-native';
 import { Image as ExpoImage } from 'expo-image';
-import { Colors } from '../../constants/theme';
+import { Colors, Fonts } from '../../constants/theme';
 
 interface ExerciseMediaProps {
   gifUrl?: string;
@@ -113,9 +113,9 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   placeholderText: {
-    color: '#64748B',
+    color: Colors.text.muted,
     fontSize: 11,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
     letterSpacing: 1,
   },
 });

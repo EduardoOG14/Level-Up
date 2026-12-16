@@ -411,8 +411,9 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   progressBytesText: {
-    color: '#64748B',
+    color: Colors.text.muted,
     fontSize: 10.5,
+    fontFamily: Fonts.regular,
     textAlign: 'right',
   },
   installingContainer: {
@@ -479,6 +480,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     backgroundColor: Colors.brand.primary,
+    minHeight: 48,
     paddingVertical: 14,
     borderRadius: Radius.full,
     shadowColor: Colors.brand.primary,
@@ -493,25 +495,29 @@ const styles = StyleSheet.create({
   downloadBtnText: {
     color: Colors.text.inverse,
     fontSize: 13,
-    fontWeight: '800',
+    fontFamily: Fonts.extrabold,
   },
   secondaryBtn: {
     alignItems: 'center',
-    paddingVertical: 8,
+    justifyContent: 'center',
+    minHeight: 40,
+    paddingVertical: 10,
   },
   secondaryBtnText: {
     color: Colors.brand.primary,
     fontSize: 11.5,
-    fontWeight: '600',
+    fontFamily: Fonts.semibold,
     textDecorationLine: 'underline',
   },
   postponeBtn: {
     alignItems: 'center',
-    paddingVertical: 8,
+    justifyContent: 'center',
+    minHeight: 40,
+    paddingVertical: 10,
   },
   postponeBtnText: {
     color: Colors.text.muted,
     fontSize: 11.5,
-    fontWeight: '600',
+    fontFamily: Fonts.semibold,
   },
 });

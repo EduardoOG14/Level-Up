@@ -1,8 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TextInput,
-  TouchableOpacity, KeyboardAvoidingView, Platform, ActivityIndicator, Animated
+  TouchableOpacity, KeyboardAvoidingView, Platform, ActivityIndicator, Animated, Keyboard
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SafeScreen } from '../../components/ui/SafeScreen';
 import { sendMessageToTutor, type ChatMessage, type UserContext } from '../../services/gemini';
 import { useUserStore } from '../../stores/userStore';
@@ -31,6 +32,7 @@ const QUICK_ACTIONS = [
 ];
 
 export default function TutorScreen() {
+  const insets = useSafeAreaInsets();
   const { user } = useUserStore();
   const [messages, setMessages] = useState<Message[]>([
     {
@@ -40,6 +42,19 @@ export default function TutorScreen() {
       timestamp: new Date(),
     },
   ]);
+
+  useEffect(() => {
+    setMessages((prev) =>
+      prev.map((m) =>
+        m.id === '0'
+          ? {
+              ...m,
+              content: `Enlace neural establecido, Cazador ${user?.name || ''}. 🧠⚡\n\nSoy **CORTEX**, tu Inteligencia Táctica de Alto Rendimiento. Estoy conectada a tu telemetría física, tus stats y tu registro de combate.\n\n¿Cuál es tu objetivo para la sesión de hoy?`,
+            }
+          : m
+      )
+    );
+  }, [user?.name]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const scrollRef = useRef<any>(null);
@@ -60,12 +75,12 @@ export default function TutorScreen() {
         Animated.timing(pulseAnim, {
           toValue: 1,
           duration: 1500,
-          useNativeDriver: false,
+          useNativeDriver: true,
         }),
         Animated.timing(pulseAnim, {
           toValue: 0,
           duration: 1500,
-          useNativeDriver: false,
+          useNativeDriver: true,
         }),
       ])
     );
@@ -122,6 +137,13 @@ export default function TutorScreen() {
     setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 150);
   }, [messages]);
 
+  useEffect(() => {
+    const sub = Keyboard.addListener('keyboardDidShow', () => {
+      setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 100);
+    });
+    return () => sub.remove();
+  }, []);
+
   const sendMessage = async (text: string) => {
     if (!text.trim() || !userContext || isLoading) return;
 
@@ -152,7 +174,19 @@ export default function TutorScreen() {
       };
       setMessages((prev) => [...prev, cortexMsg]);
     } catch (err: any) {
-      if (err?.message === 'MANA_DEPLETED') {
+      if (err?.message === 'NO_API_KEY') {
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: (Date.now() + 1).toString(),
+            role: 'model',
+            content:
+              '🔑 **Clave de Enlace Neural No Configurada**\n\nNo hay una clave API de Google Gemini activa en este dispositivo.\n\nToca el botón superior **MANÁ** (o la barra inferior) para vincular tu propia clave gratuita de Google AI Studio en 1 minuto y activar CORTEX.',
+            timestamp: new Date(),
+          },
+        ]);
+        setShowKeyModal(true);
+      } else if (err?.message === 'MANA_DEPLETED') {
         setMessages((prev) => [
           ...prev,
           {
@@ -232,7 +266,7 @@ export default function TutorScreen() {
 
       <KeyboardAvoidingView
         style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}
       >
         {/* Messages */}
@@ -288,8 +322,21 @@ export default function TutorScreen() {
           ))}
         </ScrollView>
 
+        {!isUnlimited && dailyManaRemaining <= 0 && (
+          <TouchableOpacity
+            style={styles.depletedBanner}
+            onPress={() => setShowKeyModal(true)}
+            activeOpacity={0.8}
+          >
+            <Ionicons name="key-outline" size={14} color="#F59E0B" />
+            <Text style={styles.depletedBannerText}>
+              0/5 Maná hoy • Toca aquí para vincular clave gratuita de Gemini
+            </Text>
+          </TouchableOpacity>
+        )}
+
         {/* Input */}
-        <View style={styles.inputArea}>
+        <View style={[styles.inputArea, { paddingBottom: Math.max(Spacing.base, insets.bottom + 4) }]}>
           <TextInput
             style={styles.textInput}
             placeholder="Consulta o directiva a CORTEX..."
@@ -418,9 +465,28 @@ const styles = StyleSheet.create({
   },
   bubbleText: { color: '#FFFFFF', fontSize: 13.5, lineHeight: 21, fontFamily: Fonts.regular },
   userText: { color: Colors.text.inverse, fontFamily: Fonts.medium },
-  bubbleTime: { color: 'rgba(255,255,255,0.55)', fontSize: 10, alignSelf: 'flex-end' },
-  userTimeText: { color: 'rgba(4, 7, 17, 0.65)' },
-  typingText: { color: Colors.brand.primary, fontSize: 11.5, fontStyle: 'italic', marginLeft: Spacing.xs },
+  bubbleTime: { color: 'rgba(255,255,255,0.55)', fontSize: 10, fontFamily: Fonts.regular, alignSelf: 'flex-end' },
+  userTimeText: { color: 'rgba(4, 7, 17, 0.65)', fontFamily: Fonts.regular },
+  typingText: { color: Colors.brand.primary, fontSize: 11.5, fontFamily: Fonts.medium, fontStyle: 'italic', marginLeft: Spacing.xs },
+  depletedBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    marginHorizontal: Spacing.base,
+    marginBottom: Spacing.xs,
+    paddingVertical: 8,
+    paddingHorizontal: Spacing.md,
+    borderRadius: Radius.md,
+    backgroundColor: 'rgba(245, 158, 11, 0.14)',
+    borderWidth: 1,
+    borderColor: 'rgba(245, 158, 11, 0.45)',
+  },
+  depletedBannerText: {
+    color: '#F59E0B',
+    fontSize: 11,
+    fontFamily: Fonts.bold,
+  },
   quickActions: { maxHeight: 44, marginBottom: Spacing.sm },
   quickBtn: {
     backgroundColor: Colors.bg.deepCard,

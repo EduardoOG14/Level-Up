@@ -27,6 +27,7 @@ export interface UpdateCheckResult {
   apkUrl: string | null;
   releaseUrl: string;
   publishedAt: string;
+  offline?: boolean;
 }
 
 /**
@@ -142,6 +143,7 @@ export async function checkGitHubReleaseUpdate(): Promise<UpdateCheckResult> {
       apkUrl: null,
       releaseUrl: `https://github.com/${GITHUB_CONFIG.owner}/${GITHUB_CONFIG.repo}/releases`,
       publishedAt: new Date().toISOString(),
+      offline: true,
     };
   }
 }

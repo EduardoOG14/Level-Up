@@ -59,6 +59,8 @@ export interface ExerciseGuide {
 export interface UserAdaptationProfile {
   fitnessLevel?: 'beginner' | 'intermediate' | 'advanced';
   level?: number;
+  totalXP?: number;
+  rank?: string;
   equipment?: string[];
   weight?: number;
   height?: number;

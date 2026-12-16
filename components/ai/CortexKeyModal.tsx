@@ -14,9 +14,12 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import * as WebBrowser from 'expo-web-browser';
 import * as Clipboard from 'expo-clipboard';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors, Fonts, Spacing, Radius } from '../../constants/theme';
 import { useCortexEnergyStore } from '../../stores/cortexEnergyStore';
 import { Haptics } from '../../services/haptics';
+import { SystemToast } from '../ui/SystemToast';
+import { useToastStore } from '../../stores/toastStore';
 
 interface CortexKeyModalProps {
   visible: boolean;
@@ -24,6 +27,8 @@ interface CortexKeyModalProps {
 }
 
 export function CortexKeyModal({ visible, onClose }: CortexKeyModalProps) {
+  const insets = useSafeAreaInsets();
+  const { showSystemToast } = useToastStore();
   const {
     personalApiKey,
     dailyManaRemaining,
@@ -65,10 +70,11 @@ export function CortexKeyModal({ visible, onClose }: CortexKeyModalProps) {
         setInputKey(trimmed);
         Haptics.success();
       } else {
-        Alert.alert(
-          'Portapapeles Vacío',
-          'No se encontró una clave válida en tu portapapeles. Copia tu clave desde Google AI Studio primero.'
-        );
+        showSystemToast({
+          title: 'Portapapeles Vacío',
+          subtitle: 'Copia primero tu clave desde Google AI Studio antes de pegarla.',
+          tone: 'gold',
+        });
       }
     } catch (err) {
       console.warn('Error leyendo portapapeles:', err);
@@ -78,7 +84,7 @@ export function CortexKeyModal({ visible, onClose }: CortexKeyModalProps) {
   const handleSaveKey = async () => {
     const trimmed = inputKey.trim();
     if (!trimmed || trimmed.length < 15) {
-      Alert.alert('Clave Inválida', 'Ingresa una clave válida de Gemini API (suele iniciar con AIzaSy...).');
+      showSystemToast({ title: 'Clave Inválida', subtitle: 'Ingresa una clave válida de Gemini API (suele iniciar con AIzaSy...).', tone: 'gold' });
       return;
     }
 
@@ -88,13 +94,14 @@ export function CortexKeyModal({ visible, onClose }: CortexKeyModalProps) {
 
     if (success) {
       Haptics.triumph();
-      Alert.alert(
-        '¡Modo Ilimitado Desbloqueado! 👑',
-        'Tu clave personal de Google Gemini ha sido vinculada con éxito. Ahora tienes consultas de CORTEX y Mazmorras IA sin límite diario.',
-        [{ text: '¡Excelente!', onPress: onClose }]
-      );
+      onClose();
+      showSystemToast({
+        title: 'Modo Ilimitado Activo 👑',
+        subtitle: 'Tu clave personal de Google Gemini ha sido vinculada correctamente.',
+        tone: 'emerald',
+      });
     } else {
-      Alert.alert('Error', 'No se pudo guardar la clave. Verifica que sea correcta.');
+      showSystemToast({ title: 'Error', subtitle: 'No se pudo guardar la clave. Verifica que sea correcta.', tone: 'danger' });
     }
   };
 
@@ -120,10 +127,11 @@ export function CortexKeyModal({ visible, onClose }: CortexKeyModalProps) {
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.overlay}
       >
-        <View style={styles.modalBox}>
+        <SystemToast inModal modalActive={visible} />
+        <View style={[styles.modalBox, { paddingBottom: Math.max(Spacing.sm, insets.bottom) }]}>
           {/* Header */}
           <View style={styles.header}>
             <View style={{ flex: 1 }}>
@@ -133,7 +141,7 @@ export function CortexKeyModal({ visible, onClose }: CortexKeyModalProps) {
               </View>
               <Text style={styles.subtitle}>Gestión de Energía y Tokens de Inteligencia Artificial</Text>
             </View>
-            <TouchableOpacity onPress={onClose} style={styles.closeBtn} activeOpacity={0.7}>
+            <TouchableOpacity onPress={onClose} style={styles.closeBtn} activeOpacity={0.7} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
               <Ionicons name="close" size={20} color={Colors.text.primary} />
             </TouchableOpacity>
           </View>
@@ -189,7 +197,7 @@ export function CortexKeyModal({ visible, onClose }: CortexKeyModalProps) {
                   <Text style={styles.sectionTitle}>¿Quieres Consultas Ilimitadas?</Text>
                 </View>
                 <Text style={styles.sectionDesc}>
-                  Google regala a cualquier persona con cuenta de Google hasta <Text style={{ color: '#F59E0B', fontWeight: 'bold' }}>1,000,000 de tokens al día</Text> 100% gratis, sin tarjeta de crédito ni cobros.
+                  Google regala a cualquier persona con cuenta de Google hasta <Text style={{ color: '#F59E0B', fontFamily: Fonts.bold }}>1,000,000 de tokens al día</Text> 100% gratis, sin tarjeta de crédito ni cobros.
                 </Text>
 
                 {/* Paso 1: Abrir Google AI Studio */}
@@ -241,7 +249,7 @@ export function CortexKeyModal({ visible, onClose }: CortexKeyModalProps) {
                   disabled={!inputKey.trim() || isSaving}
                   activeOpacity={0.85}
                 >
-                  <Ionicons name="shield-checkmark" size={18} color="#FFFFFF" />
+                  <Ionicons name="shield-checkmark" size={18} color={Colors.text.inverse} />
                   <Text style={styles.saveBtnText}>
                     {isSaving ? 'Vinculando...' : 'Vincular y Activar Modo Ilimitado'}
                   </Text>
@@ -284,17 +292,18 @@ const styles = StyleSheet.create({
   title: {
     color: Colors.text.primary,
     fontSize: Fonts.sizes.base,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   subtitle: {
     color: Colors.text.muted,
     fontSize: 11,
+    fontFamily: Fonts.regular,
     marginTop: 2,
   },
   closeBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     backgroundColor: 'rgba(255, 255, 255, 0.06)',
     alignItems: 'center',
     justifyContent: 'center',
@@ -368,16 +377,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     alignSelf: 'flex-start',
-    paddingVertical: 4,
-    paddingHorizontal: 8,
-    borderRadius: 6,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    minHeight: 36,
+    borderRadius: 8,
     backgroundColor: 'rgba(239, 68, 68, 0.1)',
     marginTop: 6,
   },
   unlinkBtnText: {
     color: '#EF4444',
     fontSize: 11,
-    fontWeight: '600',
+    fontFamily: Fonts.semibold,
   },
   unlockSection: {
     backgroundColor: 'rgba(255, 255, 255, 0.03)',
@@ -465,6 +475,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: Colors.brand.primary,
+    minHeight: 48,
     padding: 13,
     borderRadius: Radius.full,
     gap: 8,
@@ -474,8 +485,8 @@ const styles = StyleSheet.create({
     opacity: 0.4,
   },
   saveBtnText: {
-    color: '#FFFFFF',
+    color: Colors.text.inverse,
     fontSize: 13,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
 });

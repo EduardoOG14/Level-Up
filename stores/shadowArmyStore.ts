@@ -3,6 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { WEEKLY_BOSSES, type WeeklyBoss } from '../constants/bosses';
 import { Haptics } from '../services/haptics';
 import { SoundEffects } from '../services/soundEffects';
+import { safeParseJson } from '../services/dateUtils';
 
 export interface ShadowArmySoldier {
   bossId: string;
@@ -29,6 +30,7 @@ interface ShadowArmyStore {
   unequipShadow: (uid: string) => Promise<void>;
   getEquippedShadow: () => ShadowArmySoldier | null;
   getActiveBuffMultiplier: (type: 'xp' | 'strength' | 'agility' | 'vitality' | 'recovery') => number;
+  resetShadowArmy: (uid?: string) => Promise<void>;
 }
 
 const STORAGE_KEYS = {
@@ -217,7 +219,7 @@ export const useShadowArmyStore = create<ShadowArmyStore>((set, get) => ({
         AsyncStorage.getItem(STORAGE_KEYS.EQUIPPED(uid)),
       ]);
 
-      const soldiers: ShadowArmySoldier[] = rawSoldiers ? JSON.parse(rawSoldiers) : [];
+      const soldiers: ShadowArmySoldier[] = safeParseJson<ShadowArmySoldier[]>(rawSoldiers, [], Array.isArray);
       const equippedShadowId = rawEquipped || null;
 
       set({
@@ -332,5 +334,17 @@ export const useShadowArmyStore = create<ShadowArmyStore>((set, get) => ({
     }
 
     return 1.0;
+  },
+
+  resetShadowArmy: async (uid?: string) => {
+    set({ soldiers: [], equippedShadowId: null, isLoaded: false });
+    if (uid) {
+      try {
+        await Promise.all([
+          AsyncStorage.removeItem(STORAGE_KEYS.SOLDIERS(uid)),
+          AsyncStorage.removeItem(STORAGE_KEYS.EQUIPPED(uid)),
+        ]);
+      } catch {}
+    }
   },
 }));

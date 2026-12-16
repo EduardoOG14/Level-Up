@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Linking, Platform } from 'react-native';
+import React from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, Linking } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Colors, Radius, Spacing } from '../../constants/theme';
+import { Colors, Fonts, Radius } from '../../constants/theme';
 import { Haptics } from '../../services/haptics';
 
 interface GymFocusControlsProps {
@@ -13,8 +13,6 @@ export function GymFocusControls({
   isFocusModeActive,
   onToggleFocusMode,
 }: GymFocusControlsProps) {
-  const [isPlaying, setIsPlaying] = useState(true);
-
   const handleOpenSpotify = async () => {
     Haptics.medium();
     const spotifyUri = 'spotify://';
@@ -28,49 +26,50 @@ export function GymFocusControls({
         await Linking.openURL(spotifyWeb);
       }
     } catch {
-      Linking.openURL(spotifyWeb);
+      Linking.openURL(spotifyWeb).catch(() => {});
     }
   };
 
   const handleOpenMusic = async () => {
     Haptics.medium();
-    if (Platform.OS === 'android') {
-      try {
+    try {
+      const supported = await Linking.canOpenURL('music://');
+      if (supported) {
         await Linking.openURL('music://');
-      } catch {
-        handleOpenSpotify();
+      } else {
+        await handleOpenSpotify();
       }
-    } else {
-      Linking.openURL('music://');
+    } catch {
+      await handleOpenSpotify();
     }
   };
 
   return (
     <View style={styles.container}>
-      {/* Botón Switch Modo Gym Focus */}
       <TouchableOpacity
         style={[styles.focusPill, isFocusModeActive && styles.focusPillActive]}
         onPress={() => {
           Haptics.light();
           onToggleFocusMode(!isFocusModeActive);
         }}
+        hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
         activeOpacity={0.8}
       >
         <Ionicons
           name={isFocusModeActive ? 'headset' : 'headset-outline'}
           size={14}
-          color={isFocusModeActive ? '#10B981' : '#94A3B8'}
+          color={isFocusModeActive ? Colors.brand.success : Colors.text.muted}
         />
         <Text style={[styles.focusPillText, isFocusModeActive && styles.focusPillTextActive]}>
-          {isFocusModeActive ? 'GYM FOCUS ACTIVO' : 'GYM FOCUS'}
+          {isFocusModeActive ? 'GYM FOCUS ON' : 'GYM FOCUS'}
         </Text>
       </TouchableOpacity>
 
-      {/* Acceso Rápido a Spotify / Música del Cazador */}
       <View style={styles.musicRow}>
         <TouchableOpacity
           style={styles.musicBtn}
           onPress={handleOpenSpotify}
+          hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
           activeOpacity={0.7}
         >
           <Ionicons name="musical-note" size={14} color="#1DB954" />
@@ -80,10 +79,11 @@ export function GymFocusControls({
         <TouchableOpacity
           style={styles.musicBtn}
           onPress={handleOpenMusic}
+          hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
           activeOpacity={0.7}
         >
           <Ionicons name="musical-notes" size={14} color={Colors.brand.primary} />
-          <Text style={styles.musicBtnText}>App Música</Text>
+          <Text style={styles.musicBtnText}>Música</Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -93,11 +93,13 @@ export function GymFocusControls({
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 6,
     backgroundColor: 'rgba(15, 18, 30, 0.85)',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: Colors.border,
     borderRadius: Radius.md,
     paddingHorizontal: 10,
     paddingVertical: 6,
@@ -107,45 +109,47 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    minHeight: 34,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
     borderRadius: Radius.full,
     backgroundColor: 'rgba(255, 255, 255, 0.04)',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
+    borderColor: Colors.border,
   },
   focusPillActive: {
     backgroundColor: 'rgba(16, 185, 129, 0.15)',
     borderColor: 'rgba(16, 185, 129, 0.4)',
   },
   focusPillText: {
-    color: '#94A3B8',
-    fontSize: 10,
-    fontWeight: '800',
-    letterSpacing: 0.5,
+    color: Colors.text.muted,
+    fontSize: 11,
+    fontFamily: Fonts.extrabold,
+    letterSpacing: 0.4,
   },
   focusPillTextActive: {
-    color: '#10B981',
+    color: Colors.brand.success,
   },
   musicRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 6,
   },
   musicBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
+    minHeight: 34,
     backgroundColor: Colors.bg.deepCard,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
     borderRadius: Radius.full,
     borderWidth: 1,
     borderColor: Colors.border,
   },
   musicBtnText: {
-    color: '#CBD5E1',
-    fontSize: 10,
-    fontWeight: '700',
+    color: Colors.text.secondary,
+    fontSize: 11,
+    fontFamily: Fonts.bold,
   },
 });

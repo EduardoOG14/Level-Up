@@ -7,11 +7,10 @@ import {
   TouchableOpacity,
   ScrollView,
   Share,
-  Dimensions,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Image as ExpoImage } from 'expo-image';
-import { Colors, Radius, Spacing } from '../../constants/theme';
+import { Colors, Fonts, Radius, Spacing } from '../../constants/theme';
 import { Haptics } from '../../services/haptics';
 
 interface RaidClearModalProps {
@@ -27,6 +26,7 @@ interface RaidClearModalProps {
   totalTimeMinutes: number;
   streakDays: number;
   dateStr?: string;
+  isBossRaid?: boolean;
 }
 
 export function RaidClearShareModal({
@@ -42,6 +42,7 @@ export function RaidClearShareModal({
   totalTimeMinutes,
   streakDays,
   dateStr,
+  isBossRaid = true,
 }: RaidClearModalProps) {
   if (!visible) return null;
 
@@ -51,11 +52,13 @@ export function RaidClearShareModal({
     year: 'numeric',
   });
 
+  const bannerStatus = isBossRaid ? 'Monarca Aniquilado' : 'Circuito Conquistado';
+
   const handleShare = async () => {
     Haptics.medium();
     const shareText =
       `⚔️ ¡MAZMORRA CONQUISTADA EN LEVEL UP! 🏆\n\n` +
-      `👑 Monarca Derrotado: ${bossName} (${rankBadge})\n` +
+      `${isBossRaid ? '👑 Monarca Derrotado' : '⚡ Protocolo Superado'}: ${bossName} (${rankBadge})\n` +
       `👤 Cazador: ${hunterName} • Nivel ${hunterLevel}\n` +
       `⚡ Recompensa: +${xpEarned} XP\n` +
       `🔥 Racha Implacable: ${streakDays} Días\n` +
@@ -76,6 +79,11 @@ export function RaidClearShareModal({
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.overlay}>
+        <ScrollView
+          contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', alignItems: 'center', padding: Spacing.md }}
+          showsVerticalScrollIndicator={false}
+          style={{ width: '100%' }}
+        >
         <View style={styles.cardContainer}>
           {/* Header */}
           <View style={styles.header}>
@@ -83,7 +91,11 @@ export function RaidClearShareModal({
               <Ionicons name="shield-checkmark" size={14} color="#10B981" />
               <Text style={styles.badgeClearText}>RAID CLEAR • PROTOCOLO CONCLUIDO</Text>
             </View>
-            <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
+            <TouchableOpacity
+              onPress={onClose}
+              style={styles.closeBtn}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            >
               <Ionicons name="close" size={20} color="#94A3B8" />
             </TouchableOpacity>
           </View>
@@ -109,7 +121,7 @@ export function RaidClearShareModal({
               <Text style={styles.bossTitle}>{bossTitle}</Text>
 
               <View style={styles.conqueredBanner}>
-                <Text style={styles.conqueredBannerText}>Monarca Aniquilado</Text>
+                <Text style={styles.conqueredBannerText}>{bannerStatus}</Text>
               </View>
             </View>
           </View>
@@ -147,6 +159,7 @@ export function RaidClearShareModal({
             <Text style={styles.shareBtnText}>Compartir Hazaña de Combate</Text>
           </TouchableOpacity>
         </View>
+        </ScrollView>
       </View>
     </Modal>
   );
@@ -155,10 +168,7 @@ export function RaidClearShareModal({
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.92)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: Spacing.md,
+    backgroundColor: Colors.overlay,
   },
   cardContainer: {
     width: '100%',
@@ -190,12 +200,15 @@ const styles = StyleSheet.create({
   },
   badgeClearText: {
     color: '#10B981',
-    fontSize: 10,
-    fontWeight: '900',
-    letterSpacing: 0.5,
+    fontSize: 11,
+    fontFamily: Fonts.extrabold,
+    letterSpacing: 0.4,
   },
   closeBtn: {
-    padding: 4,
+    width: 38,
+    height: 38,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   poster: {
     width: '100%',
@@ -233,20 +246,20 @@ const styles = StyleSheet.create({
   },
   bossRankTagText: {
     color: '#FFFFFF',
-    fontSize: 9,
-    fontWeight: '900',
+    fontSize: 11,
+    fontFamily: Fonts.extrabold,
     letterSpacing: 0.5,
   },
   bossName: {
     color: '#F8FAFC',
     fontSize: 18,
-    fontWeight: '900',
+    fontFamily: Fonts.extrabold,
     letterSpacing: 0.3,
   },
   bossTitle: {
     color: '#94A3B8',
-    fontSize: 11,
-    fontWeight: '600',
+    fontSize: 11.5,
+    fontFamily: Fonts.semibold,
     marginBottom: 6,
   },
   conqueredBanner: {
@@ -260,9 +273,9 @@ const styles = StyleSheet.create({
   },
   conqueredBannerText: {
     color: '#10B981',
-    fontSize: 9.5,
-    fontWeight: '900',
-    letterSpacing: 0.8,
+    fontSize: 11,
+    fontFamily: Fonts.extrabold,
+    letterSpacing: 0.6,
   },
   statsGrid: {
     width: '100%',
@@ -272,7 +285,7 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.md,
   },
   statBox: {
-    width: '48.5%',
+    width: '48%',
     backgroundColor: Colors.bg.card,
     borderRadius: Radius.md,
     padding: 10,
@@ -281,23 +294,25 @@ const styles = StyleSheet.create({
   },
   statLabel: {
     color: Colors.text.muted,
-    fontSize: 9,
-    fontWeight: '700',
+    fontSize: 11,
+    fontFamily: Fonts.bold,
     letterSpacing: 0.3,
   },
   statValue: {
     color: '#F8FAFC',
     fontSize: 14,
-    fontWeight: '900',
+    fontFamily: Fonts.extrabold,
     marginTop: 2,
   },
   statSub: {
     color: '#94A3B8',
-    fontSize: 9.5,
+    fontSize: 11,
+    fontFamily: Fonts.regular,
     marginTop: 1,
   },
   shareBtn: {
     width: '100%',
+    minHeight: 48,
     backgroundColor: Colors.brand.primary,
     flexDirection: 'row',
     alignItems: 'center',
@@ -313,6 +328,6 @@ const styles = StyleSheet.create({
   shareBtnText: {
     color: Colors.text.inverse,
     fontSize: 13,
-    fontWeight: '800',
+    fontFamily: Fonts.extrabold,
   },
 });

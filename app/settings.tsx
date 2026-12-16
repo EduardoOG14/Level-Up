@@ -12,15 +12,25 @@ import {
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SafeScreen } from '../components/ui/SafeScreen';
 import { Colors, Fonts, Radius, Spacing } from '../constants/theme';
-import { useUserStore, DEFAULT_STATS, isUserKneeSensitive, type UserProfile } from '../stores/userStore';
+import { useUserStore, DEFAULT_STATS, isUserKneeSensitive, getUserBMI, type UserProfile } from '../stores/userStore';
 import { useProgressStore } from '../stores/progressStore';
 import { usePlanStore } from '../stores/planStore';
 import { useWorkoutStore } from '../stores/workoutStore';
 import { useCortexEnergyStore } from '../stores/cortexEnergyStore';
 import { useUpdateStore } from '../stores/updateStore';
 import { useSmartwatchStore } from '../stores/smartwatchStore';
+import { useShadowArmyStore } from '../stores/shadowArmyStore';
+import { useBossStore } from '../stores/bossStore';
+import { useAchievementStore } from '../stores/achievementStore';
+import { useWaterStore } from '../stores/waterStore';
+import { usePenaltyStore } from '../stores/penaltyStore';
+import { useTitleStore } from '../stores/titleStore';
+import { useLogbookStore } from '../stores/logbookStore';
+import { useToastStore } from '../stores/toastStore';
+import { StreakShieldService } from '../services/streakShieldService';
 import { SMARTWATCH_BRANDS } from '../constants/smartwatch';
 import { SoundEffects } from '../services/soundEffects';
 import { CORTEXNotifications } from '../services/notifications';
@@ -40,7 +50,9 @@ const EQUIPMENT_OPTIONS = [
 
 export default function SettingsScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { user, updateProfile } = useUserStore();
+  const showToast = useToastStore((s) => s.showSystemToast);
   const { dailyManaRemaining, isUnlimited, initialize: initEnergy } = useCortexEnergyStore();
   const { isChecking: isCheckingUpdate, checkUpdate } = useUpdateStore();
   const { brand: watchBrand, deviceName: watchDeviceName, isConnected: isConnectedWatch } = useSmartwatchStore();
@@ -53,15 +65,23 @@ export default function SettingsScreen() {
   const [showCortexKeyModal, setShowCortexKeyModal] = useState(false);
   const [showEquipmentModal, setShowEquipmentModal] = useState(false);
   const [selectedEq, setSelectedEq] = useState<string[]>(user?.equipment || ['none']);
+  const [savingEq, setSavingEq] = useState(false);
   const [isRebirthing, setIsRebirthing] = useState(false);
 
   useEffect(() => {
     initEnergy();
   }, [initEnergy]);
 
-  if (!user) return null;
+  if (!user) {
+    return (
+      <SafeScreen style={[styles.safe, { justifyContent: 'center', alignItems: 'center' }]}>
+        <ActivityIndicator size="large" color={Colors.brand.primary} />
+      </SafeScreen>
+    );
+  }
 
   const isKneeProtected = isUserKneeSensitive(user);
+  const hasHighBmiRisk = getUserBMI(user.weight, user.height) >= 27.5 || (user.weight || 0) >= 90;
   const activeWorkoutDays = user.workoutDays || [1, 2, 3, 4, 5];
 
   const handleToggleEq = (id: string) => {
@@ -75,15 +95,24 @@ export default function SettingsScreen() {
   };
 
   const handleSaveEquipment = async () => {
-    const finalEq = selectedEq.length === 0 ? ['none'] : selectedEq;
-    await updateProfile({ equipment: finalEq });
-    setShowEquipmentModal(false);
-    Alert.alert(
-      'Arsenal Calibrado',
-      finalEq.includes('none')
-        ? 'Entrenamientos ajustados 100% a peso corporal.'
-        : 'Equipamiento actualizado para tus rutinas.'
-    );
+    if (savingEq) return;
+    setSavingEq(true);
+    try {
+      const finalEq = selectedEq.length === 0 ? ['none'] : selectedEq;
+      await updateProfile({ equipment: finalEq });
+      setShowEquipmentModal(false);
+      showToast({
+        tag: '[ ARSENAL CALIBRADO ]',
+        title: finalEq.includes('none')
+          ? 'Rutinas ajustadas a peso corporal'
+          : 'Equipamiento actualizado',
+        tone: 'cyan',
+      });
+    } catch {
+      showToast({ tag: '[ ERROR ]', title: 'No se pudo guardar el equipamiento', tone: 'danger' });
+    } finally {
+      setSavingEq(false);
+    }
   };
 
   const handleRebirth = () => {
@@ -98,14 +127,32 @@ export default function SettingsScreen() {
           onPress: async () => {
             try {
               setIsRebirthing(true);
-              const uid = user.uid;
+              const oldUid = user.uid;
+              // Conservar la API Key personal BYOK si existe antes de limpiar claves de progreso
+              const savedByok = await AsyncStorage.getItem('@fitrise_cortex_personal_api_key').catch(() => null);
               await AsyncStorage.clear().catch(() => {});
-              await useProgressStore.getState().resetProgress(uid);
-              usePlanStore.getState().resetPlan();
-              await useWorkoutStore.getState().resetWorkoutStore();
+              if (savedByok) {
+                await AsyncStorage.setItem('@fitrise_cortex_personal_api_key', savedByok).catch(() => {});
+              }
+
+              await Promise.all([
+                useProgressStore.getState().resetProgress(oldUid),
+                usePlanStore.getState().resetPlan(),
+                useWorkoutStore.getState().resetWorkoutStore(),
+                useShadowArmyStore.getState().resetShadowArmy(oldUid),
+                useBossStore.getState().resetBossProgress(oldUid),
+                useAchievementStore.getState().resetAchievements(oldUid),
+                useTitleStore.getState().resetTitle(oldUid),
+                useLogbookStore.getState().resetLogbook(oldUid),
+                useCortexEnergyStore.getState().resetDailyMana(),
+                useSmartwatchStore.getState().resetSmartwatch(),
+                StreakShieldService.resetShields(oldUid),
+              ]);
+              useWaterStore.getState().resetWater();
+              usePenaltyStore.getState().resetPenaltyState();
 
               const cleanProfile: UserProfile = {
-                uid,
+                uid: `hunter_${Date.now()}`,
                 name: user.name || 'Cazador',
                 email: '',
                 totalXP: 0,
@@ -124,6 +171,9 @@ export default function SettingsScreen() {
               };
 
               useUserStore.getState().setUser(cleanProfile);
+              if (router.canGoBack()) {
+                router.dismissAll();
+              }
               router.replace('/(auth)/onboarding');
             } catch {
               Alert.alert('Error', 'No se pudo reiniciar la cuenta local.');
@@ -207,7 +257,7 @@ export default function SettingsScreen() {
             style={styles.rowItem}
             onPress={async () => {
               Haptics.medium();
-              await updateProfile({ kneeFriendly: !user.kneeFriendly });
+              await updateProfile({ kneeFriendly: !isKneeProtected });
             }}
             activeOpacity={0.75}
           >
@@ -217,7 +267,11 @@ export default function SettingsScreen() {
             <View style={styles.rowText}>
               <Text style={styles.rowTitle}>Protección Articular (Rodillas Seguras)</Text>
               <Text style={styles.rowSub}>
-                {isKneeProtected ? 'Filtra saltos y alto impacto' : 'Incluye variantes pliométricas'}
+                {isKneeProtected
+                  ? hasHighBmiRisk
+                    ? 'Filtra alto impacto (Recomendado por biometría)'
+                    : 'Filtra saltos y alto impacto'
+                  : 'Incluye variantes pliométricas'}
               </Text>
             </View>
             <View style={[styles.togglePill, isKneeProtected && styles.togglePillOn]}>
@@ -332,9 +386,9 @@ export default function SettingsScreen() {
               const granted = await CORTEXNotifications.requestPermissions();
               if (granted) {
                 await CORTEXNotifications.scheduleDailyDirectives();
-                Alert.alert('Directivas Activas', 'Notificaciones locales sincronizadas.');
+                showToast({ tag: '[ NOTIFICACIONES ]', title: 'Directivas locales sincronizadas', tone: 'emerald' });
               } else {
-                Alert.alert('Permiso Requerido', 'Activa las notificaciones en tu sistema.');
+                showToast({ tag: '[ PERMISO REQUERIDO ]', title: 'Activa notificaciones en Ajustes del móvil', tone: 'gold' });
               }
             }}
             activeOpacity={0.75}
@@ -399,10 +453,14 @@ export default function SettingsScreen() {
         onRequestClose={() => setShowEquipmentModal(false)}
       >
         <View style={styles.modalOverlay}>
-          <View style={styles.modalBox}>
+          <View style={[styles.modalBox, { paddingBottom: Math.max(insets.bottom, 20) }]}>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Calibrar Arsenal</Text>
-              <TouchableOpacity onPress={() => setShowEquipmentModal(false)}>
+              <TouchableOpacity
+                onPress={() => setShowEquipmentModal(false)}
+                style={styles.modalCloseBtn}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              >
                 <Ionicons name="close" size={22} color={Colors.text.secondary} />
               </TouchableOpacity>
             </View>
@@ -431,8 +489,14 @@ export default function SettingsScreen() {
                 );
               })}
             </ScrollView>
-            <TouchableOpacity style={styles.saveEqBtn} onPress={handleSaveEquipment}>
-              <Text style={styles.saveEqBtnText}>Guardar Equipamiento</Text>
+            <TouchableOpacity
+              style={[styles.saveEqBtn, savingEq && { opacity: 0.7 }]}
+              onPress={handleSaveEquipment}
+              disabled={savingEq}
+            >
+              <Text style={styles.saveEqBtnText}>
+                {savingEq ? 'Guardando...' : 'Guardar Equipamiento'}
+              </Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -458,8 +522,8 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.bg.secondary,
   },
   backBtn: {
-    width: 38,
-    height: 38,
+    width: 44,
+    height: 44,
     borderRadius: 12,
     backgroundColor: Colors.bg.card,
     borderWidth: 1,
@@ -527,7 +591,9 @@ const styles = StyleSheet.create({
   },
   dayPill: {
     flex: 1,
+    minHeight: 44,
     alignItems: 'center',
+    justifyContent: 'center',
     paddingVertical: 8,
     borderRadius: 12,
     backgroundColor: Colors.bg.elevated,
@@ -657,6 +723,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+  },
+  modalCloseBtn: {
+    width: 40,
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 20,
   },
   modalTitle: {
     color: Colors.text.primary,

@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   Animated,
   Easing,
+  ScrollView,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { type TrainingPlan } from '../../constants/plans';
@@ -88,6 +89,11 @@ export function PlanCompletedModal({
       onRequestClose={onClose}
     >
       <View style={styles.overlay}>
+        <ScrollView
+          contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', alignItems: 'center', padding: Spacing.lg }}
+          showsVerticalScrollIndicator={false}
+          style={{ width: '100%' }}
+        >
         <Animated.View
           style={[
             styles.modalCard,
@@ -136,7 +142,7 @@ export function PlanCompletedModal({
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.rewardLabel}>BONO DE MAESTRÍA DEL PLAN</Text>
-                <Text style={styles.rewardValue}>+{bonusXP} XP Extras de Disciplina</Text>
+                <Text style={styles.rewardValue}>+{bonusXP} XP por Primera Maestría</Text>
               </View>
             </View>
 
@@ -211,6 +217,7 @@ export function PlanCompletedModal({
             </TouchableOpacity>
           </View>
         </Animated.View>
+        </ScrollView>
       </View>
     </Modal>
   );
@@ -219,10 +226,7 @@ export function PlanCompletedModal({
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(5, 5, 12, 0.92)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: Spacing.lg,
+    backgroundColor: Colors.overlay,
   },
   modalCard: {
     width: '100%',
@@ -253,9 +257,9 @@ const styles = StyleSheet.create({
   },
   systemBadgeText: {
     color: '#F59E0B',
-    fontSize: 10,
-    fontWeight: '800',
-    letterSpacing: 1.2,
+    fontSize: 11,
+    fontFamily: Fonts.extrabold,
+    letterSpacing: 1,
   },
   trophyWrapper: {
     marginVertical: Spacing.xs,
@@ -273,7 +277,7 @@ const styles = StyleSheet.create({
   title: {
     color: '#F8FAFC',
     fontSize: 18,
-    fontWeight: '900',
+    fontFamily: Fonts.extrabold,
     textAlign: 'center',
     marginTop: Spacing.sm,
     letterSpacing: 0.8,
@@ -291,12 +295,13 @@ const styles = StyleSheet.create({
   planNameBadgeText: {
     color: Colors.brand.primary,
     fontSize: 12,
-    fontWeight: '700',
+    fontFamily: Fonts.bold,
     letterSpacing: 0.5,
   },
   description: {
     color: '#94A3B8',
     fontSize: 12,
+    fontFamily: Fonts.regular,
     textAlign: 'center',
     lineHeight: 18,
     marginVertical: Spacing.xs,
@@ -325,15 +330,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   rewardLabel: {
-    color: '#64748B',
-    fontSize: 9,
-    fontWeight: '700',
+    color: Colors.text.muted,
+    fontSize: 11,
+    fontFamily: Fonts.bold,
     letterSpacing: 0.5,
   },
   rewardValue: {
     color: '#F59E0B',
     fontSize: 13,
-    fontWeight: '800',
+    fontFamily: Fonts.extrabold,
   },
   divider: {
     height: 1,
@@ -357,14 +362,14 @@ const styles = StyleSheet.create({
   },
   recommendationHeaderText: {
     color: '#10B981',
-    fontSize: 10,
-    fontWeight: '800',
-    letterSpacing: 0.8,
+    fontSize: 11,
+    fontFamily: Fonts.extrabold,
+    letterSpacing: 0.6,
   },
   recommendationPlanTitle: {
     color: '#F8FAFC',
     fontSize: 13,
-    fontWeight: '700',
+    fontFamily: Fonts.bold,
     marginBottom: 2,
   },
   recommendationPlanSubtitle: {
@@ -378,13 +383,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
+    minHeight: 44,
     paddingVertical: 11,
     borderRadius: Radius.full,
   },
   startNextPlanBtnText: {
     color: Colors.text.inverse,
     fontSize: 12,
-    fontWeight: '800',
+    fontFamily: Fonts.extrabold,
   },
   actionsRow: {
     width: '100%',
@@ -398,6 +404,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
+    minHeight: 44,
     paddingVertical: 10,
     backgroundColor: 'rgba(0, 229, 255, 0.12)',
     borderRadius: Radius.full,
@@ -407,7 +414,7 @@ const styles = StyleSheet.create({
   browsePlansBtnText: {
     color: Colors.brand.primary,
     fontSize: 11,
-    fontWeight: '700',
+    fontFamily: Fonts.bold,
   },
   repeatPlanBtn: {
     flex: 1,
@@ -415,6 +422,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 5,
+    minHeight: 44,
     paddingVertical: 10,
     backgroundColor: Colors.bg.card,
     borderRadius: Radius.full,
@@ -424,6 +432,6 @@ const styles = StyleSheet.create({
   repeatPlanBtnText: {
     color: '#94A3B8',
     fontSize: 11,
-    fontWeight: '600',
+    fontFamily: Fonts.semibold,
   },
 });

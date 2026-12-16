@@ -24,6 +24,7 @@ export function XPBar({ current, required, progress, level, showLabels = true }:
   const widthInterpolated = animatedWidth.interpolate({
     inputRange: [0, 1],
     outputRange: ['0%', '100%'],
+    extrapolate: 'clamp',
   });
 
   return (
@@ -53,11 +54,12 @@ const styles = StyleSheet.create({
   levelText: {
     color: Colors.brand.accent,
     fontSize: Fonts.sizes.sm,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   xpText: {
     color: Colors.text.secondary,
     fontSize: Fonts.sizes.xs,
+    fontFamily: Fonts.regular,
   },
   track: {
     height: 8,

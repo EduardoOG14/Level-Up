@@ -3,6 +3,11 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useUserStore } from './userStore';
 import { Haptics } from '../services/haptics';
 import { SoundEffects } from '../services/soundEffects';
+import {
+  getLocalDateKey,
+  getYesterdayDateKey,
+  normalizeToDateKey,
+} from '../services/dateUtils';
 
 interface PenaltyStore {
   isPenaltyActive: boolean;
@@ -11,27 +16,20 @@ interface PenaltyStore {
   checkAndTriggerPenalty: (uid: string, lastActiveDate: string, streak: number) => Promise<boolean>;
   resolvePenalty: (uid: string) => Promise<void>;
   activateManualPenaltyForToday: (uid: string) => Promise<void>;
+  resetPenaltyState: () => void;
 }
 
-const getTodayDateKey = (): string => {
-  const d = new Date();
-  const year = d.getFullYear();
-  const month = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-};
-
-export const usePenaltyStore = create<PenaltyStore>((set, get) => ({
+export const usePenaltyStore = create<PenaltyStore>((set) => ({
   isPenaltyActive: false,
   penaltyDateKey: '',
   isLoaded: false,
 
   checkAndTriggerPenalty: async (uid, lastActiveDate, streak) => {
-    const todayKey = getTodayDateKey();
+    const todayKey = getLocalDateKey();
+    const yesterdayKey = getYesterdayDateKey();
     const penaltyStorageKey = `@fitrise_penalty_${uid}_${todayKey}`;
 
     try {
-      // 1. Si ya está guardada la penalización para hoy
       const stored = await AsyncStorage.getItem(penaltyStorageKey);
       if (stored === 'active') {
         set({ isPenaltyActive: true, penaltyDateKey: todayKey, isLoaded: true });
@@ -41,12 +39,11 @@ export const usePenaltyStore = create<PenaltyStore>((set, get) => ({
         return false;
       }
 
-      // 2. Verificar si el usuario no estuvo activo ayer y tiene una racha que proteger
-      const today = new Date().toDateString();
-      const yesterday = new Date(Date.now() - 86400000).toDateString();
-
-      // Si no estuvo activo hoy ni ayer, pero tenía racha previa > 0
-      const missedDay = lastActiveDate && lastActiveDate !== today && lastActiveDate !== yesterday;
+      const normalizedLast = normalizeToDateKey(lastActiveDate);
+      const missedDay =
+        !!normalizedLast &&
+        normalizedLast !== todayKey &&
+        normalizedLast !== yesterdayKey;
 
       if (missedDay && streak > 0) {
         await AsyncStorage.setItem(penaltyStorageKey, 'active');
@@ -65,20 +62,18 @@ export const usePenaltyStore = create<PenaltyStore>((set, get) => ({
   },
 
   resolvePenalty: async (uid) => {
-    const todayKey = getTodayDateKey();
+    const todayKey = getLocalDateKey();
     const penaltyStorageKey = `@fitrise_penalty_${uid}_${todayKey}`;
 
     try {
       await AsyncStorage.setItem(penaltyStorageKey, 'resolved');
-      set({ isPenaltyActive: false });
+      set({ isPenaltyActive: false, penaltyDateKey: todayKey });
 
-      // Proteger y extender la racha del cazador
       const currentUser = useUserStore.getState().user;
       if (currentUser) {
-        const today = new Date().toDateString();
         await useUserStore.getState().updateProfile({
           streak: Math.max(currentUser.streak, 1),
-          lastActiveDate: today,
+          lastActiveDate: todayKey,
         });
       }
 
@@ -90,11 +85,15 @@ export const usePenaltyStore = create<PenaltyStore>((set, get) => ({
   },
 
   activateManualPenaltyForToday: async (uid) => {
-    const todayKey = getTodayDateKey();
+    const todayKey = getLocalDateKey();
     const penaltyStorageKey = `@fitrise_penalty_${uid}_${todayKey}`;
     await AsyncStorage.setItem(penaltyStorageKey, 'active');
     set({ isPenaltyActive: true, penaltyDateKey: todayKey });
     SoundEffects.playAlert();
     Haptics.heavy();
+  },
+
+  resetPenaltyState: () => {
+    set({ isPenaltyActive: false, penaltyDateKey: '', isLoaded: false });
   },
 }));

@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, Image, StyleSheet } from 'react-native';
-import { Colors } from '../../constants/theme';
+import { Colors, Fonts } from '../../constants/theme';
 
 export interface PresetAvatar {
   id: string;
@@ -65,7 +65,7 @@ export function renderAvatarContent(avatar?: string, name?: string, size: number
         },
       ]}
     >
-      <Text style={{ color: Colors.text.primary, fontSize: size * 0.45, fontWeight: 'bold' }}>
+      <Text style={{ color: Colors.text.inverse, fontSize: size * 0.45, fontFamily: Fonts.bold }}>
         {name ? name.charAt(0).toUpperCase() : 'C'}
       </Text>
     </View>

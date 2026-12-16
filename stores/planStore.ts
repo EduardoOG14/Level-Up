@@ -11,6 +11,8 @@ import { useUserStore } from './userStore';
 import { useProgressStore } from './progressStore';
 import { StreakEngine, getLocalDateKey } from '../services/streakEngine';
 import { CortexDirective } from '../services/cortexDirectiveService';
+import { normalizeToDateKey, safeParseJson } from '../services/dateUtils';
+import type { HunterStatKey } from '../services/exerciseRoutineEngine';
 
 export interface AlarmSettings {
   enabled: boolean;
@@ -27,7 +29,10 @@ const STORAGE_KEYS = {
   COMPLETED_PLANS: '@fitrise_completed_plans_history',
   LAST_ROUTINE_DATE: '@fitrise_last_routine_date',
   ALARM_SETTINGS: '@fitrise_plan_alarm_settings',
+  MANUAL_PLAN_DATE: '@fitrise_manual_daily_plan_date',
 };
+
+let planInitPromise: Promise<void> | null = null;
 
 interface PlanStore {
   activePlanId: string;
@@ -35,10 +40,11 @@ interface PlanStore {
   completedPlanIds: string[];
   lastRoutineDate: string;
   alarmSettings: AlarmSettings;
+  isManualDailyOverrideDate: string;
   isLoaded: boolean;
   initialize: () => Promise<void>;
-  setActivePlan: (planId: string) => Promise<void>;
-  completePlanDay: (dayNumber: number) => Promise<{
+  setActivePlan: (planId: string, isManual?: boolean) => Promise<void>;
+  completePlanDay: (dayNumber: number, primaryStat?: HunterStatKey) => Promise<{
     isDayCompleted: boolean;
     isPlanFullyCompleted: boolean;
     xpEarned: number;
@@ -58,6 +64,7 @@ export const usePlanStore = create<PlanStore>((set, get) => ({
   completedDayNumbers: [],
   completedPlanIds: [],
   lastRoutineDate: '',
+  isManualDailyOverrideDate: '',
   isLoaded: false,
   alarmSettings: {
     enabled: true,
@@ -69,27 +76,40 @@ export const usePlanStore = create<PlanStore>((set, get) => ({
   },
 
   initialize: async () => {
-    try {
-      const [savedPlanId, savedDays, savedPlans, savedDate, savedAlarm] = await Promise.all([
-        AsyncStorage.getItem(STORAGE_KEYS.ACTIVE_PLAN),
-        AsyncStorage.getItem(STORAGE_KEYS.COMPLETED_DAYS),
-        AsyncStorage.getItem(STORAGE_KEYS.COMPLETED_PLANS),
-        AsyncStorage.getItem(STORAGE_KEYS.LAST_ROUTINE_DATE),
-        AsyncStorage.getItem(STORAGE_KEYS.ALARM_SETTINGS),
-      ]);
+    if (get().isLoaded) return;
+    if (planInitPromise) return planInitPromise;
+    planInitPromise = (async () => {
+      try {
+        const [savedPlanId, savedDays, savedPlans, savedDate, savedAlarm, savedManualDate] = await Promise.all([
+          AsyncStorage.getItem(STORAGE_KEYS.ACTIVE_PLAN),
+          AsyncStorage.getItem(STORAGE_KEYS.COMPLETED_DAYS),
+          AsyncStorage.getItem(STORAGE_KEYS.COMPLETED_PLANS),
+          AsyncStorage.getItem(STORAGE_KEYS.LAST_ROUTINE_DATE),
+          AsyncStorage.getItem(STORAGE_KEYS.ALARM_SETTINGS),
+          AsyncStorage.getItem(STORAGE_KEYS.MANUAL_PLAN_DATE),
+        ]);
 
-      set({
-        activePlanId: savedPlanId || 'daily_beginner_foundation',
-        completedDayNumbers: savedDays ? JSON.parse(savedDays) : [],
-        completedPlanIds: savedPlans ? JSON.parse(savedPlans) : [],
-        lastRoutineDate: savedDate || '',
-        alarmSettings: savedAlarm ? JSON.parse(savedAlarm) : get().alarmSettings,
-        isLoaded: true,
-      });
-    } catch (e) {
-      console.warn('Error inicializando PlanStore:', e);
-      set({ isLoaded: true });
-    }
+        set({
+          activePlanId: savedPlanId || 'daily_beginner_foundation',
+          completedDayNumbers: safeParseJson<number[]>(savedDays, [], Array.isArray),
+          completedPlanIds: safeParseJson<string[]>(savedPlans, [], Array.isArray),
+          lastRoutineDate: savedDate || '',
+          isManualDailyOverrideDate: savedManualDate || '',
+          alarmSettings: safeParseJson<AlarmSettings>(
+            savedAlarm,
+            get().alarmSettings,
+            (v): v is AlarmSettings => typeof v === 'object' && v !== null
+          ),
+          isLoaded: true,
+        });
+      } catch (e) {
+        console.warn('Error inicializando PlanStore:', e);
+        set({ isLoaded: true });
+      } finally {
+        planInitPromise = null;
+      }
+    })();
+    return planInitPromise;
   },
 
   getActivePlan: () => {
@@ -109,7 +129,11 @@ export const usePlanStore = create<PlanStore>((set, get) => ({
     const todayKey = getLocalDateKey();
     if (lastRoutineDate === todayKey) return true;
     const circuitLogs = useProgressStore.getState().circuitLogs;
-    return circuitLogs.some((c) => c.date && c.date.startsWith(todayKey));
+    return circuitLogs.some((c) => {
+      if (c.type === 'quest') return false;
+      const key = c.dateKey || normalizeToDateKey(c.date);
+      return key === todayKey;
+    });
   },
 
   getRecommendedNextPlan: () => {
@@ -132,18 +156,25 @@ export const usePlanStore = create<PlanStore>((set, get) => ({
     return TRAINING_PLANS[(currentIndex + 1) % TRAINING_PLANS.length];
   },
 
-  setActivePlan: async (planId: string) => {
-    set({ activePlanId: planId, completedDayNumbers: [] });
+  setActivePlan: async (planId: string, isManual: boolean = true) => {
+    const todayKey = getLocalDateKey();
+    const plan = TRAINING_PLANS.find((p) => p.id === planId);
+    const manualDate = isManual && plan?.type === 'daily' ? todayKey : '';
+    set({
+      activePlanId: planId,
+      completedDayNumbers: [],
+      isManualDailyOverrideDate: manualDate,
+    });
     try {
       await Promise.all([
         AsyncStorage.setItem(STORAGE_KEYS.ACTIVE_PLAN, planId),
         AsyncStorage.setItem(STORAGE_KEYS.COMPLETED_DAYS, JSON.stringify([])),
+        AsyncStorage.setItem(STORAGE_KEYS.MANUAL_PLAN_DATE, manualDate),
       ]);
     } catch (e) {
       console.warn('Error guardando plan activo:', e);
     }
 
-    const plan = TRAINING_PLANS.find((p) => p.id === planId);
     const { alarmSettings } = get();
 
     if (alarmSettings.enabled && plan) {
@@ -152,23 +183,28 @@ export const usePlanStore = create<PlanStore>((set, get) => ({
   },
 
   syncCortexDailyDirective: async (user: any) => {
-    const { activePlanId } = get();
+    if (!get().isLoaded) {
+      await get().initialize();
+    }
+    const { activePlanId, isManualDailyOverrideDate } = get();
     const currentPlan = TRAINING_PLANS.find((p) => p.id === activePlanId);
-    // Si el plan activo es de tipo 'daily' o no existe, alinear con la directiva computada por CORTEX
-    if (!currentPlan || currentPlan.type === 'daily') {
+    const todayKey = getLocalDateKey();
+    // Solo alinear si el plan actual es 'daily' y el usuario no eligió manualmente otro plan diario hoy
+    if (!currentPlan || (currentPlan.type === 'daily' && isManualDailyOverrideDate !== todayKey)) {
       const directives = await CortexDirective.getCortexDirectives(user);
       if (directives.dailyPlan && directives.dailyPlan.id !== activePlanId) {
-        await get().setActivePlan(directives.dailyPlan.id);
+        await get().setActivePlan(directives.dailyPlan.id, false);
       }
     }
   },
 
-  completePlanDay: async (dayNumber: number) => {
-    const { completedDayNumbers, getActivePlan, completedPlanIds } = get();
+  completePlanDay: async (dayNumber: number, primaryStat: HunterStatKey = 'strength') => {
+    const { completedDayNumbers, getActivePlan, completedPlanIds, isTodayRoutineCompleted } = get();
     const plan = getActivePlan();
     if (!plan) return { isDayCompleted: false, isPlanFullyCompleted: false, xpEarned: 0 };
 
     const isAlreadyDone = completedDayNumbers.includes(dayNumber);
+    const wasRoutineLoggedToday = isTodayRoutineCompleted();
     const dayData = plan.daysSchedule.find((d) => d.dayNumber === dayNumber);
     const xp = dayData?.xpReward || 100;
     const todayKey = getLocalDateKey();
@@ -198,21 +234,21 @@ export const usePlanStore = create<PlanStore>((set, get) => ({
     }
 
     if (!isAlreadyDone) {
-      // Sumar XP al perfil del usuario
-      await useUserStore.getState().addXP(xp, 'strength');
+      await useUserStore.getState().addXP(xp, primaryStat);
     }
 
-    // Registrar en StreakEngine la rutina completada hoy y evaluar la racha
-    const currentUser = useUserStore.getState().user;
-    if (currentUser) {
-      await StreakEngine.recordRoutineCompleted(
-        currentUser.uid,
-        `${plan.title} - Día ${dayNumber}: ${dayData?.title || 'Circuito'}`,
-        xp
-      );
+    if (!isAlreadyDone || !wasRoutineLoggedToday) {
+      const currentUser = useUserStore.getState().user;
+      if (currentUser) {
+        await StreakEngine.recordRoutineCompleted(
+          currentUser.uid,
+          `${plan.title} - Día ${dayNumber}: ${dayData?.title || 'Circuito'}`,
+          isAlreadyDone ? 0 : xp,
+          'plan'
+        );
+      }
     }
 
-    // Si completó todos los días del plan y no se había premiado la finalización
     if (isPlanFullyCompleted && !completedPlanIds.includes(plan.id)) {
       const bonusXP = Math.round(plan.totalXPReward * 0.25);
       await useUserStore.getState().addXP(bonusXP, 'discipline');
@@ -221,7 +257,7 @@ export const usePlanStore = create<PlanStore>((set, get) => ({
     return {
       isDayCompleted: true,
       isPlanFullyCompleted,
-      xpEarned: xp,
+      xpEarned: isAlreadyDone ? 0 : xp,
     };
   },
 
@@ -262,11 +298,14 @@ export const usePlanStore = create<PlanStore>((set, get) => ({
   },
 
   resetPlan: async () => {
+    planInitPromise = null;
     set({
       activePlanId: 'daily_beginner_foundation',
       completedDayNumbers: [],
       completedPlanIds: [],
       lastRoutineDate: '',
+      isManualDailyOverrideDate: '',
+      isLoaded: false,
     });
     try {
       await Promise.all([
@@ -274,6 +313,7 @@ export const usePlanStore = create<PlanStore>((set, get) => ({
         AsyncStorage.setItem(STORAGE_KEYS.COMPLETED_DAYS, JSON.stringify([])),
         AsyncStorage.setItem(STORAGE_KEYS.COMPLETED_PLANS, JSON.stringify([])),
         AsyncStorage.setItem(STORAGE_KEYS.LAST_ROUTINE_DATE, ''),
+        AsyncStorage.setItem(STORAGE_KEYS.MANUAL_PLAN_DATE, ''),
       ]);
     } catch (e) {}
   },

@@ -12,7 +12,7 @@ import {
 import { SafeScreen } from '../ui/SafeScreen';
 import { Ionicons } from '@expo/vector-icons';
 import { Image as ExpoImage } from 'expo-image';
-import { Colors, Fonts, Spacing, Radius } from '../../constants/theme';
+import { Colors, Fonts, Spacing, Radius, getContrastTextColor } from '../../constants/theme';
 import { WEEKLY_BOSSES, type WeeklyBoss } from '../../constants/bosses';
 import { useBossStore, type DefeatedBossRecord } from '../../stores/bossStore';
 import { Haptics } from '../../services/haptics';
@@ -263,9 +263,12 @@ function BossFloorCard({
 }) {
   const { boss, floorNumber, isDefeated, isCurrent, isLocked, record } = item;
   const [showRoutine, setShowRoutine] = useState(false);
+  const [imageFailed, setImageFailed] = useState(false);
 
   // Selector de Rutina: Si está derrotado y hay snapshot, se usa el snapshot histórico. Si no, el circuito base.
   const routineList = record?.routine && record.routine.length > 0 ? record.routine : boss.circuit;
+  const ctaBg = boss.color || Colors.brand.primary;
+  const ctaTextColor = getContrastTextColor(ctaBg);
 
   return (
     <View
@@ -288,7 +291,7 @@ function BossFloorCard({
             <Text
               style={[
                 styles.floorNumberText,
-                { color: isDefeated ? (boss.color || '#F59E0B') : isCurrent ? Colors.brand.primary : '#6F6F6F' },
+                { color: isDefeated ? (boss.color || '#F59E0B') : isCurrent ? Colors.brand.primary : Colors.text.muted },
               ]}
             >
               PISO {floorNumber.toString().padStart(2, '0')}
@@ -314,7 +317,7 @@ function BossFloorCard({
             </View>
           ) : (
             <View style={styles.lockedBadge}>
-              <Ionicons name="lock-closed" size={12} color="#64748B" />
+              <Ionicons name="lock-closed" size={12} color={Colors.text.muted} />
               <Text style={styles.lockedBadgeText}>SELLADO</Text>
             </View>
           )}
@@ -323,13 +326,14 @@ function BossFloorCard({
 
       {/* 2. Banner Visual del Jefe (Foto Anime / Ilustración) */}
       <View style={styles.bossArtworkContainer}>
-        {boss.imageUrl ? (
+        {boss.imageUrl && !imageFailed ? (
           <ExpoImage
             source={{ uri: boss.imageUrl }}
             style={styles.bossImage}
             contentFit="cover"
             cachePolicy="disk"
             transition={300}
+            onError={() => setImageFailed(true)}
           />
         ) : null}
 
@@ -352,10 +356,10 @@ function BossFloorCard({
             <Text style={styles.bossEmoji}>{boss.emoji}</Text>
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={[styles.bossName, { color: isLocked ? '#94A3B8' : '#FFFFFF' }]}>
+            <Text style={[styles.bossName, { color: isLocked ? Colors.text.secondary : '#FFFFFF' }]}>
               {boss.name}
             </Text>
-            <Text style={[styles.bossTitle, { color: isLocked ? '#6F6F6F' : boss.color || Colors.brand.primary }]}>
+            <Text style={[styles.bossTitle, { color: isLocked ? Colors.text.muted : boss.color || Colors.brand.primary }]}>
               {boss.title}
             </Text>
           </View>
@@ -453,21 +457,21 @@ function BossFloorCard({
       {/* 6. Botón de Acción según Estado */}
       {isCurrent && (
         <TouchableOpacity
-          style={[styles.actionBtnCurrent, { backgroundColor: boss.color || Colors.brand.primary }]}
+          style={[styles.actionBtnCurrent, { backgroundColor: ctaBg }]}
           onPress={() => {
             Haptics.heavy();
             onChallenge();
           }}
           activeOpacity={0.85}
         >
-          <Ionicons name="skull" size={16} color={Colors.text.inverse} />
-          <Text style={styles.actionBtnCurrentText}>IR A LA PUERTA ROJA (DESAFIAR)</Text>
+          <Ionicons name="skull" size={16} color={ctaTextColor} />
+          <Text style={[styles.actionBtnCurrentText, { color: ctaTextColor }]}>IR A LA PUERTA ROJA (DESAFIAR)</Text>
         </TouchableOpacity>
       )}
 
       {isLocked && (
         <View style={styles.lockedNoticeBox}>
-          <Ionicons name="lock-closed-outline" size={13} color="#64748B" />
+          <Ionicons name="lock-closed-outline" size={13} color={Colors.text.muted} />
           <Text style={styles.lockedNoticeText}>
             Sellado por CORTEX: Requiere conquistar el Piso {floorNumber - 1} para romper el sello.
           </Text>
@@ -629,23 +633,28 @@ const styles = StyleSheet.create({
   // Filters
   filtersContainer: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 8,
     paddingHorizontal: Spacing.lg,
     marginTop: Spacing.md,
     marginBottom: Spacing.sm,
   },
   filterPillsRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 6,
   },
   filterPill: {
-    paddingVertical: 6,
+    paddingVertical: 7,
     paddingHorizontal: 10,
     borderRadius: Radius.full,
     backgroundColor: Colors.bg.deepCard,
     borderWidth: 1,
     borderColor: Colors.border,
+    minHeight: 36,
+    justifyContent: 'center',
   },
   filterPillActive: {
     backgroundColor: 'rgba(0, 229, 255, 0.16)',
@@ -662,33 +671,34 @@ const styles = StyleSheet.create({
   filterPillText: {
     color: Colors.text.secondary,
     fontSize: 11,
-    fontWeight: '600',
+    fontFamily: Fonts.semibold,
   },
   filterPillTextActive: {
     color: Colors.brand.primary,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   filterPillTextActiveGold: {
     color: '#F59E0B',
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   filterPillTextActiveCyan: {
     color: '#C4B5FD',
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   sortToggleBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    paddingVertical: 5,
-    paddingHorizontal: 9,
+    paddingVertical: 7,
+    paddingHorizontal: 10,
+    minHeight: 36,
     borderRadius: Radius.full,
     backgroundColor: Colors.bg.card,
   },
   sortToggleText: {
     color: Colors.brand.primary,
     fontSize: 10.5,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
 
   // Scroll
@@ -715,9 +725,8 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.bg.card,
   },
   cardContainerLocked: {
-    opacity: 0.72,
     borderColor: Colors.borderSubtle,
-    backgroundColor: Colors.bg.deepCard,
+    backgroundColor: '#0A0F1A',
   },
 
   cardHeaderRow: {
@@ -1023,28 +1032,30 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
+    minHeight: 46,
     paddingVertical: 13,
     borderRadius: Radius.full,
   },
   actionBtnCurrentText: {
     color: Colors.text.inverse,
     fontSize: 12.5,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
     letterSpacing: 0.4,
   },
   lockedNoticeBox: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    paddingVertical: 6,
+    paddingVertical: 8,
     paddingHorizontal: Spacing.sm,
-    backgroundColor: 'rgba(100, 116, 139, 0.08)',
+    backgroundColor: 'rgba(148, 163, 184, 0.08)',
     borderRadius: Radius.md,
   },
   lockedNoticeText: {
     flex: 1,
-    color: '#64748B',
+    color: Colors.text.muted,
     fontSize: 10.5,
+    fontFamily: Fonts.regular,
     lineHeight: 14,
   },
 

@@ -1,21 +1,22 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
+  Modal,
   View,
   Text,
-  StyleSheet,
-  Modal,
   TouchableOpacity,
+  StyleSheet,
   Animated,
   Easing,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Colors, Spacing, Radius } from '../../constants/theme';
 import { useUserStore } from '../../stores/userStore';
 import { Haptics } from '../../services/haptics';
 import { SoundEffects } from '../../services/soundEffects';
 import { CortexVoice } from '../../services/cortexVoice';
 import { StreakShieldService } from '../../services/streakShieldService';
+import { getLocalDateKey } from '../../services/dateUtils';
+import { Colors, Fonts, Radius, Spacing } from '../../constants/theme';
+import { SystemToast } from '../ui/SystemToast';
 
 interface DailyRewardChestModalProps {
   visible: boolean;
@@ -24,12 +25,11 @@ interface DailyRewardChestModalProps {
 }
 
 const CORTEX_TACTICAL_QUOTES = [
-  'El descanso activo y la hidratación estructurada multiplican por dos la hipertrofia miofibrilar.',
-  'La cadencia excéntrica de 3 segundos recluta hasta un 38% más de unidades motoras profundas.',
-  'La constancia es la única estadística inmutable que transforma a un Cazador Rango E en Soberano.',
-  'Controlar la respiración diafragmática durante el esfuerzo previene picos excesivos de presión arterial.',
-  'Cada repetición con rango de movimiento completo estimula la síntesis proteica de forma óptima.',
-  'El verdadero poder se forja en los días en que tu mente busca excusas pero tu disciplina prevalece.',
+  'La constancia supera al talento cuando el talento no es constante. Excelente jornada.',
+  'Tu ritmo neuronal ha optimizado la síntesis proteica y la resistencia muscular.',
+  'El Sistema recompensa únicamente a los cazadores que no fallan en el entrenamiento diario.',
+  'Un 1% mejor cada día equivale a una evolución de Rango S en menos de un año.',
+  'CORTEX ha registrado este suministro en tu historial táctico de cazador.',
 ];
 
 export function DailyRewardChestModal({
@@ -39,76 +39,102 @@ export function DailyRewardChestModal({
 }: DailyRewardChestModalProps) {
   const { user, addXP } = useUserStore();
   const [isOpened, setIsOpened] = useState(false);
-  const [selectedQuote, setSelectedQuote] = useState('');
   const [shieldProgress, setShieldProgress] = useState({ claims: 0, goal: 7, shields: 1 });
   const [shieldAwardedNow, setShieldAwardedNow] = useState(false);
+  const [selectedQuote, setSelectedQuote] = useState(CORTEX_TACTICAL_QUOTES[0]);
+  const [isLoadingStatus, setIsLoadingStatus] = useState(false);
 
   const scaleAnim = useRef(new Animated.Value(0.85)).current;
   const glowAnim = useRef(new Animated.Value(0.4)).current;
+  const claimingRef = useRef(false);
 
   useEffect(() => {
-    if (visible) {
-      setIsOpened(false);
-      setShieldAwardedNow(false);
-      const quote =
-        CORTEX_TACTICAL_QUOTES[Math.floor(Math.random() * CORTEX_TACTICAL_QUOTES.length)];
-      setSelectedQuote(quote);
+    if (!visible) return;
 
-      const uid = user?.uid || 'guest';
-      StreakShieldService.getChestShieldProgress(uid).then(setShieldProgress);
+    let isMounted = true;
+    claimingRef.current = false;
+    setShieldAwardedNow(false);
+    const quote =
+      CORTEX_TACTICAL_QUOTES[Math.floor(Math.random() * CORTEX_TACTICAL_QUOTES.length)];
+    setSelectedQuote(quote);
 
-      Animated.spring(scaleAnim, {
-        toValue: 1,
-        friction: 7,
-        tension: 50,
-        useNativeDriver: true,
-      }).start();
+    const uid = user?.uid || 'guest';
+    const todayKey = getLocalDateKey();
+    setIsLoadingStatus(true);
 
-      const pulse = Animated.loop(
-        Animated.sequence([
-          Animated.timing(glowAnim, {
-            toValue: 1,
-            duration: 1200,
-            easing: Easing.inOut(Easing.ease),
-            useNativeDriver: true,
-          }),
-          Animated.timing(glowAnim, {
-            toValue: 0.4,
-            duration: 1200,
-            easing: Easing.inOut(Easing.ease),
-            useNativeDriver: true,
-          }),
-        ])
-      );
-      pulse.start();
-      return () => pulse.stop();
-    }
+    Promise.all([
+      StreakShieldService.hasClaimedChestToday(uid, todayKey),
+      StreakShieldService.getChestShieldProgress(uid),
+    ]).then(([alreadyClaimed, progress]) => {
+      if (!isMounted) return;
+      setIsOpened(alreadyClaimed);
+      setShieldProgress(progress);
+      setIsLoadingStatus(false);
+    });
+
+    Animated.spring(scaleAnim, {
+      toValue: 1,
+      friction: 7,
+      tension: 50,
+      useNativeDriver: true,
+    }).start();
+
+    const pulse = Animated.loop(
+      Animated.sequence([
+        Animated.timing(glowAnim, {
+          toValue: 1,
+          duration: 1200,
+          easing: Easing.inOut(Easing.ease),
+          useNativeDriver: true,
+        }),
+        Animated.timing(glowAnim, {
+          toValue: 0.4,
+          duration: 1200,
+          easing: Easing.inOut(Easing.ease),
+          useNativeDriver: true,
+        }),
+      ])
+    );
+    pulse.start();
+
+    return () => {
+      isMounted = false;
+      pulse.stop();
+    };
   }, [visible, user?.uid]);
 
   const handleOpenChest = async () => {
-    if (isOpened) return;
+    if (isOpened || claimingRef.current || isLoadingStatus) return;
+    claimingRef.current = true;
 
-    Haptics.triumph();
-    SoundEffects.playLevelUp();
-    setIsOpened(true);
+    try {
+      const uid = user?.uid || 'guest';
+      const todayKey = getLocalDateKey();
+      const res = await StreakShieldService.recordDailyChestClaim(uid, todayKey);
 
-    const uid = user?.uid || 'guest';
-    const todayKey = new Date().toISOString().slice(0, 10);
+      setIsOpened(true);
+      setShieldProgress({ claims: res.claims, goal: res.goal, shields: res.shieldsTotal });
 
-    await addXP(50, 'vitality', true);
-    const res = await StreakShieldService.recordDailyChestClaim(uid);
-    setShieldProgress({ claims: res.claims, goal: res.goal, shields: res.shieldsTotal });
-    setShieldAwardedNow(res.shieldAwarded);
+      if (res.alreadyClaimedToday) {
+        return;
+      }
 
-    await AsyncStorage.setItem(`@fitrise_daily_chest_${uid}_${todayKey}`, 'claimed');
+      Haptics.triumph();
+      SoundEffects.playLevelUp();
+      setShieldAwardedNow(res.shieldAwarded);
 
-    CortexVoice.speak(
-      res.shieldAwarded
-        ? 'Caja de suministros desbloqueada. Recibes cincuenta puntos de experiencia y un Escudo Protector de racha.'
-        : 'Caja de suministros desbloqueada. Has recibido cincuenta puntos de experiencia.'
-    );
+      await addXP(50, 'vitality', false);
 
-    if (onClaimed) onClaimed();
+      CortexVoice.speak(
+        res.shieldAwarded
+          ? 'Caja de suministros desbloqueada. Recibes cincuenta puntos de experiencia y un Escudo Protector de racha.'
+          : 'Caja de suministros desbloqueada. Has recibido cincuenta puntos de experiencia.'
+      );
+
+      onClaimed?.();
+    } finally {
+      claimingRef.current = false;
+    }
   };
 
   if (!visible) return null;
@@ -123,7 +149,12 @@ export function DailyRewardChestModal({
             <View style={styles.systemTag}>
               <Text style={styles.systemTagText}>[ SUMINISTROS DEL SISTEMA ]</Text>
             </View>
-            <TouchableOpacity onPress={onClose} style={styles.closeBtn} activeOpacity={0.7}>
+            <TouchableOpacity
+              onPress={onClose}
+              style={styles.closeBtn}
+              activeOpacity={0.7}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            >
               <Ionicons name="close" size={20} color={Colors.text.secondary} />
             </TouchableOpacity>
           </View>
@@ -140,7 +171,7 @@ export function DailyRewardChestModal({
             />
             <TouchableOpacity
               onPress={handleOpenChest}
-              disabled={isOpened}
+              disabled={isOpened || isLoadingStatus}
               activeOpacity={0.85}
               style={styles.chestTouch}
             >
@@ -149,15 +180,14 @@ export function DailyRewardChestModal({
           </View>
 
           <Text style={styles.title}>
-            {isOpened ? '¡Suministro Desplegado!' : 'Cofre Diario del Cazador'}
+            {isOpened ? '¡Suministro Reclamado Hoy!' : 'Cofre Diario del Cazador'}
           </Text>
           <Text style={styles.subtitle}>
             {isOpened
-              ? '+50 EXP + +1 Vitalidad añadidos a tu estado'
+              ? '+50 EXP y +1 Vitalidad registrados • Vuelve mañana para tu próximo suministro'
               : 'Reclama EXP diario y carga tu Escudo Protector de Racha'}
           </Text>
 
-          {/* Utilidad Táctica Real: Progreso hacia Escudo Protector */}
           <View style={styles.shieldCard}>
             <View style={styles.shieldHeaderRow}>
               <View style={styles.shieldTitleRow}>
@@ -165,7 +195,7 @@ export function DailyRewardChestModal({
                 <Text style={styles.shieldTitle}>Progreso de Escudo Protector</Text>
               </View>
               <Text style={styles.shieldOwnedBadge}>
-                🛡️ {shieldProgress.shields}/3 activos
+                🛡️ {isLoadingStatus ? '...' : `${shieldProgress.shields}/3 activos`}
               </Text>
             </View>
 
@@ -205,8 +235,9 @@ export function DailyRewardChestModal({
             </TouchableOpacity>
           ) : (
             <TouchableOpacity
-              style={styles.actionBtnOpen}
+              style={[styles.actionBtnOpen, isLoadingStatus && { opacity: 0.7 }]}
               onPress={handleOpenChest}
+              disabled={isOpened || isLoadingStatus}
               activeOpacity={0.85}
             >
               <Ionicons name="key-outline" size={18} color={Colors.text.inverse} />
@@ -214,6 +245,7 @@ export function DailyRewardChestModal({
             </TouchableOpacity>
           )}
         </Animated.View>
+        <SystemToast inModal modalActive={visible} />
       </View>
     </Modal>
   );
@@ -258,12 +290,15 @@ const styles = StyleSheet.create({
   },
   systemTagText: {
     color: Colors.brand.gold,
-    fontSize: 10.5,
-    fontWeight: '800',
+    fontSize: 11,
+    fontFamily: Fonts.extrabold,
     letterSpacing: 0.5,
   },
   closeBtn: {
-    padding: 4,
+    minWidth: 40,
+    minHeight: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   chestArea: {
     position: 'relative',
@@ -290,12 +325,13 @@ const styles = StyleSheet.create({
   title: {
     color: Colors.text.primary,
     fontSize: 18,
-    fontWeight: '900',
+    fontFamily: Fonts.extrabold,
     textAlign: 'center',
   },
   subtitle: {
     color: Colors.text.secondary,
     fontSize: 12.5,
+    fontFamily: Fonts.regular,
     textAlign: 'center',
     marginTop: 4,
     marginBottom: Spacing.md,
@@ -320,16 +356,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
+    flexShrink: 1,
   },
   shieldTitle: {
     color: Colors.brand.gold,
     fontSize: 11.5,
-    fontWeight: '800',
+    fontFamily: Fonts.extrabold,
   },
   shieldOwnedBadge: {
     color: Colors.text.primary,
     fontSize: 11,
-    fontWeight: '700',
+    fontFamily: Fonts.bold,
   },
   shieldTrack: {
     height: 7,
@@ -343,8 +380,9 @@ const styles = StyleSheet.create({
   },
   shieldSubText: {
     color: Colors.text.secondary,
-    fontSize: 11,
-    lineHeight: 15,
+    fontSize: 11.5,
+    fontFamily: Fonts.regular,
+    lineHeight: 16,
   },
   adviceBox: {
     width: '100%',
@@ -363,17 +401,19 @@ const styles = StyleSheet.create({
   },
   adviceHeaderLabel: {
     color: Colors.brand.primary,
-    fontSize: 10.5,
-    fontWeight: '800',
+    fontSize: 11,
+    fontFamily: Fonts.extrabold,
     letterSpacing: 0.4,
   },
   adviceText: {
     color: Colors.text.secondary,
     fontSize: 12,
+    fontFamily: Fonts.regular,
     lineHeight: 17,
   },
   actionBtnOpen: {
     width: '100%',
+    minHeight: 48,
     backgroundColor: Colors.brand.gold,
     flexDirection: 'row',
     alignItems: 'center',
@@ -389,10 +429,11 @@ const styles = StyleSheet.create({
   actionBtnOpenText: {
     color: Colors.text.inverse,
     fontSize: 14,
-    fontWeight: '800',
+    fontFamily: Fonts.extrabold,
   },
   actionBtnDone: {
     width: '100%',
+    minHeight: 48,
     backgroundColor: Colors.brand.primary,
     flexDirection: 'row',
     alignItems: 'center',
@@ -404,6 +445,6 @@ const styles = StyleSheet.create({
   actionBtnDoneText: {
     color: Colors.text.inverse,
     fontSize: 14,
-    fontWeight: '800',
+    fontFamily: Fonts.extrabold,
   },
 });

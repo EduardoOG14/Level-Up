@@ -6,19 +6,21 @@ import {
   Modal,
   ScrollView,
   TouchableOpacity,
-  Image,
   Animated,
   Easing,
   Platform,
+  Alert,
+  AppState,
+  Dimensions,
 } from 'react-native';
 import { SafeScreen } from '../ui/SafeScreen';
+import { SystemToast } from '../ui/SystemToast';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { CortexVoice } from '../../services/cortexVoice';
 import { Colors, Fonts, Spacing, Radius } from '../../constants/theme';
 import {
-  EXERCISE_GUIDES,
   resolveExerciseGuide,
-  validateAndAdaptCircuit,
   adaptCircuitForUser,
   type ExerciseGuide,
 } from '../../constants/exercises';
@@ -62,6 +64,7 @@ export interface PlanCircuitModalProps {
   dayNumber?: number;
   customCircuit?: CustomCircuitData | null;
   autoStart?: boolean;
+  skipInternalCircuitLog?: boolean;
   onClose: () => void;
   onCompleteDay: (dayNumber: number, xpReward: number, primaryStat?: HunterStatKey) => void;
 }
@@ -74,6 +77,7 @@ export function PlanCircuitModal({
   dayNumber = 1,
   customCircuit,
   autoStart = false,
+  skipInternalCircuitLog = false,
   onClose,
   onCompleteDay,
 }: PlanCircuitModalProps) {
@@ -92,9 +96,11 @@ export function PlanCircuitModal({
         dayNumber={dayNumber}
         customCircuit={customCircuit}
         autoStart={autoStart}
+        skipInternalCircuitLog={skipInternalCircuitLog}
         onClose={onClose}
         onCompleteDay={onCompleteDay}
       />
+      <SystemToast inModal modalActive={visible} />
     </Modal>
   );
 }
@@ -104,6 +110,7 @@ function PlanCircuitContent({
   dayNumber,
   customCircuit,
   autoStart,
+  skipInternalCircuitLog,
   onClose,
   onCompleteDay,
 }: {
@@ -111,9 +118,12 @@ function PlanCircuitContent({
   dayNumber: number;
   customCircuit?: CustomCircuitData | null;
   autoStart?: boolean;
+  skipInternalCircuitLog?: boolean;
   onClose: () => void;
   onCompleteDay: (dayNumber: number, xpReward: number, primaryStat?: HunterStatKey) => void;
 }) {
+  const insets = useSafeAreaInsets();
+  const robotImageHeight = Math.min(200, Math.max(145, Math.round(Dimensions.get('window').height * 0.24)));
   const isCustom = !!customCircuit;
   const daySchedule = !isCustom && plan
     ? plan.daysSchedule.find((d) => d.dayNumber === dayNumber) || plan.daysSchedule[0]
@@ -130,23 +140,34 @@ function PlanCircuitContent({
   const xpReward = isCustom ? customCircuit.xpReward : daySchedule?.xpReward || 150;
 
   const { user } = useUserStore();
-  const userProfile = {
-    fitnessLevel: user?.fitnessLevel || 'beginner',
-    level: user?.level || 1,
-    equipment: user?.equipment || ['none'],
-    weight: user?.weight,
-    height: user?.height,
-    kneeFriendly: user?.kneeFriendly,
-  };
+  const userProfile = useMemo(
+    () => ({
+      fitnessLevel: user?.fitnessLevel || 'beginner',
+      level: user?.level || 1,
+      equipment: user?.equipment || ['none'],
+      weight: user?.weight,
+      height: user?.height,
+      kneeFriendly: user?.kneeFriendly,
+    }),
+    [
+      user?.fitnessLevel,
+      user?.level,
+      user?.equipment,
+      user?.weight,
+      user?.height,
+      user?.kneeFriendly,
+    ]
+  );
 
-  const rawCircuit = isCustom
-    ? customCircuit.circuit
-    : plan
-    ? getPlanDayCircuit(plan, dayNumber, userProfile)
-    : [];
-
-  // Adaptación integral: filtra equipo, aplica regresiones/asistencias para principiantes y escala series/reps por nivel
-  const circuit = adaptCircuitForUser(rawCircuit, userProfile);
+  // Adaptación integral memoizada para evitar recalcular 1,324 reglas en cada segundo de cadencia
+  const circuit = useMemo(() => {
+    const raw = isCustom
+      ? customCircuit?.circuit || []
+      : plan
+      ? getPlanDayCircuit(plan, dayNumber, userProfile)
+      : [];
+    return adaptCircuitForUser(raw, userProfile);
+  }, [isCustom, customCircuit, plan, dayNumber, userProfile]);
   const isJointProtectionActive =
     user?.kneeFriendly ||
     ((user?.weight || 0) >= 90) ||
@@ -193,16 +214,35 @@ function PlanCircuitContent({
   const preCountdownTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const countdownScaleAnim = useRef(new Animated.Value(1)).current;
 
-  // Estado de la pausa de descanso de 20 segundos
   const [restSecondsLeft, setRestSecondsLeft] = useState(20);
   const [showRecovery, setShowRecovery] = useState(false);
   const [isGymFocusActive, setIsGymFocusActive] = useState(false);
   const [showRaidShareModal, setShowRaidShareModal] = useState(false);
+  const [isClaiming, setIsClaiming] = useState(false);
 
-  // Animaciones
+  const restEndTimestampRef = useRef<number>(0);
+  const isCompletingStationRef = useRef(false);
+  const hasClaimedRef = useRef(false);
+  const tourTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const guideRef = useRef<ExerciseGuide>(guide);
+  guideRef.current = guide;
+
   const scanAnim = useRef(new Animated.Value(0)).current;
   const pulseAnim = useRef(new Animated.Value(0.4)).current;
-  const restPulseAnim = useRef(new Animated.Value(1)).current;
+
+  // Sincronización con AppState: pausa cadencia/voz al salir de la app y recalcula descanso por reloj real
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (nextState) => {
+      if (nextState !== 'active') {
+        setIsCadenceActive(false);
+        CortexVoice.stop();
+      } else if (view === 'rest' && restEndTimestampRef.current > 0) {
+        const remaining = Math.max(0, Math.ceil((restEndTimestampRef.current - Date.now()) / 1000));
+        setRestSecondsLeft(remaining);
+      }
+    });
+    return () => sub.remove();
+  }, [view]);
 
   // Síntesis de voz natural humana CORTEX
   const speakRobot = (text: string, onDone?: () => void) => {
@@ -216,13 +256,18 @@ function PlanCircuitContent({
     });
   };
 
-  // Detener voz y temporizador previo al desmontar
+  // Detener voz y temporizadores al desmontar
   useEffect(() => {
     return () => {
       if (preCountdownTimerRef.current) {
         clearInterval(preCountdownTimerRef.current);
         preCountdownTimerRef.current = null;
       }
+      if (tourTimeoutRef.current) {
+        clearTimeout(tourTimeoutRef.current);
+        tourTimeoutRef.current = null;
+      }
+      circuitTourActiveRef.current = false;
       CortexVoice.stop();
     };
   }, []);
@@ -270,6 +315,11 @@ function PlanCircuitContent({
   // Iniciar el ejercicio directo al 3-2-1 rápido (briefing opcional bajo demanda)
   const startExercise = (index: number, withBriefing = false) => {
     circuitTourActiveRef.current = false;
+    isCompletingStationRef.current = false;
+    if (tourTimeoutRef.current) {
+      clearTimeout(tourTimeoutRef.current);
+      tourTimeoutRef.current = null;
+    }
     CortexVoice.stop();
     setCurrentExerciseIndex(index);
     setCurrentReps(0);
@@ -314,7 +364,9 @@ function PlanCircuitContent({
       const textToSpeak = `Paso ${stepIdx + 1}: ${steps[stepIdx]}`;
       speakRobot(textToSpeak, () => {
         if (!circuitTourActiveRef.current) return;
-        setTimeout(() => {
+        if (tourTimeoutRef.current) clearTimeout(tourTimeoutRef.current);
+        tourTimeoutRef.current = setTimeout(() => {
+          tourTimeoutRef.current = null;
           if (!circuitTourActiveRef.current) return;
           playStep(stepIdx + 1);
         }, 700);
@@ -483,17 +535,17 @@ function PlanCircuitContent({
           setCurrentReps(nextRep);
           Haptics.heavy();
 
-          if (nextRep >= activeExercise.targetCount) {
+          if (nextRep >= (activeExercise?.targetCount ?? 10)) {
             setIsCadenceActive(false);
             circuitPhaseRef.current = 'down';
             circuitSecondsRef.current = guide.cadence.down;
-            handleExerciseCompleted();
+            handleExerciseCompleted(true);
           } else {
             circuitPhaseRef.current = 'down';
             circuitSecondsRef.current = guide.cadence.down;
             setCadencePhase('down');
             setSecondsLeft(guide.cadence.down);
-            announceCircuitRep(nextRep, activeExercise.targetCount);
+            announceCircuitRep(nextRep, activeExercise?.targetCount ?? 10);
           }
         }
       } else {
@@ -503,10 +555,27 @@ function PlanCircuitContent({
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [view, isCadenceActive, activeExercise.targetCount, guide.cadence]);
+  }, [view, isCadenceActive, activeExercise?.targetCount, guide.cadence]);
 
-  // Al completar un ejercicio -> iniciar la pausa de descanso de 20 segundos
-  const handleExerciseCompleted = () => {
+  // Al completar un ejercicio -> iniciar pausa de descanso basada en reloj real
+  const handleExerciseCompleted = (skipZeroPrompt = false) => {
+    if (isCompletingStationRef.current) return;
+    if (!skipZeroPrompt && view === 'workout' && circuitRepsRef.current === 0 && activeExercise) {
+      Alert.alert(
+        '¿Completar estación con 0 reps?',
+        `Aún no registras repeticiones en "${activeExercise.name}". ¿Deseas avanzar de todas formas?`,
+        [
+          { text: 'Seguir entrenando', style: 'cancel' },
+          {
+            text: 'Sí, completar estación',
+            onPress: () => handleExerciseCompleted(true),
+          },
+        ]
+      );
+      return;
+    }
+
+    isCompletingStationRef.current = true;
     CortexVoice.stop();
     setIsCadenceActive(false);
     setIsBriefing(false);
@@ -517,7 +586,6 @@ function PlanCircuitContent({
     const isLastExercise = currentExerciseIndex >= circuit.length - 1;
 
     if (isLastExercise) {
-      // Todo el circuito completado
       Haptics.triumph();
       SoundEffects.playLevelUp();
       setView('celebration');
@@ -525,50 +593,51 @@ function PlanCircuitContent({
         `¡Circuito Conquistado! Has superado los ${circuit.length} ejercicios con éxito absoluto. Sumas ${xpReward} puntos de experiencia.`
       );
     } else {
-      // Entrar en pausa de descanso adaptada antes del siguiente ejercicio (con buff de Sombra si aplica)
       Haptics.success();
       SoundEffects.playChime();
-      setView('rest');
       const baseRest = activeExercise?.restTimeSeconds || 20;
       const adaptedRest = Math.max(10, Math.round(baseRest / (recoveryMult || 1)));
+      restEndTimestampRef.current = Date.now() + adaptedRest * 1000;
       setRestSecondsLeft(adaptedRest);
+      setView('rest');
       speakRobot(`¡Ejercicio completado! Tómate ${adaptedRest} segundos de descanso antes del siguiente.`);
     }
   };
 
-  // Temporizador de descanso de 20 segundos
+  // Temporizador de descanso basado en reloj real (sin side effects en setState updater)
   useEffect(() => {
     if (view !== 'rest') return;
 
     const interval = setInterval(() => {
+      const remaining = Math.max(0, Math.ceil((restEndTimestampRef.current - Date.now()) / 1000));
       setRestSecondsLeft((prev) => {
-        if (prev <= 1) {
-          clearInterval(interval);
-          advanceToNextExercise();
-          return 0;
+        if (remaining !== prev) {
+          if (remaining === 10) {
+            speakRobot('10 segundos de descanso restantes. Prepárate.');
+          } else if (remaining === 3) {
+            speakRobot('3... 2... 1...');
+          }
+          if (remaining > 0 && remaining <= 3) {
+            Haptics.medium();
+            SoundEffects.playTick();
+          }
         }
-
-        // Avisos vocales y hápticos en el descanso
-        if (prev === 11) {
-          speakRobot('10 segundos de descanso restantes. Prepárate.');
-        } else if (prev === 4) {
-          speakRobot('3... 2... 1...');
-        }
-
-        if (prev <= 4) {
-          Haptics.medium();
-          SoundEffects.playTick();
-        }
-
-        return prev - 1;
+        return remaining;
       });
-    }, 1000);
+    }, 500);
 
     return () => clearInterval(interval);
   }, [view, currentExerciseIndex]);
 
+  useEffect(() => {
+    if (view === 'rest' && restSecondsLeft <= 0) {
+      advanceToNextExercise();
+    }
+  }, [view, restSecondsLeft]);
+
   // Avanzar al siguiente ejercicio tras el descanso
   const advanceToNextExercise = () => {
+    restEndTimestampRef.current = 0;
     CortexVoice.stop();
     const nextIndex = currentExerciseIndex + 1;
     if (nextIndex < circuit.length) {
@@ -585,22 +654,40 @@ function PlanCircuitContent({
     }
   }, []);
 
-  // Reclamar recompensa y cerrar
+  // Reclamar recompensa con lock síncrono anti doble-tap y sin registro duplicado
   const handleClaimAndClose = () => {
+    if (hasClaimedRef.current) return;
+    hasClaimedRef.current = true;
+    setIsClaiming(true);
     CortexVoice.stop();
     Haptics.triumph();
     const currentUser = useUserStore.getState().user;
-    if (currentUser) {
-      useProgressStore.getState().logCircuit(circuitTitle, isCustom ? 'dungeon' : 'plan', xpReward, currentUser.uid);
+    if (currentUser && isCustom && !skipInternalCircuitLog) {
+      useProgressStore.getState().logCircuit(circuitTitle, 'dungeon', xpReward, currentUser.uid);
     }
     onCompleteDay(dayNumber, xpReward, primaryCircuitStat);
     onClose();
   };
 
-
+  if (circuit.length === 0 || !activeExercise) {
+    return (
+      <SafeScreen style={styles.safe} edges={['top', 'bottom', 'left', 'right']}>
+        <View style={[styles.viewContainer, { justifyContent: 'center', alignItems: 'center', gap: 16 }]}>
+          <Ionicons name="alert-circle-outline" size={48} color={Colors.brand.primary} />
+          <Text style={styles.victoryTitle}>Circuito sin estaciones</Text>
+          <Text style={styles.victorySubtitle}>
+            No hay ejercicios disponibles con tu configuración actual de equipamiento o protección.
+          </Text>
+          <TouchableOpacity style={styles.claimVictoryBtn} onPress={onClose}>
+            <Text style={styles.claimVictoryBtnText}>Volver</Text>
+          </TouchableOpacity>
+        </View>
+      </SafeScreen>
+    );
+  }
 
   return (
-    <SafeScreen style={styles.safe}>
+    <SafeScreen style={styles.safe} edges={['top', 'bottom', 'left', 'right']}>
       {/* ================= VISTA 1: OVERVIEW DEL CIRCUITO ================= */}
       {view === 'overview' && (
         <View style={styles.viewContainer}>
@@ -612,6 +699,7 @@ function PlanCircuitContent({
                 CortexVoice.stop();
                 onClose();
               }}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
               activeOpacity={0.7}
             >
               <Ionicons name="close" size={22} color={Colors.text.primary} />
@@ -727,7 +815,7 @@ function PlanCircuitContent({
                     ]}
                   >
                     {isDone ? (
-                      <Ionicons name="checkmark" size={14} color="#FFFFFF" />
+                      <Ionicons name="checkmark" size={14} color={Colors.text.inverse} />
                     ) : (
                       <Text
                         style={[
@@ -817,8 +905,9 @@ function PlanCircuitContent({
         <View style={styles.viewContainer}>
           {/* Barra Superior con Progreso del Circuito */}
           <View style={styles.workoutHeaderRow}>
-            <TouchableOpacity
+              <TouchableOpacity
               style={styles.smallBackBtn}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
               onPress={() => {
                 if (preCountdownTimerRef.current) {
                   clearInterval(preCountdownTimerRef.current);
@@ -848,7 +937,12 @@ function PlanCircuitContent({
               onPress={() => {
                 Haptics.light();
                 if (isBriefing) {
-                  skipBriefingAndStart();
+                  if (circuitRepsRef.current > 0) {
+                    setIsBriefing(false);
+                    setIsCadenceActive(true);
+                  } else {
+                    skipBriefingAndStart();
+                  }
                 } else {
                   setIsCadenceActive(false);
                   if (preCountdownTimerRef.current) {
@@ -859,6 +953,7 @@ function PlanCircuitContent({
                   setIsBriefing(true);
                 }
               }}
+              hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
               activeOpacity={0.75}
             >
               <Ionicons
@@ -873,6 +968,7 @@ function PlanCircuitContent({
 
             <TouchableOpacity
               style={styles.voiceToggleBtn}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
               onPress={() => {
                 if (isVoiceEnabled) {
                   CortexVoice.stop();
@@ -961,7 +1057,14 @@ function PlanCircuitContent({
                             isStepActive && styles.circuitBriefingStepBadgeActive,
                           ]}
                         >
-                          <Text style={styles.circuitBriefingStepNum}>{idx + 1}</Text>
+                          <Text
+                            style={[
+                              styles.circuitBriefingStepNum,
+                              isStepActive && styles.circuitBriefingStepNumActive,
+                            ]}
+                          >
+                            {idx + 1}
+                          </Text>
                         </View>
                         <Text
                           style={[
@@ -985,7 +1088,7 @@ function PlanCircuitContent({
           ) : (
             /* Pantalla Activa Fija Sin Scroll (Zero-Friction) */
             <View style={styles.workoutFixedStage}>
-              <View style={styles.robotImageWrapper}>
+              <View style={[styles.robotImageWrapper, { height: robotImageHeight }]}>
                 <ExerciseMedia
                   gifUrl={guide.cdnGifUrl}
                   rawGifUrl={guide.rawGifUrl}
@@ -1003,7 +1106,7 @@ function PlanCircuitContent({
                         {
                           translateY: scanAnim.interpolate({
                             inputRange: [0, 1],
-                            outputRange: [0, 210],
+                            outputRange: [0, robotImageHeight],
                           }),
                         },
                       ],
@@ -1148,11 +1251,20 @@ function PlanCircuitContent({
             {isBriefing ? (
               <TouchableOpacity
                 style={styles.mainStartWorkoutBtn}
-                onPress={skipBriefingAndStart}
+                onPress={() => {
+                  if (circuitRepsRef.current > 0) {
+                    setIsBriefing(false);
+                    setIsCadenceActive(true);
+                  } else {
+                    skipBriefingAndStart();
+                  }
+                }}
                 activeOpacity={0.8}
               >
                 <Ionicons name="flash" size={18} color={Colors.text.inverse} />
-                <Text style={styles.mainStartWorkoutBtnText}>Iniciar Repeticiones</Text>
+                <Text style={styles.mainStartWorkoutBtnText}>
+                  {circuitRepsRef.current > 0 ? 'Continuar Serie' : 'Iniciar Repeticiones'}
+                </Text>
               </TouchableOpacity>
             ) : preCountdown !== null ? (
               <TouchableOpacity
@@ -1195,7 +1307,7 @@ function PlanCircuitContent({
                       setSecondsLeft(guide.cadence.down);
 
                       if (nextRep >= activeExercise.targetCount) {
-                        handleExerciseCompleted();
+                        handleExerciseCompleted(true);
                       } else {
                         announceCircuitRep(nextRep, activeExercise.targetCount);
                       }
@@ -1208,7 +1320,7 @@ function PlanCircuitContent({
 
                 <TouchableOpacity
                   style={styles.finishExerciseBtn}
-                  onPress={handleExerciseCompleted}
+                  onPress={() => handleExerciseCompleted(false)}
                   activeOpacity={0.85}
                 >
                   <Ionicons name="checkmark-circle" size={20} color={Colors.text.inverse} />
@@ -1300,7 +1412,7 @@ function PlanCircuitContent({
           </ScrollView>
 
           {/* Botón Fijo para Saltar Descanso */}
-          <View style={styles.restFooterFixed}>
+          <View style={[styles.restFooterFixed, { paddingBottom: Math.max(insets.bottom, 8) }]}>
             <TouchableOpacity
               style={styles.skipRestBtn}
               onPress={advanceToNextExercise}
@@ -1315,7 +1427,11 @@ function PlanCircuitContent({
 
       {/* ================= VISTA 4: CELEBRACIÓN DE CIRCUITO ================= */}
       {view === 'celebration' && (
-        <View style={[styles.viewContainer, styles.celebrationCenter]}>
+        <ScrollView
+          style={styles.viewContainer}
+          contentContainerStyle={[styles.celebrationCenter, { paddingBottom: Math.max(insets.bottom + 12, 24) }]}
+          showsVerticalScrollIndicator={false}
+        >
           <View style={styles.trophyGlowCircle}>
             <Ionicons name="trophy" size={56} color="#F59E0B" />
           </View>
@@ -1389,14 +1505,17 @@ function PlanCircuitContent({
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={styles.claimVictoryBtn}
+            style={[styles.claimVictoryBtn, isClaiming && { opacity: 0.7 }]}
             onPress={handleClaimAndClose}
+            disabled={isClaiming}
             activeOpacity={0.85}
           >
             <Ionicons name="checkmark-done" size={22} color={Colors.text.inverse} />
-            <Text style={styles.claimVictoryBtnText}>RECLAMAR RECOMPENSA</Text>
+            <Text style={styles.claimVictoryBtnText}>
+              {isClaiming ? 'REGISTRANDO...' : 'RECLAMAR RECOMPENSA'}
+            </Text>
           </TouchableOpacity>
-        </View>
+        </ScrollView>
       )}
 
       {/* Modal de Recuperación Táctica */}
@@ -1409,9 +1528,10 @@ function PlanCircuitContent({
       <RaidClearShareModal
         visible={showRaidShareModal}
         onClose={() => setShowRaidShareModal(false)}
+        isBossRaid={isCustom && !!customCircuit?.title?.includes('Asalto')}
         bossName={isCustom ? (customCircuit?.title || 'Monarca del Abismo') : planName}
         bossTitle={isCustom ? (customCircuit?.subtitle || 'Mazmorra de Rango S') : `Entrenamiento Día ${dayNumber}`}
-        rankBadge={user?.rank || 'RANGO E'}
+        rankBadge={user?.rank ? `RANGO ${user.rank}` : 'RANGO E'}
         hunterName={user?.name || 'Cazador Desconocido'}
         hunterLevel={user?.level || 1}
         xpEarned={xpReward}
@@ -1425,7 +1545,7 @@ function PlanCircuitContent({
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
-    backgroundColor: '#07080D',
+    backgroundColor: Colors.bg.primary,
   },
   viewContainer: {
     flex: 1,
@@ -1440,9 +1560,9 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.sm,
   },
   closeBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 42,
+    height: 42,
+    borderRadius: 21,
     backgroundColor: Colors.bg.secondary,
     alignItems: 'center',
     justifyContent: 'center',
@@ -1708,28 +1828,28 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   smallBackBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     backgroundColor: Colors.bg.secondary,
     alignItems: 'center',
     justifyContent: 'center',
   },
   stationCounterText: {
     color: Colors.brand.accent,
-    fontSize: 10,
-    fontWeight: 'bold',
-    letterSpacing: 1,
+    fontSize: 11,
+    fontFamily: Fonts.bold,
+    letterSpacing: 0.8,
   },
   workoutExTitle: {
     color: Colors.text.primary,
     fontSize: Fonts.sizes.sm,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   voiceToggleBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     backgroundColor: Colors.bg.secondary,
     alignItems: 'center',
     justifyContent: 'center',
@@ -1739,8 +1859,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
     paddingHorizontal: 10,
-    height: 34,
-    borderRadius: 17,
+    height: 40,
+    borderRadius: 20,
     backgroundColor: Colors.bg.card,
     borderWidth: 1,
     borderColor: Colors.borderAccent,
@@ -1806,7 +1926,6 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.9,
     shadowRadius: 8,
-    elevation: 6,
   },
   hologramHeaderOverlay: {
     position: 'absolute',
@@ -1920,8 +2039,11 @@ const styles = StyleSheet.create({
   },
   circuitBriefingStepNum: {
     color: Colors.text.primary,
-    fontSize: 10,
-    fontWeight: 'bold',
+    fontSize: 11,
+    fontFamily: Fonts.bold,
+  },
+  circuitBriefingStepNumActive: {
+    color: Colors.text.inverse,
   },
   circuitBriefingStepText: {
     flex: 1,
@@ -2028,9 +2150,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   countdownOuterRing: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
+    width: 108,
+    height: 108,
+    borderRadius: 54,
     borderWidth: 3,
     borderColor: Colors.brand.primary,
     backgroundColor: 'rgba(0, 229, 255, 0.1)',
@@ -2040,7 +2162,6 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.5,
     shadowRadius: 16,
-    elevation: 8,
   },
   countdownRingCyan: {
     borderColor: Colors.brand.primary,
@@ -2058,8 +2179,8 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(16, 185, 129, 0.08)',
   },
   countdownBigNumber: {
-    fontSize: 64,
-    fontWeight: '900',
+    fontSize: 56,
+    fontFamily: Fonts.extrabold,
     textAlign: 'center',
     includeFontPadding: false,
   },
@@ -2226,6 +2347,7 @@ const styles = StyleSheet.create({
   },
   pauseResumeBtn: {
     flex: 1,
+    minHeight: 44,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -2239,10 +2361,11 @@ const styles = StyleSheet.create({
   pauseResumeText: {
     color: Colors.text.primary,
     fontSize: Fonts.sizes.xs,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   nextRepManualBtn: {
     flex: 1,
+    minHeight: 44,
     backgroundColor: Colors.bg.card,
     borderRadius: Radius.full,
     paddingVertical: Spacing.sm,
@@ -2254,7 +2377,7 @@ const styles = StyleSheet.create({
   nextRepManualText: {
     color: Colors.text.primary,
     fontSize: Fonts.sizes.xs,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   thumbZoneControlsCol: {
     flex: 1,
@@ -2366,7 +2489,6 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.45,
     shadowRadius: 16,
-    elevation: 8,
   },
   restSecondsNumber: {
     color: Colors.brand.accent,
@@ -2437,9 +2559,11 @@ const styles = StyleSheet.create({
 
   // Celebration Screen
   celebrationCenter: {
+    flexGrow: 1,
     alignItems: 'center',
     justifyContent: 'center',
     gap: Spacing.md,
+    paddingVertical: Spacing.base,
   },
   trophyGlowCircle: {
     width: 100,

@@ -37,14 +37,18 @@
     {
       "title": "Publicación release v2.0.0 (versionCode 24) en GitHub Releases",
       "done": true
+    },
+    {
+      "title": "Auditoría QA/UX Don't Make Me Think y blindaje de lógica RPG y timers",
+      "done": true
     }
   ],
   "latest_highlights": [
-    "Migración estética integral al estilo El Sistema (Solo Leveling) con cian eléctrico #00E5FF y cero tokens naranjas heredados",
-    "Navegación global simplificada a 4 pestañas (Sistema, Mazmorras, CORTEX, Cazador) más pantalla dedicada de Ajustes",
-    "Reproductor activo unificado sin scroll con arranque directo en 1 toque, telemetría en descanso y reducción por Sombras",
-    "Mapeo real de grupos musculares a stats RPG, progreso X/7 de Escudo en Cofre Diario y buffs del Ejército de Sombras",
-    "Onboarding reducido a 4 pasos y actualización de compilación a v2.0.0 (versionCode 24)"
+    "Normalización de fechas locales YYYY-MM-DD en rachas, cofres diarios, hidratación, maná, jefes semanales y títulos",
+    "Corrección de colas asíncronas en stores (XP/stats, escudos, notificaciones) y locks anti doble-tap en misiones y recompensas",
+    "Estabilización de temporizadores con AppState en Reproductor Activo y Protocolo de Enfriamiento sin fugas de TTS",
+    "Integración de SystemToast dentro de modales, KeyboardAvoidingView Android, calibración de barras EXP y contraste WCAG AA+",
+    "Cobertura anatómica 100% de los 1,324 ejercicios del catálogo hacia Fuerza/Agilidad/Vitalidad y alineación de rangos XP/nivel"
   ],
   "agents_involved": [
     "Antigravity Agent",

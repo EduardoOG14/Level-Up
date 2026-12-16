@@ -329,7 +329,9 @@ const styles = StyleSheet.create({
   },
   genderBtn: {
     paddingHorizontal: 12,
-    paddingVertical: 6,
+    paddingVertical: 8,
+    minHeight: 38,
+    justifyContent: 'center',
     backgroundColor: Colors.bg.card,
     borderRadius: Radius.full,
     borderWidth: 1,
@@ -342,11 +344,11 @@ const styles = StyleSheet.create({
   genderBtnText: {
     color: Colors.text.secondary,
     fontSize: 11,
-    fontWeight: '600',
+    fontFamily: Fonts.semibold,
   },
   genderBtnTextActive: {
     color: Colors.brand.primary,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   bmiPill: {
     flex: 1,
@@ -368,6 +370,7 @@ const styles = StyleSheet.create({
   },
   goalBtn: {
     flex: 1,
+    minHeight: 40,
     paddingVertical: 8,
     backgroundColor: Colors.bg.card,
     borderRadius: Radius.full,
@@ -383,11 +386,11 @@ const styles = StyleSheet.create({
   goalBtnText: {
     color: Colors.text.secondary,
     fontSize: 11,
-    fontWeight: '600',
+    fontFamily: Fonts.semibold,
   },
   goalBtnTextActive: {
     color: Colors.brand.primary,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   caloriesBanner: {
     flexDirection: 'row',

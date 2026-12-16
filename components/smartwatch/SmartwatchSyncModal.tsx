@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { Colors, Fonts, Spacing, Radius } from '../../constants/theme';
+import { Colors, Fonts, Spacing, Radius, getContrastTextColor } from '../../constants/theme';
 import {
   SMARTWATCH_BRANDS,
   type SmartwatchBrand,
@@ -57,8 +57,9 @@ export function SmartwatchSyncModal({
   const pulseAnim = useRef(new Animated.Value(1)).current;
   const syncSpinAnim = useRef(new Animated.Value(0)).current;
 
-  // Latido del corazón
+  // Latido del corazón (solo activo cuando el modal está visible)
   useEffect(() => {
+    if (!visible) return;
     const heartbeat = Animated.loop(
       Animated.sequence([
         Animated.timing(pulseAnim, {
@@ -78,25 +79,31 @@ export function SmartwatchSyncModal({
     );
     heartbeat.start();
     return () => heartbeat.stop();
-  }, []);
+  }, [visible, pulseAnim]);
 
   // Animación de sincronización
   useEffect(() => {
+    if (!visible) return;
     if (isSyncing) {
-      Animated.loop(
+      const spinLoop = Animated.loop(
         Animated.timing(syncSpinAnim, {
           toValue: 1,
           duration: 800,
           easing: Easing.linear,
           useNativeDriver: true,
         })
-      ).start();
+      );
+      spinLoop.start();
+      return () => spinLoop.stop();
     } else {
       syncSpinAnim.setValue(0);
     }
-  }, [isSyncing]);
+  }, [isSyncing, visible, syncSpinAnim]);
+
+  if (!visible) return null;
 
   const activeBrandConfig = SMARTWATCH_BRANDS[selectedBrand];
+  const accentTextColor = getContrastTextColor(activeBrandConfig.accentColor);
 
   const handleBrandSelect = (b: SmartwatchBrand) => {
     setSelectedBrand(b);
@@ -127,14 +134,14 @@ export function SmartwatchSyncModal({
       presentationStyle="fullScreen"
       onRequestClose={onClose}
     >
-      <SafeAreaView style={styles.safe}>
+      <SafeAreaView style={styles.safe} edges={['top', 'bottom', 'left', 'right']}>
         {/* Header */}
         <View style={styles.header}>
           <View style={styles.headerTitleRow}>
             <Ionicons name="watch" size={20} color={Colors.brand.primary} />
             <Text style={styles.headerTitle}>NEXO SMARTWATCH & BIOMETRÍA</Text>
           </View>
-          <TouchableOpacity onPress={onClose} style={styles.closeBtn} activeOpacity={0.7}>
+          <TouchableOpacity onPress={onClose} style={styles.closeBtn} activeOpacity={0.7} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
             <Ionicons name="close" size={22} color={Colors.text.primary} />
           </TouchableOpacity>
         </View>
@@ -161,7 +168,7 @@ export function SmartwatchSyncModal({
                   <View style={[styles.brandIconWrap, { backgroundColor: cfg.accentColor + '22' }]}>
                     <Ionicons name={cfg.icon as any} size={22} color={cfg.accentColor} />
                   </View>
-                  <Text style={[styles.brandName, isCurrent && { color: '#FFFFFF', fontWeight: 'bold' }]}>
+                  <Text style={[styles.brandName, isCurrent && { color: '#FFFFFF', fontFamily: Fonts.bold }]}>
                     {cfg.name}
                   </Text>
                   <Text style={styles.brandModelsSub}>{cfg.popularModels[0].split(' ')[0]}</Text>
@@ -220,7 +227,7 @@ export function SmartwatchSyncModal({
                       <Text
                         style={[
                           styles.modelPillText,
-                          selectedModel === model && { color: Colors.text.inverse, fontWeight: 'bold' },
+                          selectedModel === model && { color: accentTextColor, fontFamily: Fonts.bold },
                         ]}
                       >
                         {model}
@@ -242,9 +249,9 @@ export function SmartwatchSyncModal({
                     activeOpacity={0.8}
                   >
                     <Animated.View style={{ transform: [{ rotate: spin }] }}>
-                      <Ionicons name="sync" size={18} color={Colors.text.inverse} />
+                      <Ionicons name="sync" size={18} color={accentTextColor} />
                     </Animated.View>
-                    <Text style={styles.syncNowBtnText}>
+                    <Text style={[styles.syncNowBtnText, { color: accentTextColor }]}>
                       {isSyncing ? 'SINCRONIZANDO...' : 'SINCRONIZAR DATOS'}
                     </Text>
                   </TouchableOpacity>
@@ -264,8 +271,8 @@ export function SmartwatchSyncModal({
                   onPress={handleConnect}
                   activeOpacity={0.85}
                 >
-                  <Ionicons name="bluetooth" size={18} color={Colors.text.inverse} />
-                  <Text style={styles.connectDeviceBtnText}>
+                  <Ionicons name="bluetooth" size={18} color={accentTextColor} />
+                  <Text style={[styles.connectDeviceBtnText, { color: accentTextColor }]}>
                     VINCULAR CON {activeBrandConfig.name.toUpperCase()}
                   </Text>
                 </TouchableOpacity>
@@ -286,7 +293,9 @@ export function SmartwatchSyncModal({
                   onPress={toggleAutoSync}
                   activeOpacity={0.8}
                 >
-                  <Text style={styles.autoSyncToggleText}>{autoSync ? 'ON' : 'OFF'}</Text>
+                  <Text style={[styles.autoSyncToggleText, autoSync && { color: Colors.text.inverse }]}>
+                    {autoSync ? 'ON' : 'OFF'}
+                  </Text>
                 </TouchableOpacity>
               </View>
             )}
@@ -737,13 +746,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
+    minHeight: 46,
     paddingVertical: 12,
     borderRadius: Radius.full,
   },
   connectDeviceBtnText: {
     color: Colors.text.inverse,
     fontSize: 12,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
     letterSpacing: 0.5,
   },
   syncNowBtn: {
@@ -752,13 +762,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
+    minHeight: 46,
     paddingVertical: 12,
     borderRadius: Radius.full,
   },
   syncNowBtnText: {
     color: Colors.text.inverse,
     fontSize: 12,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
     letterSpacing: 0.5,
   },
   disconnectBtn: {
@@ -797,8 +808,12 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   autoSyncToggle: {
-    paddingHorizontal: 12,
-    paddingVertical: 4,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    minHeight: 34,
+    minWidth: 52,
+    alignItems: 'center',
+    justifyContent: 'center',
     borderRadius: Radius.full,
     backgroundColor: Colors.bg.elevated,
   },
@@ -808,7 +823,7 @@ const styles = StyleSheet.create({
   autoSyncToggleText: {
     color: '#FFFFFF',
     fontSize: 11,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   tabNavRow: {
     flexDirection: 'row',

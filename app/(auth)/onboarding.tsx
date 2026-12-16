@@ -1,50 +1,60 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
   StyleSheet,
-  TouchableOpacity,
   ScrollView,
+  TouchableOpacity,
   TextInput,
-  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  BackHandler,
 } from 'react-native';
+import { SafeScreen } from '../../components/ui/SafeScreen';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useUserStore, createUserProfile } from '../../stores/userStore';
-import { PRESET_AVATARS, renderAvatarContent } from '../../components/ui/Avatar';
+import { useToastStore } from '../../stores/toastStore';
 import { Colors, Fonts, Spacing, Radius } from '../../constants/theme';
-import { SafeScreen } from '../../components/ui/SafeScreen';
+import { renderAvatarContent, PRESET_AVATARS } from '../../components/ui/Avatar';
 
 const GOALS = [
-  { id: 'lose_weight', label: 'Perder peso', emoji: '⚖️' },
-  { id: 'build_muscle', label: 'Ganar músculo', emoji: '💪' },
-  { id: 'improve_endurance', label: 'Resistencia', emoji: '🏃' },
-  { id: 'stay_active', label: 'Estilo activo', emoji: '⚡' },
-  { id: 'flexibility', label: 'Flexibilidad', emoji: '🧘' },
-  { id: 'mental_health', label: 'Foco mental', emoji: '🧠' },
+  { id: 'build_muscle', label: 'Ganar Músculo', emoji: '💪' },
+  { id: 'lose_weight', label: 'Perder Grasa', emoji: '🔥' },
+  { id: 'stay_active', label: 'Mantenerme Activo', emoji: '⚡' },
+  { id: 'flexibility', label: 'Flexibilidad & Movilidad', emoji: '🧘' },
 ];
 
 const FITNESS_LEVELS = [
-  { id: 'beginner', label: 'Principiante', desc: 'Menos de 3 meses', emoji: '🌱' },
-  { id: 'intermediate', label: 'Intermedio', desc: '3 meses a 2 años', emoji: '🌿' },
-  { id: 'advanced', label: 'Avanzado', desc: 'Más de 2 años', emoji: '🌳' },
+  { id: 'beginner', label: 'Principiante (E-Rank)', desc: '0-6 meses entrenando o retomando', emoji: '🌱' },
+  { id: 'intermediate', label: 'Intermedio (C-Rank)', desc: '6-24 meses entrenando con regularidad', emoji: '⚔️' },
+  { id: 'advanced', label: 'Avanzado (A-Rank)', desc: '2+ años de entrenamiento consistente', emoji: '👑' },
 ];
 
 const EQUIPMENT_OPTIONS = [
-  { id: 'none', label: 'Sin equipo (Corporal)', emoji: '🏠' },
+  { id: 'none', label: 'Solo Peso Corporal', emoji: '🏠' },
   { id: 'dumbbells', label: 'Mancuernas', emoji: '🏋️' },
-  { id: 'resistance_band', label: 'Bandas elásticas', emoji: '🔗' },
-  { id: 'gym', label: 'Gimnasio completo', emoji: '🏟️' },
-  { id: 'barbell', label: 'Barra y discos', emoji: '🏋️‍♂️' },
+  { id: 'resistance_band', label: 'Bandas Elásticas', emoji: '🔗' },
+  { id: 'gym', label: 'Gimnasio Completo', emoji: '🏟️' },
 ];
+
+const parseLocaleFloat = (raw: string): number => {
+  const normalized = raw.trim().replace(',', '.');
+  if (!normalized) return NaN;
+  return Number(normalized);
+};
 
 export default function OnboardingScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { user, updateProfile } = useUserStore();
+  const showToast = useToastStore((s) => s.showSystemToast);
+
   const [step, setStep] = useState(0);
   const [name, setName] = useState(user?.name || '');
-  const [avatar, setAvatar] = useState<string>(user?.avatar || 'preset:shadow_knight');
-  const [goals, setGoals] = useState<string[]>(user?.goals || []);
+  const [avatar, setAvatar] = useState<string>(user?.avatar || 'preset:shadow_hunter');
+  const [goals, setGoals] = useState<string[]>(user?.goals || ['stay_active']);
   const [fitnessLevel, setFitnessLevel] = useState<'beginner' | 'intermediate' | 'advanced'>('beginner');
   const [equipment, setEquipment] = useState<string[]>(['none']);
   const [age, setAge] = useState('');
@@ -52,6 +62,19 @@ export default function OnboardingScreen() {
   const [height, setHeight] = useState('');
   const [kneeFriendly, setKneeFriendly] = useState(false);
   const [loading, setLoading] = useState(false);
+  const submittingRef = useRef(false);
+
+  // Botón físico Atrás retrocede de paso en lugar de cerrar la app
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (step > 0) {
+        setStep((s) => Math.max(0, s - 1));
+        return true;
+      }
+      return false;
+    });
+    return () => sub.remove();
+  }, [step]);
 
   const toggleGoal = (id: string) => {
     setGoals((prev) => (prev.includes(id) ? prev.filter((g) => g !== id) : [...prev, id]));
@@ -72,17 +95,30 @@ export default function OnboardingScreen() {
   const handleNext = () => {
     if (step === 0) {
       if (!name.trim()) {
-        Alert.alert('Nombre Requerido ⚡', 'Ingresa un nombre para despertar a tu Cazador en el Sistema.');
+        showToast({
+          tag: '[ DATO REQUERIDO ]',
+          title: 'Ingresa tu nombre de Cazador',
+          subtitle: 'El Sistema necesita tu identidad para comenzar',
+          tone: 'gold',
+        });
         return;
       }
     } else if (step === 1) {
       if (goals.length === 0) {
-        Alert.alert('Objetivo Requerido', 'Selecciona al menos un objetivo para calibrar tus rutinas.');
+        showToast({
+          tag: '[ CALIBRACIÓN ]',
+          title: 'Elige al menos 1 objetivo',
+          tone: 'gold',
+        });
         return;
       }
     } else if (step === 2) {
       if (equipment.length === 0) {
-        Alert.alert('Equipamiento Requerido', 'Selecciona al menos una opción de equipamiento.');
+        showToast({
+          tag: '[ ARSENAL ]',
+          title: 'Selecciona al menos una opción',
+          tone: 'gold',
+        });
         return;
       }
     }
@@ -90,31 +126,81 @@ export default function OnboardingScreen() {
     if (step < 3) {
       setStep((s) => s + 1);
     } else {
-      handleFinish();
+      handleFinish(false);
     }
   };
 
   const handleFinish = async (skipBiometrics = false) => {
+    if (submittingRef.current) return;
+
+    let validatedAge: number | undefined;
+    let validatedWeight: number | undefined;
+    let validatedHeight: number | undefined;
+
+    if (!skipBiometrics) {
+      if (age.trim()) {
+        const parsedAge = parseInt(age.trim(), 10);
+        if (!Number.isFinite(parsedAge) || parsedAge < 10 || parsedAge > 100) {
+          showToast({
+            tag: '[ BIOMETRÍA ]',
+            title: 'Edad fuera de rango (10–100 años)',
+            tone: 'danger',
+          });
+          return;
+        }
+        validatedAge = parsedAge;
+      }
+
+      if (weight.trim()) {
+        const parsedWeight = parseLocaleFloat(weight);
+        if (!Number.isFinite(parsedWeight) || parsedWeight < 25 || parsedWeight > 300) {
+          showToast({
+            tag: '[ BIOMETRÍA ]',
+            title: 'Peso inválido (25–300 kg)',
+            tone: 'danger',
+          });
+          return;
+        }
+        validatedWeight = Math.round(parsedWeight * 10) / 10;
+      }
+
+      if (height.trim()) {
+        let parsedHeight = parseLocaleFloat(height);
+        // Si el usuario ingresó estatura en metros (ej. 1.75), convertir automáticamente a cm
+        if (Number.isFinite(parsedHeight) && parsedHeight >= 1.0 && parsedHeight <= 2.5) {
+          parsedHeight = Math.round(parsedHeight * 100);
+        }
+        if (!Number.isFinite(parsedHeight) || parsedHeight < 100 || parsedHeight > 250) {
+          showToast({
+            tag: '[ BIOMETRÍA ]',
+            title: 'Altura inválida (ej. 175 cm)',
+            tone: 'danger',
+          });
+          return;
+        }
+        validatedHeight = Math.round(parsedHeight);
+      }
+    }
+
+    submittingRef.current = true;
     setLoading(true);
     try {
       const finalGoals = goals.length > 0 ? goals : ['stay_active'];
       const finalEq = equipment.length > 0 ? equipment : ['none'];
       const profileData: any = {
         name: name.trim() || 'Cazador',
-        avatar: avatar || 'preset:shadow_knight',
+        avatar: avatar || 'preset:shadow_hunter',
         goals: finalGoals,
         fitnessLevel,
         equipment: finalEq,
         updatedAt: new Date().toISOString(),
       };
-      if (!skipBiometrics) {
-        if (age) profileData.age = parseInt(age, 10);
-        if (weight) profileData.weight = parseFloat(weight);
-        if (height) profileData.height = parseFloat(height);
-      }
+      if (validatedAge !== undefined) profileData.age = validatedAge;
+      if (validatedWeight !== undefined) profileData.weight = validatedWeight;
+      if (validatedHeight !== undefined) profileData.height = validatedHeight;
 
-      const parsedW = profileData.weight || 70;
-      const parsedH = (profileData.height || 175) / 100;
+      const parsedW = validatedWeight || 70;
+      const parsedH = (validatedHeight || 175) / 100;
       const computedBmi = parsedH > 0 ? parsedW / (parsedH * parsedH) : 22.8;
 
       profileData.kneeFriendly =
@@ -127,282 +213,292 @@ export default function OnboardingScreen() {
       }
       router.replace('/(tabs)');
     } catch {
-      Alert.alert('Error', 'No se pudo guardar tu perfil. Inténtalo de nuevo.');
+      showToast({
+        tag: '[ ERROR ]',
+        title: 'No se pudo guardar tu perfil',
+        subtitle: 'Inténtalo de nuevo',
+        tone: 'danger',
+      });
     } finally {
+      submittingRef.current = false;
       setLoading(false);
     }
   };
 
   return (
-    <SafeScreen style={styles.container}>
-      <View style={styles.progressBar}>
-        {[0, 1, 2, 3].map((i) => (
-          <View key={i} style={[styles.progressDot, i <= step && styles.progressDotActive]} />
-        ))}
-      </View>
+    <SafeScreen style={styles.container} edges={['top', 'bottom', 'left', 'right']}>
+      <KeyboardAvoidingView
+        style={styles.flexContainer}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      >
+        <View style={styles.progressBar}>
+          {[0, 1, 2, 3].map((i) => (
+            <View key={i} style={[styles.progressDot, i <= step && styles.progressDotActive]} />
+          ))}
+        </View>
 
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        {/* PASO 0: IDENTIDAD DEL CAZADOR (AVATAR PRESET + NOMBRE) */}
-        {step === 0 && (
-          <View style={styles.stepBox}>
-            <View style={styles.systemTagPill}>
-              <View style={styles.systemDot} />
-              <Text style={styles.systemTagText}>PASO 1 DE 4 • DESPERTAR</Text>
-            </View>
+        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+          {step === 0 && (
+            <View style={styles.stepBox}>
+              <View style={styles.systemTagPill}>
+                <View style={styles.systemDot} />
+                <Text style={styles.systemTagText}>PASO 1 DE 4 • DESPERTAR</Text>
+              </View>
 
-            <View style={styles.heroBadgeBox}>
-              <View style={styles.avatarGlowWrapper}>
-                {renderAvatarContent(avatar, name, 84)}
+              <View style={styles.heroBadgeBox}>
+                <View style={styles.avatarGlowWrapper}>
+                  {renderAvatarContent(avatar, name, 84)}
+                </View>
+              </View>
+
+              <View style={styles.presetsContainer}>
+                <Text style={styles.presetsLabel}>Elige tu emblema táctico inicial:</Text>
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={styles.presetsRow}
+                >
+                  {PRESET_AVATARS.map((p) => {
+                    const isSelected = avatar === `preset:${p.id}`;
+                    return (
+                      <TouchableOpacity
+                        key={p.id}
+                        style={[
+                          styles.presetPill,
+                          { borderColor: isSelected ? p.color : Colors.border },
+                          isSelected && { backgroundColor: p.color + '25' },
+                        ]}
+                        onPress={() => setAvatar(`preset:${p.id}`)}
+                        activeOpacity={0.75}
+                      >
+                        <Text style={styles.presetEmoji}>{p.emoji}</Text>
+                        <Text
+                          style={[
+                            styles.presetText,
+                            isSelected && { color: p.color, fontFamily: Fonts.bold },
+                          ]}
+                        >
+                          {p.label}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </ScrollView>
+              </View>
+
+              <Text style={styles.stepTitle}>¿Cómo te llamarás?</Text>
+              <Text style={styles.stepSubtitle}>
+                El Sistema registrará tus estadísticas, rachas y rango bajo este nombre.
+              </Text>
+
+              <View style={styles.nameInputContainer}>
+                <Text style={styles.inputLabel}>NOMBRE DE CAZADOR *</Text>
+                <TextInput
+                  style={styles.nameTextInput}
+                  placeholder="Ej. Sung Jin-Woo, Shadow, Alex..."
+                  placeholderTextColor={Colors.text.muted}
+                  value={name}
+                  onChangeText={setName}
+                  autoCapitalize="words"
+                  maxLength={25}
+                  returnKeyType="done"
+                  onSubmitEditing={handleNext}
+                />
+                <Text style={styles.nameHint}>
+                  100% local en tu dispositivo. Puedes subir foto real luego desde Cazador.
+                </Text>
               </View>
             </View>
+          )}
 
-            <View style={styles.presetsContainer}>
-              <Text style={styles.presetsLabel}>Elige tu emblema táctico inicial:</Text>
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.presetsRow}
-              >
-                {PRESET_AVATARS.map((p) => {
-                  const isSelected = avatar === `preset:${p.id}`;
-                  return (
-                    <TouchableOpacity
-                      key={p.id}
-                      style={[
-                        styles.presetPill,
-                        { borderColor: isSelected ? p.color : Colors.border },
-                        isSelected && { backgroundColor: p.color + '25' },
-                      ]}
-                      onPress={() => setAvatar(`preset:${p.id}`)}
-                      activeOpacity={0.75}
-                    >
-                      <Text style={styles.presetEmoji}>{p.emoji}</Text>
-                      <Text
-                        style={[
-                          styles.presetText,
-                          isSelected && { color: p.color, fontFamily: Fonts.bold },
-                        ]}
-                      >
-                        {p.label}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </ScrollView>
-            </View>
-
-            <Text style={styles.stepTitle}>¿Cómo te llamarás?</Text>
-            <Text style={styles.stepSubtitle}>
-              El Sistema registrará tus estadísticas, rachas y rango bajo este nombre.
-            </Text>
-
-            <View style={styles.nameInputContainer}>
-              <Text style={styles.inputLabel}>NOMBRE DE CAZADOR *</Text>
-              <TextInput
-                style={styles.nameTextInput}
-                placeholder="Ej. Sung Jin-Woo, Shadow, Alex..."
-                placeholderTextColor={Colors.text.muted}
-                value={name}
-                onChangeText={setName}
-                autoCapitalize="words"
-                maxLength={25}
-                returnKeyType="done"
-              />
-              <Text style={styles.nameHint}>
-                100% local en tu dispositivo. Puedes subir foto real luego desde Cazador.
+          {step === 1 && (
+            <View style={styles.stepBox}>
+              <View style={styles.systemTagPill}>
+                <View style={styles.systemDot} />
+                <Text style={styles.systemTagText}>PASO 2 DE 4 • CALIBRACIÓN</Text>
+              </View>
+              <Text style={styles.stepTitle}>Objetivo y Nivel</Text>
+              <Text style={styles.stepSubtitle}>
+                Selecciona tus metas e intensidad inicial
               </Text>
-            </View>
-          </View>
-        )}
 
-        {/* PASO 1: OBJETIVO PRINCIPAL & NIVEL */}
-        {step === 1 && (
-          <View style={styles.stepBox}>
-            <View style={styles.systemTagPill}>
-              <View style={styles.systemDot} />
-              <Text style={styles.systemTagText}>PASO 2 DE 4 • CALIBRACIÓN</Text>
-            </View>
-            <Text style={styles.stepTitle}>Objetivo y Nivel</Text>
-            <Text style={styles.stepSubtitle}>
-              Selecciona tus metas e intensidad inicial
-            </Text>
+              <View style={styles.grid}>
+                {GOALS.map((g) => (
+                  <TouchableOpacity
+                    key={g.id}
+                    style={[styles.optionCard, goals.includes(g.id) && styles.optionSelected]}
+                    onPress={() => toggleGoal(g.id)}
+                    activeOpacity={0.75}
+                  >
+                    <Text style={styles.optionEmoji}>{g.emoji}</Text>
+                    <Text style={[styles.optionLabel, goals.includes(g.id) && styles.optionLabelSelected]}>
+                      {g.label}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
 
-            <View style={styles.grid}>
-              {GOALS.map((g) => (
+              <Text style={styles.subSectionLabel}>NIVEL DE EXPERIENCIA</Text>
+              {FITNESS_LEVELS.map((l) => (
                 <TouchableOpacity
-                  key={g.id}
-                  style={[styles.optionCard, goals.includes(g.id) && styles.optionSelected]}
-                  onPress={() => toggleGoal(g.id)}
+                  key={l.id}
+                  style={[styles.levelCard, fitnessLevel === l.id && styles.optionSelected]}
+                  onPress={() => setFitnessLevel(l.id as any)}
                   activeOpacity={0.75}
                 >
-                  <Text style={styles.optionEmoji}>{g.emoji}</Text>
-                  <Text style={[styles.optionLabel, goals.includes(g.id) && styles.optionLabelSelected]}>
-                    {g.label}
-                  </Text>
+                  <Text style={styles.levelEmoji}>{l.emoji}</Text>
+                  <View style={{ flex: 1 }}>
+                    <Text style={[styles.levelLabel, fitnessLevel === l.id && styles.optionLabelSelected]}>
+                      {l.label}
+                    </Text>
+                    <Text style={styles.levelDesc}>{l.desc}</Text>
+                  </View>
+                  <Ionicons
+                    name={fitnessLevel === l.id ? 'checkmark-circle' : 'ellipse-outline'}
+                    size={20}
+                    color={fitnessLevel === l.id ? Colors.brand.primary : Colors.text.muted}
+                  />
                 </TouchableOpacity>
               ))}
             </View>
+          )}
 
-            <Text style={styles.subSectionLabel}>NIVEL DE EXPERIENCIA</Text>
-            {FITNESS_LEVELS.map((l) => (
+          {step === 2 && (
+            <View style={styles.stepBox}>
+              <View style={styles.systemTagPill}>
+                <View style={styles.systemDot} />
+                <Text style={styles.systemTagText}>PASO 3 DE 4 • ARSENAL</Text>
+              </View>
+              <Text style={styles.stepTitle}>Tu Equipamiento</Text>
+              <Text style={styles.stepSubtitle}>CORTEX adaptará todos los ejercicios a lo que tienes disponible</Text>
+              <View style={styles.grid}>
+                {EQUIPMENT_OPTIONS.map((e) => (
+                  <TouchableOpacity
+                    key={e.id}
+                    style={[styles.optionCard, equipment.includes(e.id) && styles.optionSelected]}
+                    onPress={() => toggleEquipment(e.id)}
+                    activeOpacity={0.75}
+                  >
+                    <Text style={styles.optionEmoji}>{e.emoji}</Text>
+                    <Text style={[styles.optionLabel, equipment.includes(e.id) && styles.optionLabelSelected]}>
+                      {e.label}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+
               <TouchableOpacity
-                key={l.id}
-                style={[styles.levelCard, fitnessLevel === l.id && styles.optionSelected]}
-                onPress={() => setFitnessLevel(l.id as any)}
-                activeOpacity={0.75}
+                style={[
+                  styles.jointToggleCard,
+                  kneeFriendly && styles.jointToggleCardActive,
+                ]}
+                onPress={() => setKneeFriendly(!kneeFriendly)}
+                activeOpacity={0.8}
               >
-                <Text style={styles.levelEmoji}>{l.emoji}</Text>
+                <Ionicons
+                  name={kneeFriendly ? 'shield-checkmark' : 'shield-outline'}
+                  size={22}
+                  color={kneeFriendly ? '#10B981' : Colors.text.muted}
+                />
                 <View style={{ flex: 1 }}>
-                  <Text style={[styles.levelLabel, fitnessLevel === l.id && styles.optionLabelSelected]}>
-                    {l.label}
+                  <Text style={[styles.jointToggleTitle, kneeFriendly && { color: '#10B981' }]}>
+                    Rodillas Seguras (Sin impacto)
                   </Text>
-                  <Text style={styles.levelDesc}>{l.desc}</Text>
+                  <Text style={styles.jointToggleSub}>
+                    Sustituye saltos y burpees por movimientos de bajo impacto articular.
+                  </Text>
                 </View>
                 <Ionicons
-                  name={fitnessLevel === l.id ? 'checkmark-circle' : 'ellipse-outline'}
+                  name={kneeFriendly ? 'checkbox' : 'square-outline'}
                   size={20}
-                  color={fitnessLevel === l.id ? Colors.brand.primary : Colors.text.muted}
+                  color={kneeFriendly ? '#10B981' : Colors.text.muted}
                 />
               </TouchableOpacity>
-            ))}
-          </View>
-        )}
-
-        {/* PASO 2: EQUIPO DISPONIBLE & CUIDADO ARTICULAR */}
-        {step === 2 && (
-          <View style={styles.stepBox}>
-            <View style={styles.systemTagPill}>
-              <View style={styles.systemDot} />
-              <Text style={styles.systemTagText}>PASO 3 DE 4 • ARSENAL</Text>
             </View>
-            <Text style={styles.stepTitle}>Tu Equipamiento</Text>
-            <Text style={styles.stepSubtitle}>CORTEX adaptará todos los ejercicios a lo que tienes disponible</Text>
-            <View style={styles.grid}>
-              {EQUIPMENT_OPTIONS.map((e) => (
-                <TouchableOpacity
-                  key={e.id}
-                  style={[styles.optionCard, equipment.includes(e.id) && styles.optionSelected]}
-                  onPress={() => toggleEquipment(e.id)}
-                  activeOpacity={0.75}
-                >
-                  <Text style={styles.optionEmoji}>{e.emoji}</Text>
-                  <Text style={[styles.optionLabel, equipment.includes(e.id) && styles.optionLabelSelected]}>
-                    {e.label}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </View>
+          )}
 
-            <TouchableOpacity
-              style={[
-                styles.jointToggleCard,
-                kneeFriendly && styles.jointToggleCardActive,
-              ]}
-              onPress={() => setKneeFriendly(!kneeFriendly)}
-              activeOpacity={0.8}
-            >
-              <Ionicons
-                name={kneeFriendly ? 'shield-checkmark' : 'shield-outline'}
-                size={22}
-                color={kneeFriendly ? '#10B981' : Colors.text.muted}
-              />
-              <View style={{ flex: 1 }}>
-                <Text style={[styles.jointToggleTitle, kneeFriendly && { color: '#10B981' }]}>
-                  Rodillas Seguras (Sin impacto)
-                </Text>
-                <Text style={styles.jointToggleSub}>
-                  Sustituye saltos y burpees por movimientos de bajo impacto articular.
-                </Text>
+          {step === 3 && (
+            <View style={styles.stepBox}>
+              <View style={styles.systemTagPill}>
+                <View style={styles.systemDot} />
+                <Text style={styles.systemTagText}>PASO 4 DE 4 • BIOMETRÍA</Text>
               </View>
-              <Ionicons
-                name={kneeFriendly ? 'checkbox' : 'square-outline'}
-                size={20}
-                color={kneeFriendly ? '#10B981' : Colors.text.muted}
-              />
+              <Text style={styles.stepTitle}>Parámetros Físicos</Text>
+              <Text style={styles.stepSubtitle}>Opcionales — permiten calcular hidratación y calorías diarias</Text>
+
+              <View style={styles.inputGroup}>
+                <Text style={styles.inputLabel}>Edad (años)</Text>
+                <TextInput
+                  style={styles.input}
+                  placeholder="Ej. 24"
+                  placeholderTextColor={Colors.text.muted}
+                  value={age}
+                  onChangeText={setAge}
+                  keyboardType="numeric"
+                />
+              </View>
+
+              <View style={styles.inputGroup}>
+                <Text style={styles.inputLabel}>Peso actual (kg)</Text>
+                <TextInput
+                  style={styles.input}
+                  placeholder="Ej. 72.5"
+                  placeholderTextColor={Colors.text.muted}
+                  value={weight}
+                  onChangeText={setWeight}
+                  keyboardType="decimal-pad"
+                />
+              </View>
+
+              <View style={styles.inputGroup}>
+                <Text style={styles.inputLabel}>Altura (cm)</Text>
+                <TextInput
+                  style={styles.input}
+                  placeholder="Ej. 175"
+                  placeholderTextColor={Colors.text.muted}
+                  value={height}
+                  onChangeText={setHeight}
+                  keyboardType="decimal-pad"
+                />
+              </View>
+
+              <TouchableOpacity
+                style={styles.skipBioBtn}
+                onPress={() => handleFinish(true)}
+                disabled={loading}
+                activeOpacity={0.75}
+                hitSlop={{ top: 8, bottom: 8, left: 12, right: 12 }}
+              >
+                <Text style={styles.skipBioText}>Omitir biometría y Despertar ahora ›</Text>
+              </TouchableOpacity>
+            </View>
+          )}
+        </ScrollView>
+
+        <View style={[styles.nav, { paddingBottom: Math.max(insets.bottom, 16) }]}>
+          {step > 0 && (
+            <TouchableOpacity style={styles.backBtn} onPress={() => setStep((s) => s - 1)}>
+              <Text style={styles.backText}>← Atrás</Text>
             </TouchableOpacity>
-          </View>
-        )}
-
-        {/* PASO 3: BIOMETRÍA OPCIONAL */}
-        {step === 3 && (
-          <View style={styles.stepBox}>
-            <View style={styles.systemTagPill}>
-              <View style={styles.systemDot} />
-              <Text style={styles.systemTagText}>PASO 4 DE 4 • BIOMETRÍA</Text>
-            </View>
-            <Text style={styles.stepTitle}>Parámetros Físicos</Text>
-            <Text style={styles.stepSubtitle}>Opcionales — permiten calcular hidratación y calorías diarias</Text>
-
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Edad (años)</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="Ej. 24"
-                placeholderTextColor={Colors.text.muted}
-                value={age}
-                onChangeText={setAge}
-                keyboardType="numeric"
-              />
-            </View>
-
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Peso actual (kg)</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="Ej. 72.5"
-                placeholderTextColor={Colors.text.muted}
-                value={weight}
-                onChangeText={setWeight}
-                keyboardType="decimal-pad"
-              />
-            </View>
-
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Altura (cm)</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="Ej. 175"
-                placeholderTextColor={Colors.text.muted}
-                value={height}
-                onChangeText={setHeight}
-                keyboardType="numeric"
-              />
-            </View>
-
-            <TouchableOpacity
-              style={styles.skipBioBtn}
-              onPress={() => handleFinish(true)}
-              disabled={loading}
-              activeOpacity={0.75}
-            >
-              <Text style={styles.skipBioText}>Omitir biometría y Despertar ahora ›</Text>
-            </TouchableOpacity>
-          </View>
-        )}
-      </ScrollView>
-
-      <View style={styles.nav}>
-        {step > 0 && (
-          <TouchableOpacity style={styles.backBtn} onPress={() => setStep((s) => s - 1)}>
-            <Text style={styles.backText}>← Atrás</Text>
+          )}
+          <TouchableOpacity
+            style={[styles.nextBtn, loading && { opacity: 0.7 }]}
+            onPress={handleNext}
+            disabled={loading}
+          >
+            <Text style={styles.nextText}>
+              {step < 3 ? 'Siguiente →' : loading ? 'Despertando...' : '¡Despertar Cazador! ⚡'}
+            </Text>
           </TouchableOpacity>
-        )}
-        <TouchableOpacity
-          style={[styles.nextBtn, loading && { opacity: 0.7 }]}
-          onPress={handleNext}
-          disabled={loading}
-        >
-          <Text style={styles.nextText}>
-            {step < 3 ? 'Siguiente →' : loading ? 'Despertando...' : '¡Despertar Cazador! ⚡'}
-          </Text>
-        </TouchableOpacity>
-      </View>
+        </View>
+      </KeyboardAvoidingView>
     </SafeScreen>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.bg.primary },
+  flexContainer: { flex: 1, width: '100%', maxWidth: 640, alignSelf: 'center' },
   progressBar: {
     flexDirection: 'row',
     justifyContent: 'center',
@@ -429,7 +525,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.borderAccent,
     borderRadius: Radius.full,
     paddingHorizontal: 10,
-    paddingVertical: 4,
+    paddingVertical: 5,
     marginBottom: 8,
   },
   systemDot: {
@@ -440,7 +536,7 @@ const styles = StyleSheet.create({
   },
   systemTagText: {
     color: Colors.brand.primary,
-    fontSize: 10,
+    fontSize: 11,
     fontFamily: Fonts.bold,
     letterSpacing: 0.6,
   },
@@ -464,7 +560,7 @@ const styles = StyleSheet.create({
   },
   presetsLabel: {
     color: Colors.text.secondary,
-    fontSize: 11.5,
+    fontSize: 12,
     fontFamily: Fonts.semibold,
   },
   presetsRow: {
@@ -479,6 +575,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.bg.deepCard,
     borderRadius: Radius.full,
     paddingHorizontal: 14,
+    minHeight: 44,
     paddingVertical: 8,
     borderWidth: 1,
   },
@@ -487,7 +584,7 @@ const styles = StyleSheet.create({
   },
   presetText: {
     color: Colors.text.light,
-    fontSize: 12,
+    fontSize: 12.5,
     fontFamily: Fonts.semibold,
   },
   stepTitle: {
@@ -524,7 +621,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     paddingHorizontal: 16,
     paddingVertical: 14,
-    color: '#FFFFFF',
+    color: Colors.text.primary,
     fontSize: 17,
     fontFamily: Fonts.bold,
     borderWidth: 1,
@@ -542,10 +639,12 @@ const styles = StyleSheet.create({
   },
   optionCard: {
     width: '48%',
+    minHeight: 88,
     backgroundColor: Colors.bg.card,
     borderRadius: Radius.lg,
     padding: Spacing.md,
     alignItems: 'center',
+    justifyContent: 'center',
     gap: Spacing.xs,
     borderWidth: 1,
     borderColor: Colors.border,
@@ -566,6 +665,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.base,
+    minHeight: 60,
     backgroundColor: Colors.bg.card,
     borderRadius: Radius.lg,
     padding: Spacing.md,
@@ -599,6 +699,7 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.md,
     color: Colors.text.primary,
     fontSize: Fonts.sizes.base,
+    fontFamily: Fonts.medium,
     borderWidth: 1,
     borderColor: Colors.border,
   },
@@ -606,6 +707,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
+    minHeight: 64,
     backgroundColor: Colors.bg.card,
     borderRadius: Radius.md,
     padding: Spacing.base,
@@ -624,12 +726,14 @@ const styles = StyleSheet.create({
   },
   jointToggleSub: {
     color: Colors.text.secondary,
-    fontSize: 11,
+    fontSize: 11.5,
     lineHeight: 16,
     marginTop: 2,
   },
   skipBioBtn: {
     alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 44,
     paddingVertical: 12,
     marginTop: 6,
   },
@@ -641,7 +745,7 @@ const styles = StyleSheet.create({
   nav: {
     flexDirection: 'row',
     padding: Spacing.base,
-    paddingBottom: 28,
+    paddingTop: 12,
     gap: Spacing.sm,
     borderTopWidth: 1,
     borderTopColor: Colors.border,
@@ -649,20 +753,24 @@ const styles = StyleSheet.create({
   },
   backBtn: {
     flex: 1,
+    minHeight: 48,
     backgroundColor: Colors.bg.card,
     borderRadius: Radius.full,
-    paddingVertical: Spacing.base,
+    paddingVertical: Spacing.md,
     alignItems: 'center',
+    justifyContent: 'center',
     borderWidth: 1,
     borderColor: Colors.border,
   },
-  backText: { color: Colors.text.secondary, fontFamily: Fonts.semibold },
+  backText: { color: Colors.text.secondary, fontFamily: Fonts.semibold, fontSize: Fonts.sizes.sm },
   nextBtn: {
     flex: 2,
+    minHeight: 48,
     backgroundColor: Colors.brand.primary,
     borderRadius: Radius.full,
-    paddingVertical: Spacing.base,
+    paddingVertical: Spacing.md,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   nextText: { color: Colors.text.inverse, fontFamily: Fonts.bold, fontSize: Fonts.sizes.base },
 });

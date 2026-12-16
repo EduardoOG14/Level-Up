@@ -139,18 +139,24 @@ function RecoveryContent({
   // Cuenta atrás táctica de 3 segundos post-explicación antes de iniciar el estiramiento
   const [preCountdown, setPreCountdown] = useState<number | null>(null);
   const preCountdownTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const safetyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const stationAdvancingRef = useRef(false);
   const countdownScaleAnim = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
     isBriefingRef.current = isBriefing;
   }, [isBriefing]);
 
-  // Detener voz y temporizador al desmontar
+  // Detener voz y temporizadores al desmontar
   useEffect(() => {
     return () => {
       if (preCountdownTimerRef.current) {
         clearInterval(preCountdownTimerRef.current);
         preCountdownTimerRef.current = null;
+      }
+      if (safetyTimerRef.current) {
+        clearTimeout(safetyTimerRef.current);
+        safetyTimerRef.current = null;
       }
       CortexVoice.stop();
     };
@@ -202,6 +208,10 @@ function RecoveryContent({
 
   // Iniciar la cuenta atrás de 3 segundos con señales audiovisuales y hápticas
   const startPreStationCountdown = () => {
+    if (safetyTimerRef.current) {
+      clearTimeout(safetyTimerRef.current);
+      safetyTimerRef.current = null;
+    }
     if (preCountdownTimerRef.current) {
       clearInterval(preCountdownTimerRef.current);
       preCountdownTimerRef.current = null;
@@ -256,6 +266,10 @@ function RecoveryContent({
 
   // Iniciar efectivamente el temporizador de 45s de la estación tras la cuenta atrás
   const executeStartStationTimer = () => {
+    if (safetyTimerRef.current) {
+      clearTimeout(safetyTimerRef.current);
+      safetyTimerRef.current = null;
+    }
     if (preCountdownTimerRef.current) {
       clearInterval(preCountdownTimerRef.current);
       preCountdownTimerRef.current = null;
@@ -270,8 +284,13 @@ function RecoveryContent({
 
   // Iniciar estación: 1° Fase de Explicación / Briefing de CORTEX
   useEffect(() => {
+    stationAdvancingRef.current = false;
     setIsBriefing(true);
     setIsCounting(false);
+    if (safetyTimerRef.current) {
+      clearTimeout(safetyTimerRef.current);
+      safetyTimerRef.current = null;
+    }
     if (preCountdownTimerRef.current) {
       clearInterval(preCountdownTimerRef.current);
       preCountdownTimerRef.current = null;
@@ -297,12 +316,15 @@ function RecoveryContent({
     });
 
     // Fallback de seguridad: si TTS se congela o no dispara onDone en 16 segundos, inicia automáticamente
-    const safetyTimer = setTimeout(() => {
+    safetyTimerRef.current = setTimeout(() => {
       startPreStationCountdown();
     }, 16000);
 
     return () => {
-      clearTimeout(safetyTimer);
+      if (safetyTimerRef.current) {
+        clearTimeout(safetyTimerRef.current);
+        safetyTimerRef.current = null;
+      }
       CortexVoice.stop();
     };
   }, [stationIndex]);
@@ -314,10 +336,9 @@ function RecoveryContent({
     const timer = setInterval(() => {
       setSecondsLeft((prev) => {
         if (prev <= 1) {
-          handleNextStation();
           return 0;
         }
-        if (prev <= 5) {
+        if (prev <= 6) {
           SoundEffects.playTick();
         }
         return prev - 1;
@@ -327,7 +348,27 @@ function RecoveryContent({
     return () => clearInterval(timer);
   }, [isActive, stationIndex, isFinished, isBriefing, isCounting, preCountdown]);
 
+  useEffect(() => {
+    if (
+      secondsLeft === 0 &&
+      isActive &&
+      !isFinished &&
+      !isBriefing &&
+      isCounting &&
+      preCountdown === null &&
+      !stationAdvancingRef.current
+    ) {
+      stationAdvancingRef.current = true;
+      handleNextStation();
+    }
+  }, [secondsLeft, isActive, isFinished, isBriefing, isCounting, preCountdown]);
+
   const handleNextStation = () => {
+    stationAdvancingRef.current = true;
+    if (safetyTimerRef.current) {
+      clearTimeout(safetyTimerRef.current);
+      safetyTimerRef.current = null;
+    }
     if (preCountdownTimerRef.current) {
       clearInterval(preCountdownTimerRef.current);
       preCountdownTimerRef.current = null;
@@ -343,11 +384,19 @@ function RecoveryContent({
   };
 
   const handleSkipBriefing = () => {
+    if (safetyTimerRef.current) {
+      clearTimeout(safetyTimerRef.current);
+      safetyTimerRef.current = null;
+    }
     CortexVoice.stop();
     startPreStationCountdown();
   };
 
   const finishRecovery = async () => {
+    if (safetyTimerRef.current) {
+      clearTimeout(safetyTimerRef.current);
+      safetyTimerRef.current = null;
+    }
     if (preCountdownTimerRef.current) {
       clearInterval(preCountdownTimerRef.current);
       preCountdownTimerRef.current = null;
@@ -368,6 +417,10 @@ function RecoveryContent({
   };
 
   const handleExit = () => {
+    if (safetyTimerRef.current) {
+      clearTimeout(safetyTimerRef.current);
+      safetyTimerRef.current = null;
+    }
     if (preCountdownTimerRef.current) {
       clearInterval(preCountdownTimerRef.current);
       preCountdownTimerRef.current = null;
@@ -390,13 +443,13 @@ function RecoveryContent({
   const stationGuide = resolveExerciseGuide(currentStation.robotImageKey || currentStation.name);
 
   return (
-    <SafeScreen style={styles.safe}>
+    <SafeScreen edges={['top', 'bottom', 'left', 'right']} style={styles.safe}>
       {/* Header */}
       <View style={styles.header}>
         <View style={styles.headerBadge}>
           <Text style={styles.headerBadgeText}>PROTOCOLO DE ENFRIAMIENTO BIOLÓGICO</Text>
         </View>
-        <TouchableOpacity onPress={handleExit} style={styles.closeBtn} activeOpacity={0.7}>
+        <TouchableOpacity onPress={handleExit} style={styles.closeBtn} activeOpacity={0.7} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
           <Ionicons name="close" size={22} color={Colors.text.primary} />
         </TouchableOpacity>
       </View>
@@ -706,13 +759,13 @@ const styles = StyleSheet.create({
   headerBadgeText: {
     color: '#10B981',
     fontSize: 10,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
     letterSpacing: 0.8,
   },
   closeBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     backgroundColor: 'rgba(255, 255, 255, 0.08)',
     alignItems: 'center',
     justifyContent: 'center',
@@ -800,7 +853,6 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.9,
     shadowRadius: 8,
-    elevation: 4,
     zIndex: 10,
   },
   robotTelemetryHeader: {
@@ -933,7 +985,6 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.4,
     shadowRadius: 16,
-    elevation: 8,
   },
   stationEmoji: {
     fontSize: 30,
@@ -941,12 +992,12 @@ const styles = StyleSheet.create({
   },
   timerNumber: {
     fontSize: 38,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
     color: '#FFFFFF',
   },
   timerLabel: {
     fontSize: 10,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
     marginTop: 2,
     letterSpacing: 0.5,
   },
@@ -1090,6 +1141,7 @@ const styles = StyleSheet.create({
   },
   finishBtn: {
     width: '100%',
+    minHeight: 48,
     paddingVertical: Spacing.md,
     backgroundColor: '#10B981',
     borderRadius: Radius.full,
@@ -1099,7 +1151,7 @@ const styles = StyleSheet.create({
   finishBtnText: {
     color: Colors.text.inverse,
     fontSize: Fonts.sizes.sm,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
     letterSpacing: 0.8,
   },
 });

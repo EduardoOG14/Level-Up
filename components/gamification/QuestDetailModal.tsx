@@ -12,8 +12,11 @@ import {
   Easing,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CortexVoice } from '../../services/cortexVoice';
 import { CortexAvatar } from '../ai/CortexAvatar';
+import { SafeScreen } from '../ui/SafeScreen';
+import { SystemToast } from '../ui/SystemToast';
 import { Colors, Fonts, Spacing, Radius } from '../../constants/theme';
 import { Haptics } from '../../services/haptics';
 import { SoundEffects } from '../../services/soundEffects';
@@ -58,6 +61,7 @@ export function QuestDetailModal({
         onClose={onClose}
         onComplete={onComplete}
       />
+      <SystemToast inModal modalActive={visible} />
     </Modal>
   );
 }
@@ -105,11 +109,14 @@ function QuestDetailContent({
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [activeSpokenStep, setActiveSpokenStep] = useState<number | null>(null);
 
+  const insets = useSafeAreaInsets();
   // Referencias mutables para mantener el timer desacoplado de cierres asíncronos y re-renders
   const cadencePhaseRef = useRef<'down' | 'hold' | 'up'>('down');
   const secondsLeftRef = useRef<number>(guide.cadence.down);
   const currentRepsRef = useRef<number>(0);
   const tourActiveRef = useRef(false);
+  const tourTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const submittingRef = useRef(false);
 
   // Cuenta atrás táctica de 3 segundos previa al inicio del ejercicio
   const [preCountdown, setPreCountdown] = useState<number | null>(null);
@@ -220,8 +227,9 @@ function QuestDetailContent({
       const stepText = `Paso ${idx + 1}: ${steps[idx]}`;
       speakRobot(stepText, () => {
         if (!tourActiveRef.current) return;
-        // Pausa natural de 700ms entre pasos para que la explicación sea fluida
-        setTimeout(() => {
+        if (tourTimeoutRef.current) clearTimeout(tourTimeoutRef.current);
+        tourTimeoutRef.current = setTimeout(() => {
+          tourTimeoutRef.current = null;
           if (!tourActiveRef.current) return;
           playStep(idx + 1);
         }, 700);
@@ -233,6 +241,10 @@ function QuestDetailContent({
 
   const stopStepTour = () => {
     tourActiveRef.current = false;
+    if (tourTimeoutRef.current) {
+      clearTimeout(tourTimeoutRef.current);
+      tourTimeoutRef.current = null;
+    }
     setIsBriefing(false);
     setActiveSpokenStep(null);
     if (preCountdownTimerRef.current) {
@@ -245,7 +257,6 @@ function QuestDetailContent({
 
   const handleSpeakStep = (index: number) => {
     if (!steps[index]) return;
-    // Si estaba corriendo el tour automático, lo detenemos y explicamos solo este paso
     stopStepTour();
     setActiveSpokenStep(index);
     speakRobot(`Paso ${index + 1}: ${steps[index]}`, () => {
@@ -253,7 +264,6 @@ function QuestDetailContent({
     });
   };
 
-  // Locución clara y rítmica al completar repeticiones (sin saturar durante las fases de movimiento)
   const announceRep = (rep: number, target: number) => {
     if (rep === 1) {
       speakRobot('Repetición 1');
@@ -268,7 +278,6 @@ function QuestDetailContent({
     }
   };
 
-  // Función para sintetizar voz humana y natural de CORTEX
   const speakRobot = (text: string, onDone?: () => void) => {
     if (!isVoiceEnabled) {
       onDone?.();
@@ -280,16 +289,22 @@ function QuestDetailContent({
         setIsSpeaking(false);
         onDone?.();
       },
-      onError: () => setIsSpeaking(false),
+      onError: () => {
+        setIsSpeaking(false);
+        onDone?.();
+      },
     });
   };
 
-  // Limpieza al desmontar el componente (detener voz y timers inmediatamente)
   useEffect(() => {
     return () => {
       if (preCountdownTimerRef.current) {
         clearInterval(preCountdownTimerRef.current);
         preCountdownTimerRef.current = null;
+      }
+      if (tourTimeoutRef.current) {
+        clearTimeout(tourTimeoutRef.current);
+        tourTimeoutRef.current = null;
       }
       tourActiveRef.current = false;
       CortexVoice.stop();
@@ -434,18 +449,20 @@ function QuestDetailContent({
   };
 
   const handleMarkComplete = () => {
+    if (submittingRef.current) return;
+    submittingRef.current = true;
     CortexVoice.stop();
     Haptics.success();
     SoundEffects.playChime();
-    speakRobot('Misión completada. Experiencia otorgada por el Sistema.');
     onComplete(quest.id);
     onClose();
   };
 
   const handleMarkUncomplete = () => {
+    if (submittingRef.current) return;
+    submittingRef.current = true;
     CortexVoice.stop();
     Haptics.light();
-    speakRobot('Misión desmarcada. Experiencia recalculada.');
     onComplete(quest.id);
     onClose();
   };
@@ -482,10 +499,15 @@ function QuestDetailContent({
   const totalCycleSeconds = guide.cadence.down + guide.cadence.hold + guide.cadence.up;
 
   return (
-    <View style={styles.container}>
+    <SafeScreen style={styles.container} edges={['top', 'bottom', 'left', 'right']}>
       {/* Top Navigation Bar */}
       <View style={styles.topBar}>
-        <TouchableOpacity onPress={handleCloseModal} style={styles.closeBtn} activeOpacity={0.7}>
+        <TouchableOpacity
+          onPress={handleCloseModal}
+          style={styles.closeBtn}
+          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          activeOpacity={0.7}
+        >
           <Ionicons name="close" size={24} color={Colors.text.primary} />
         </TouchableOpacity>
         <View style={styles.topTitleBox}>
@@ -627,7 +649,7 @@ function QuestDetailContent({
                 <Ionicons
                   name={isCadenceActive ? 'pause' : 'play'}
                   size={15}
-                  color={isCadenceActive ? '#FFFFFF' : Colors.brand.accent}
+                  color={isCadenceActive ? Colors.text.inverse : Colors.brand.accent}
                 />
                 <Text
                   style={[
@@ -803,8 +825,9 @@ function QuestDetailContent({
               <TouchableOpacity
                 style={[styles.repAdjustBtn, styles.repAdjustBtnAdd]}
                 onPress={handleAddRep}
+                hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
               >
-                <Ionicons name="add" size={18} color="#FFFFFF" />
+                <Ionicons name="add" size={18} color={Colors.text.inverse} />
               </TouchableOpacity>
             </View>
           </View>
@@ -913,7 +936,7 @@ function QuestDetailContent({
       </ScrollView>
 
       {/* Sticky Bottom Action Button */}
-      <View style={styles.bottomBar}>
+      <View style={[styles.bottomBar, { paddingBottom: Math.max(insets.bottom, Spacing.md) }]}>
         {quest.completed ? (
           <TouchableOpacity
             style={styles.completedBtn}
@@ -931,14 +954,14 @@ function QuestDetailContent({
             onPress={handleMarkComplete}
             activeOpacity={0.8}
           >
-            <Ionicons name="flash" size={20} color="#FFFFFF" />
+            <Ionicons name="flash" size={20} color={Colors.text.inverse} />
             <Text style={styles.completeBtnText}>
               Completar Misión (+{quest.xpReward} XP)
             </Text>
           </TouchableOpacity>
         )}
       </View>
-    </View>
+    </SafeScreen>
   );
 }
 
@@ -951,16 +974,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: Spacing.base,
-    paddingTop: Platform.OS === 'ios' ? 16 : Spacing.base,
+    paddingTop: Spacing.sm,
     paddingBottom: Spacing.md,
     borderBottomWidth: 1,
     borderBottomColor: Colors.border,
     backgroundColor: Colors.bg.secondary,
   },
   closeBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     backgroundColor: Colors.bg.elevated,
     alignItems: 'center',
     justifyContent: 'center',
@@ -971,14 +994,14 @@ const styles = StyleSheet.create({
   },
   topSubtitle: {
     color: Colors.brand.primary,
-    fontSize: 10,
-    fontWeight: 'bold',
-    letterSpacing: 1.5,
+    fontSize: 11,
+    fontFamily: Fonts.bold,
+    letterSpacing: 1.2,
   },
   topTitle: {
     color: Colors.text.primary,
     fontSize: Fonts.sizes.base,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   rankBadge: {
     backgroundColor: 'rgba(0, 229, 255, 0.16)',
@@ -990,13 +1013,13 @@ const styles = StyleSheet.create({
   },
   rankBadgeText: {
     color: Colors.brand.primary,
-    fontSize: 10,
-    fontWeight: 'bold',
+    fontSize: 11,
+    fontFamily: Fonts.bold,
   },
   scrollContent: {
     padding: Spacing.base,
     gap: Spacing.base,
-    paddingBottom: 100,
+    paddingBottom: 24,
   },
   orthoBanner: {
     flexDirection: 'row',
@@ -1063,9 +1086,8 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.brand.primary,
     shadowColor: Colors.brand.primary,
     shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 1,
+    shadowOpacity: 0.9,
     shadowRadius: 8,
-    elevation: 4,
   },
   holoTopBar: {
     position: 'absolute',
@@ -1073,8 +1095,10 @@ const styles = StyleSheet.create({
     left: 12,
     right: 12,
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 6,
   },
   holoPill: {
     flexDirection: 'row',
@@ -1176,6 +1200,7 @@ const styles = StyleSheet.create({
   },
   cadenceHeader: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: Spacing.sm,
@@ -1189,7 +1214,7 @@ const styles = StyleSheet.create({
   cadenceTitle: {
     color: Colors.text.primary,
     fontSize: Fonts.sizes.sm,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
     letterSpacing: 0.5,
   },
   tempoSpeedBadge: {
@@ -1202,12 +1227,13 @@ const styles = StyleSheet.create({
   },
   tempoSpeedBadgeText: {
     color: '#10B981',
-    fontSize: 9,
-    fontWeight: 'bold',
+    fontSize: 11,
+    fontFamily: Fonts.bold,
   },
   cadenceSubtitle: {
     color: Colors.text.muted,
     fontSize: 11,
+    fontFamily: Fonts.regular,
     marginTop: 2,
   },
   cadenceActionsRow: {
@@ -1216,8 +1242,8 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   voiceBtn: {
-    width: 36,
-    height: 36,
+    width: 40,
+    height: 40,
     borderRadius: Radius.md,
     backgroundColor: Colors.bg.elevated,
     alignItems: 'center',
@@ -1233,6 +1259,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
+    minHeight: 40,
     backgroundColor: 'rgba(0, 229, 255, 0.16)',
     paddingHorizontal: Spacing.md,
     paddingVertical: 8,
@@ -1322,7 +1349,6 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.5,
     shadowRadius: 16,
-    elevation: 8,
   },
   countdownRingCyan: {
     borderColor: Colors.brand.primary,
@@ -1341,7 +1367,7 @@ const styles = StyleSheet.create({
   },
   countdownBigNumber: {
     fontSize: 58,
-    fontWeight: '900',
+    fontFamily: Fonts.extrabold,
     textAlign: 'center',
     includeFontPadding: false,
   },
@@ -1401,20 +1427,21 @@ const styles = StyleSheet.create({
   },
   phaseStepNum: {
     color: Colors.text.muted,
-    fontSize: 9,
-    fontWeight: 'bold',
+    fontSize: 11,
+    fontFamily: Fonts.bold,
     textTransform: 'uppercase',
   },
   phaseStepName: {
     color: Colors.text.secondary,
-    fontSize: 11,
-    fontWeight: 'bold',
+    fontSize: 11.5,
+    fontFamily: Fonts.bold,
     marginTop: 2,
     textAlign: 'center',
   },
   phaseStepSub: {
     color: Colors.text.muted,
-    fontSize: 9,
+    fontSize: 11,
+    fontFamily: Fonts.regular,
     marginTop: 3,
   },
   phaseStepNameActive: {
@@ -1485,8 +1512,8 @@ const styles = StyleSheet.create({
     gap: Spacing.xs,
   },
   repAdjustBtn: {
-    width: 34,
-    height: 34,
+    width: 42,
+    height: 42,
     borderRadius: Radius.sm,
     backgroundColor: Colors.bg.elevated,
     alignItems: 'center',
@@ -1524,18 +1551,19 @@ const styles = StyleSheet.create({
   },
   briefingActiveText: {
     color: Colors.brand.primary,
-    fontSize: 9,
-    fontWeight: 'bold',
+    fontSize: 11,
+    fontFamily: Fonts.bold,
   },
   tourBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
+    minHeight: 38,
     backgroundColor: 'rgba(0, 229, 255, 0.12)',
     borderWidth: 1,
     borderColor: Colors.borderAccent,
     paddingHorizontal: 10,
-    paddingVertical: 5,
+    paddingVertical: 6,
     borderRadius: Radius.full,
   },
   tourBtnActive: {
@@ -1693,13 +1721,9 @@ const styles = StyleSheet.create({
     fontStyle: 'italic',
   },
   bottomBar: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
     backgroundColor: Colors.bg.secondary,
     paddingHorizontal: Spacing.base,
-    paddingVertical: Spacing.md,
+    paddingTop: Spacing.md,
     borderTopWidth: 1,
     borderTopColor: Colors.border,
   },
@@ -1707,6 +1731,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    minHeight: 50,
     backgroundColor: Colors.brand.primary,
     borderRadius: Radius.lg,
     paddingVertical: Spacing.base,
@@ -1718,15 +1743,16 @@ const styles = StyleSheet.create({
     elevation: 4,
   },
   completeBtnText: {
-    color: '#FFFFFF',
+    color: Colors.text.inverse,
     fontSize: Fonts.sizes.base,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
     letterSpacing: 0.5,
   },
   completedBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    minHeight: 50,
     backgroundColor: 'rgba(16, 185, 129, 0.15)',
     borderRadius: Radius.lg,
     paddingVertical: Spacing.base,
@@ -1737,6 +1763,6 @@ const styles = StyleSheet.create({
   completedBtnText: {
     color: '#10B981',
     fontSize: Fonts.sizes.base,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
 });

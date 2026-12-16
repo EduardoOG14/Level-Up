@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Haptics } from '../services/haptics';
+import { getLocalDateKey, safeParseJson } from '../services/dateUtils';
 
 export interface ExerciseSetLog {
   setNumber: number;
@@ -29,6 +30,7 @@ interface LogbookStore {
   getLastSession: (exerciseId: string) => { weightKg: number; reps: number } | null;
   saveSetLog: (exerciseId: string, setNumber: number, weightKg: number, reps: number, uid: string) => Promise<void>;
   getExerciseStats: (exerciseId: string) => ExerciseHistoryRecord | undefined;
+  resetLogbook: (uid?: string) => Promise<void>;
 }
 
 const STORAGE_KEY = (uid: string) => `@fitrise_exercise_logbook_${uid}`;
@@ -40,11 +42,12 @@ export const useLogbookStore = create<LogbookStore>((set, get) => ({
   initialize: async (uid: string) => {
     try {
       const raw = await AsyncStorage.getItem(STORAGE_KEY(uid));
-      if (raw) {
-        set({ logsByExercise: JSON.parse(raw), isLoaded: true });
-      } else {
-        set({ logsByExercise: {}, isLoaded: true });
-      }
+      const parsed = safeParseJson<Record<string, ExerciseHistoryRecord>>(
+        raw,
+        {},
+        (v): v is Record<string, ExerciseHistoryRecord> => typeof v === 'object' && v !== null && !Array.isArray(v)
+      );
+      set({ logsByExercise: parsed, isLoaded: true });
     } catch (e) {
       console.warn('Error inicializando LogbookStore:', e);
       set({ isLoaded: true });
@@ -71,7 +74,7 @@ export const useLogbookStore = create<LogbookStore>((set, get) => ({
       history: [],
     };
 
-    const todayStr = new Date().toISOString().slice(0, 10);
+    const todayStr = getLocalDateKey();
     const updatedHistory = [...existing.history];
     let todayEntry = updatedHistory.find((h) => h.date === todayStr);
 
@@ -122,5 +125,14 @@ export const useLogbookStore = create<LogbookStore>((set, get) => ({
 
   getExerciseStats: (exerciseId: string) => {
     return get().logsByExercise[exerciseId];
+  },
+
+  resetLogbook: async (uid?: string) => {
+    set({ logsByExercise: {}, isLoaded: false });
+    if (uid) {
+      try {
+        await AsyncStorage.removeItem(STORAGE_KEY(uid));
+      } catch {}
+    }
   },
 }));

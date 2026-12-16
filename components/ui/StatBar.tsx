@@ -44,10 +44,11 @@ const styles = StyleSheet.create({
     flex: 1,
     color: Colors.text.secondary,
     fontSize: Fonts.sizes.sm,
+    fontFamily: Fonts.regular,
   },
   value: {
     fontSize: Fonts.sizes.sm,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   track: {
     height: 6,

@@ -59,7 +59,15 @@ export const useUpdateStore = create<UpdateState>((set, get) => ({
       const result = await checkGitHubReleaseUpdate();
       set({ updateInfo: result });
 
-      if (result.hasUpdate) {
+      if (result.offline) {
+        if (isManual) {
+          Haptics.light();
+          Alert.alert(
+            'Aviso de Conexión',
+            'No se pudo conectar con el servidor de actualizaciones de GitHub en este momento.'
+          );
+        }
+      } else if (result.hasUpdate) {
         // Verificar si el usuario ya pospuso esta versión exacta
         const dismissed = await AsyncStorage.getItem(DISMISSED_VERSION_KEY);
 
@@ -95,7 +103,9 @@ export const useUpdateStore = create<UpdateState>((set, get) => ({
     if (isDownloading) return; // Evitar cerrar accidentalmente mientras descarga
 
     if (updateInfo?.latestVersion) {
-      await AsyncStorage.setItem(DISMISSED_VERSION_KEY, updateInfo.latestVersion);
+      try {
+        await AsyncStorage.setItem(DISMISSED_VERSION_KEY, updateInfo.latestVersion);
+      } catch {}
     }
     set({ isModalVisible: false });
     get().resetDownloadState();

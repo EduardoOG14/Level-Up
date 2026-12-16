@@ -71,6 +71,17 @@ class CortexVoiceService {
   }
 
   private currentSafetyTimer: ReturnType<typeof setTimeout> | null = null;
+  private speakGeneration = 0;
+
+  private async stopInternal() {
+    if (this.currentSafetyTimer) {
+      clearTimeout(this.currentSafetyTimer);
+      this.currentSafetyTimer = null;
+    }
+    try {
+      await Speech.stop();
+    } catch {}
+  }
 
   /**
    * Reproduce el mensaje con tono humano, cálido y modulado
@@ -85,12 +96,16 @@ class CortexVoiceService {
       pitch?: number;
     }
   ) {
+    const myGen = ++this.speakGeneration;
+
     if (!this.isInitialized) {
       await this.init();
     }
+    if (this.speakGeneration !== myGen) return;
 
-    // Detener cualquier habla y temporizador previo
-    await this.stop();
+    // Detener cualquier habla y temporizador previo sin invalidar esta generación
+    await this.stopInternal();
+    if (this.speakGeneration !== myGen) return;
 
     const naturalText = this.cleanTextForHumanSpeech(text);
     if (!naturalText) {
@@ -104,23 +119,27 @@ class CortexVoiceService {
 
     let callbackExecuted = false;
 
-    const safeOnDone = () => {
-      if (callbackExecuted) return;
-      callbackExecuted = true;
+    const clearSafetyTimer = () => {
       if (this.currentSafetyTimer) {
         clearTimeout(this.currentSafetyTimer);
         this.currentSafetyTimer = null;
       }
-      options?.onDone?.();
+    };
+
+    const safeOnDone = () => {
+      if (callbackExecuted) return;
+      callbackExecuted = true;
+      clearSafetyTimer();
+      if (this.speakGeneration === myGen) {
+        options?.onDone?.();
+      }
     };
 
     const safeOnError = (err: any) => {
       if (callbackExecuted) return;
       callbackExecuted = true;
-      if (this.currentSafetyTimer) {
-        clearTimeout(this.currentSafetyTimer);
-        this.currentSafetyTimer = null;
-      }
+      clearSafetyTimer();
+      if (this.speakGeneration !== myGen) return;
       if (options?.onError) {
         options.onError(err);
       } else {
@@ -128,9 +147,14 @@ class CortexVoiceService {
       }
     };
 
+    const safeOnStopped = () => {
+      if (callbackExecuted) return;
+      callbackExecuted = true;
+      clearSafetyTimer();
+    };
+
     // Temporizador de seguridad generoso y calibrado al ritmo del habla humana:
     // Solo se activa como red de rescate si el motor nativo de Android TTS no devuelve el evento onDone.
-    // Tasa humana en español: ~12-14 caracteres/seg. Calculamos tiempo suficiente + 4s de margen.
     const maxAllowedMs = Math.max(Math.round(naturalText.length * 110) + 4000, 4500);
     this.currentSafetyTimer = setTimeout(() => {
       safeOnDone();
@@ -141,8 +165,13 @@ class CortexVoiceService {
       pitch: naturalPitch,
       rate: naturalRate,
       volume: 1.0,
-      onStart: options?.onStart,
+      onStart: () => {
+        if (this.speakGeneration === myGen) {
+          options?.onStart?.();
+        }
+      },
       onDone: safeOnDone,
+      onStopped: safeOnStopped,
       onError: safeOnError,
     };
 
@@ -151,6 +180,10 @@ class CortexVoiceService {
     }
 
     try {
+      if (this.speakGeneration !== myGen) {
+        clearSafetyTimer();
+        return;
+      }
       Speech.speak(naturalText, speechOptions);
     } catch (err) {
       console.warn('CortexVoice speak error:', err);
@@ -159,13 +192,8 @@ class CortexVoiceService {
   }
 
   async stop() {
-    if (this.currentSafetyTimer) {
-      clearTimeout(this.currentSafetyTimer);
-      this.currentSafetyTimer = null;
-    }
-    try {
-      await Speech.stop();
-    } catch {}
+    this.speakGeneration += 1;
+    await this.stopInternal();
   }
 
   async isSpeaking(): Promise<boolean> {

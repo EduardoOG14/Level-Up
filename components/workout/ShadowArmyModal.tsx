@@ -9,7 +9,8 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Image as ExpoImage } from 'expo-image';
-import { Colors, Radius, Spacing } from '../../constants/theme';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Colors, Fonts, Radius, Spacing } from '../../constants/theme';
 import { useShadowArmyStore, ShadowArmySoldier } from '../../stores/shadowArmyStore';
 import { Haptics } from '../../services/haptics';
 
@@ -20,8 +21,9 @@ interface ShadowArmyModalProps {
 }
 
 export function ShadowArmyModal({ visible, onClose, uid }: ShadowArmyModalProps) {
+  const insets = useSafeAreaInsets();
   const { soldiers, equippedShadowId, equipShadow, unequipShadow } = useShadowArmyStore();
-  const [selectedSoldier, setSelectedSoldier] = useState<ShadowArmySoldier | null>(null);
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
 
   if (!visible) return null;
 
@@ -30,7 +32,7 @@ export function ShadowArmyModal({ visible, onClose, uid }: ShadowArmyModalProps)
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <View style={styles.overlay}>
-        <View style={styles.card}>
+        <View style={[styles.card, { paddingBottom: Math.max(Spacing.md, insets.bottom) }]}>
           {/* Header */}
           <View style={styles.header}>
             <View style={styles.headerTitleRow}>
@@ -44,7 +46,7 @@ export function ShadowArmyModal({ visible, onClose, uid }: ShadowArmyModalProps)
                 </Text>
               </View>
             </View>
-            <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
+            <TouchableOpacity onPress={onClose} style={styles.closeBtn} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
               <Ionicons name="close" size={22} color="#94A3B8" />
             </TouchableOpacity>
           </View>
@@ -100,11 +102,14 @@ export function ShadowArmyModal({ visible, onClose, uid }: ShadowArmyModalProps)
                     style={[styles.soldierCard, isEquipped && styles.soldierCardEquipped]}
                   >
                     <View style={styles.soldierTop}>
-                      {soldier.imageUrl ? (
+                      {soldier.imageUrl && !failedImages[soldier.bossId] ? (
                         <ExpoImage
                           source={{ uri: soldier.imageUrl }}
                           style={styles.soldierAvatar}
                           contentFit="cover"
+                          onError={() =>
+                            setFailedImages((prev) => ({ ...prev, [soldier.bossId]: true }))
+                          }
                         />
                       ) : (
                         <View style={styles.soldierAvatarPlaceholder}>
@@ -199,16 +204,20 @@ const styles = StyleSheet.create({
   headerTitle: {
     color: '#F8FAFC',
     fontSize: 15,
-    fontWeight: '900',
+    fontFamily: Fonts.extrabold,
     letterSpacing: 0.8,
   },
   headerSub: {
     color: '#C084FC',
     fontSize: 11,
-    fontWeight: '700',
+    fontFamily: Fonts.bold,
   },
   closeBtn: {
-    padding: 6,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   equippedCard: {
     backgroundColor: 'rgba(192, 132, 252, 0.08)',
@@ -251,14 +260,16 @@ const styles = StyleSheet.create({
   },
   unequipBtn: {
     backgroundColor: 'rgba(255, 255, 255, 0.08)',
-    paddingHorizontal: 8,
-    paddingVertical: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    minHeight: 34,
+    justifyContent: 'center',
     borderRadius: Radius.sm,
   },
   unequipBtnText: {
-    color: '#94A3B8',
+    color: Colors.text.muted,
     fontSize: 10,
-    fontWeight: '700',
+    fontFamily: Fonts.bold,
   },
   noEquippedCard: {
     flexDirection: 'row',
@@ -356,14 +367,15 @@ const styles = StyleSheet.create({
     fontWeight: '900',
   },
   soldierOriginalName: {
-    color: '#64748B',
+    color: Colors.text.muted,
     fontSize: 10.5,
+    fontFamily: Fonts.regular,
     marginTop: 1,
   },
   soldierBuffText: {
     color: Colors.brand.primary,
     fontSize: 11,
-    fontWeight: '700',
+    fontFamily: Fonts.bold,
     marginTop: 4,
   },
   soldierFooter: {
@@ -376,8 +388,9 @@ const styles = StyleSheet.create({
     borderTopColor: 'rgba(255, 255, 255, 0.05)',
   },
   extractedDateText: {
-    color: '#64748B',
-    fontSize: 9.5,
+    color: Colors.text.muted,
+    fontSize: 10,
+    fontFamily: Fonts.regular,
   },
   equipBtn: {
     backgroundColor: Colors.brand.primary,
@@ -385,7 +398,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
     paddingHorizontal: 14,
-    paddingVertical: 6,
+    paddingVertical: 8,
+    minHeight: 36,
     borderRadius: Radius.full,
   },
   equipBtnActive: {
@@ -396,7 +410,7 @@ const styles = StyleSheet.create({
   equipBtnText: {
     color: Colors.text.inverse,
     fontSize: 10,
-    fontWeight: '900',
+    fontFamily: Fonts.extrabold,
     letterSpacing: 0.5,
   },
   equipBtnTextActive: {

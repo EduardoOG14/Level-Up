@@ -20,7 +20,7 @@ import {
   resolveExerciseGuide,
 } from '../constants/exercises';
 import { type CircuitExercise, type TrainingPlan } from '../constants/plans';
-import { getRankByLevel, type Rank } from '../constants/ranks';
+import { getRankByLevel, getRankByXP, type Rank } from '../constants/ranks';
 
 export type AnatomicalCategory =
   | 'push'
@@ -55,7 +55,7 @@ export function mapMuscleGroupToStat(
   }
 
   if (
-    /pierna|leg|cuádriceps|quad|glúteo|glute|femoral|isquio|gemelo|pantorrilla|calf|calves|cardio|hiit|salto|jump|burpee|core|abdomen|waist|oblicuo|plancha|plank|mountain/.test(
+    /pierna|leg|cuádriceps|quad|glúteo|glute|femoral|isquio|hamstring|adductor|abductor|groin|gemelo|pantorrilla|calf|calves|cardio|hiit|salto|jump|burpee|core|abdomen|abdominal|abs|waist|oblicuo|oblique|hip flexor|spine|plancha|plank|mountain/.test(
       joined
     )
   ) {
@@ -63,7 +63,7 @@ export function mapMuscleGroupToStat(
   }
 
   if (
-    /pecho|chest|pectoral|espalda|back|dorsal|lat|hombro|shoulder|deltoid|brazo|arm|bíceps|bicep|tríceps|tricep|antebrazo|forearm|empuje|push|tracción|pull|flexión/.test(
+    /pecho|chest|pectoral|serratus|espalda|back|dorsal|lat|hombro|shoulder|deltoid|delt|trap|trapezius|rhomboid|rotator cuff|levator|brazo|arm|bíceps|bicep|tríceps|tricep|antebrazo|forearm|empuje|push|tracción|pull|flexión/.test(
       joined
     )
   ) {
@@ -572,7 +572,10 @@ export function getAdaptedPlansForUser(
   userProfile?: UserAdaptationProfile
 ): AdaptedTrainingPlan[] {
   const userLevel = Math.max(userProfile?.level || 1, 1);
-  const userRank: Rank = getRankByLevel(userLevel);
+  const userRank: Rank =
+    typeof userProfile?.totalXP === 'number'
+      ? getRankByXP(userProfile.totalXP)
+      : getRankByLevel(userLevel);
   const userEquipment = userProfile?.equipment || ['none'];
   const hasGym = userEquipment.includes('gym');
   const hasDumbbells =

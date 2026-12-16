@@ -75,8 +75,10 @@ export const useWorkoutStore = create<WorkoutStore>((set, get) => ({
     try {
       const raw = await AsyncStorage.getItem(STORAGE_KEY);
       if (raw) {
-        const history: CompletedWorkout[] = JSON.parse(raw);
-        set({ workoutHistory: history });
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          set({ workoutHistory: parsed });
+        }
       }
     } catch (error) {
       console.error('Error cargando historial de entrenamientos locales:', error);

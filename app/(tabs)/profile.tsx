@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import {
   View,
   Text,
@@ -14,9 +14,12 @@ import {
   Animated,
 } from 'react-native';
 import { SafeScreen } from '../../components/ui/SafeScreen';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
-import { useRouter } from 'expo-router';
+import { useRouter, useFocusEffect } from 'expo-router';
+import { SystemToast } from '../../components/ui/SystemToast';
+import { useToastStore } from '../../stores/toastStore';
 import {
   useUserStore,
   DEFAULT_STATS,
@@ -63,6 +66,8 @@ const EQUIPMENT_MAP: Record<string, string> = {
 };
 
 export default function ProfileScreen() {
+  const insets = useSafeAreaInsets();
+  const { showSystemToast } = useToastStore();
   const { user, updateProfile } = useUserStore();
   const [showEditProfileModal, setShowEditProfileModal] = useState(false);
   const [showHunterCardModal, setShowHunterCardModal] = useState(false);
@@ -88,13 +93,24 @@ export default function ProfileScreen() {
   // Selector Táctico del Cazador (2 vistas claras: Atributos RPG | Cuerpo & Sombras)
   const [hunterViewTab, setHunterViewTab] = useState<'rpg' | 'biometrics'>('rpg');
   const [showWeightModal, setShowWeightModal] = useState(false);
-  const { weightLogs, loadProgress, isWeeklyCheckinDue } = useProgressStore();
+  const { weightLogs, loadProgress, isWeeklyCheckinDue, logWeight } = useProgressStore();
 
   useEffect(() => {
     if (user?.uid) {
       loadProgress(user.uid);
     }
   }, [user?.uid, loadProgress]);
+
+  useFocusEffect(
+    useCallback(() => {
+      initEnergy();
+      if (user?.uid) {
+        loadProgress(user.uid);
+        initBossStore(user.uid);
+        initShadowArmy(user.uid);
+      }
+    }, [initEnergy, loadProgress, initBossStore, initShadowArmy, user?.uid])
+  );
 
   const currentWeight = user?.weight || (weightLogs[0]?.weight ?? 70);
   const initialWeight = weightLogs[weightLogs.length - 1]?.weight ?? currentWeight;
@@ -212,7 +228,7 @@ export default function ProfileScreen() {
   const handleSaveProfile = async () => {
     const trimmed = editName.trim();
     if (!trimmed) {
-      Alert.alert('Nombre inválido', 'Por favor ingresa un nombre de Cazador válido.');
+      showSystemToast({ title: 'Nombre inválido', subtitle: 'Por favor ingresa un nombre de Cazador válido.', tone: 'gold' });
       return;
     }
 
@@ -223,10 +239,10 @@ export default function ProfileScreen() {
         avatar: editAvatar,
       });
       setShowEditProfileModal(false);
-      Alert.alert('Perfil Actualizado ⚡', 'Tu nuevo nombre y foto de avatar se han sincronizado con CORTEX.');
+      showSystemToast({ title: 'Perfil Actualizado', subtitle: 'Tu nuevo nombre y foto de avatar se han sincronizado con CORTEX.', tone: 'emerald' });
     } catch (err) {
-      console.error('Error actualizando perfil:', err);
-      Alert.alert('Error', 'No se pudieron guardar los cambios de tu perfil.');
+      console.warn('Error actualizando perfil:', err);
+      showSystemToast({ title: 'Error al guardar', subtitle: 'No se pudieron guardar los cambios de tu perfil.', tone: 'danger' });
     } finally {
       setIsSavingProfile(false);
     }
@@ -239,19 +255,7 @@ export default function ProfileScreen() {
 
   const xpInfo = getXPForNextLevel(user.totalXP);
 
-  // Aura de Cazador (Solo Leveling Ranks)
-  const rankAuraColor =
-    rank.key === 'S' || rank.key === 'SS' || rank.key === 'SSS'
-      ? '#EF4444' // Carmesí Monarca
-      : rank.key === 'A'
-      ? '#F59E0B' // Oro Solar
-      : rank.key === 'B'
-      ? '#8B5CF6' // Violeta
-      : rank.key === 'C'
-      ? '#3B82F6' // Azul Zafiro
-      : rank.key === 'D'
-      ? '#10B981' // Verde Esmeralda
-      : '#64748B'; // Gris E-Rank
+  const rankAuraColor = rank.color || Colors.text.muted;
 
   const auraPulse = pulseAnim.interpolate({
     inputRange: [0, 1],
@@ -293,10 +297,10 @@ export default function ProfileScreen() {
                 Haptics.light();
                 setShowHunterCardModal(true);
               }}
-              accessibilityLabel="Ficha QR del Cazador"
+              accessibilityLabel="Credencial del Cazador"
               activeOpacity={0.8}
             >
-              <Ionicons name="qr-code-outline" size={18} color={Colors.brand.primary} />
+              <Ionicons name="id-card-outline" size={18} color={Colors.brand.primary} />
             </TouchableOpacity>
             <TouchableOpacity
               style={styles.headerIconBtn}
@@ -351,11 +355,11 @@ export default function ProfileScreen() {
               <View style={styles.heroXpHeaderRow}>
                 <Text style={styles.heroXpLabel}>PROGRESO NIVEL {user.level}</Text>
                 <Text style={styles.heroXpValue}>
-                  {xpInfo.current} / {xpInfo.required} XP ({Math.round(xpInfo.progress)}%)
+                  {xpInfo.current} / {xpInfo.required} XP ({Math.min(100, Math.max(0, Math.round(xpInfo.progress * 100)))}%)
                 </Text>
               </View>
               <View style={styles.heroXpTrack}>
-                <View style={[styles.heroXpFill, { width: `${Math.min(100, xpInfo.progress)}%` }]} />
+                <View style={[styles.heroXpFill, { width: `${Math.min(100, Math.max(0, Math.round(xpInfo.progress * 100)))}%` }]} />
               </View>
             </View>
           )}
@@ -610,11 +614,11 @@ export default function ProfileScreen() {
                 <View style={styles.vitalLabelRow}>
                   <Text style={styles.vitalNameEXP}>EXP (Nivel {user.level})</Text>
                   <Text style={styles.vitalValueEXP}>
-                    {xpInfo.current} / {xpInfo.required} XP ({Math.round(xpInfo.progress)}%)
+                    {xpInfo.current} / {xpInfo.required} XP ({Math.min(100, Math.max(0, Math.round(xpInfo.progress * 100)))}%)
                   </Text>
                 </View>
                 <View style={styles.vitalTrack}>
-                  <View style={[styles.vitalFillEXP, { width: `${xpInfo.progress}%` }]} />
+                  <View style={[styles.vitalFillEXP, { width: `${Math.min(100, Math.max(0, Math.round(xpInfo.progress * 100)))}%` }]} />
                 </View>
               </View>
             )}
@@ -901,7 +905,7 @@ export default function ProfileScreen() {
                   {weightLogs.slice(0, 5).map((log, index) => (
                     <View key={log.id || index} style={styles.historyRow}>
                       <View style={styles.historyDateBox}>
-                        <Ionicons name="calendar-outline" size={13} color="#64748B" />
+                        <Ionicons name="calendar-outline" size={13} color={Colors.text.muted} />
                         <Text style={styles.historyDateText}>
                           {log.dateLabel || new Date(log.date).toLocaleDateString('es-ES', { day: '2-digit', month: 'short' })}
                         </Text>
@@ -1030,11 +1034,12 @@ export default function ProfileScreen() {
         onRequestClose={() => setShowBiometricsModal(false)}
       >
         <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
           style={{ flex: 1 }}
         >
           <View style={styles.modalOverlay}>
-            <View style={styles.modalBox}>
+            <SystemToast inModal modalActive={showBiometricsModal} />
+            <View style={[styles.modalBox, { paddingBottom: Math.max(20, insets.bottom) }]}>
               <View style={styles.modalHeader}>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.modalTitle}>Calibración Biométrica</Text>
@@ -1045,6 +1050,7 @@ export default function ProfileScreen() {
                 <TouchableOpacity
                   onPress={() => setShowBiometricsModal(false)}
                   style={styles.modalCloseBtn}
+                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                 >
                   <Ionicons name="close" size={20} color={Colors.text.primary} />
                 </TouchableOpacity>
@@ -1082,30 +1088,36 @@ export default function ProfileScreen() {
                   disabled={isSavingBio}
                   onPress={async () => {
                     const w = parseFloat(editWeight.replace(',', '.'));
-                    const h = parseFloat(editHeight.replace(',', '.'));
+                    const rawH = parseFloat(editHeight.replace(',', '.'));
+                    const h = rawH > 0 && rawH < 3 ? Math.round(rawH * 100) : rawH;
                     if (isNaN(w) || w <= 30 || w >= 300) {
-                      Alert.alert('Valor inválido', 'Introduce un peso válido entre 30 y 300 kg.');
+                      showSystemToast({ title: 'Peso inválido', subtitle: 'Introduce un peso válido entre 30 y 300 kg.', tone: 'gold' });
                       return;
                     }
                     if (isNaN(h) || h <= 100 || h >= 250) {
-                      Alert.alert('Valor inválido', 'Introduce una estatura válida entre 100 y 250 cm.');
+                      showSystemToast({ title: 'Estatura inválida', subtitle: 'Introduce una estatura válida entre 100 y 250 cm.', tone: 'gold' });
                       return;
                     }
                     setIsSavingBio(true);
                     Haptics.medium();
-                    const newBmi = getUserBMI(w, h);
-                    const autoKnee = newBmi >= 27.5 || w >= 90;
-                    await updateProfile({
-                      weight: w,
-                      height: h,
-                      kneeFriendly: user?.kneeFriendly !== undefined ? user.kneeFriendly : autoKnee,
-                    });
-                    setIsSavingBio(false);
-                    setShowBiometricsModal(false);
-                    Alert.alert(
-                      'Biometría Actualizada',
-                      `Datos guardados: ${w} kg, ${h} cm (IMC: ${newBmi}). CORTEX ha adaptado tus directivas.`
-                    );
+                    try {
+                      const newBmi = getUserBMI(w, h);
+                      const autoKnee = newBmi >= 27.5 || w >= 90;
+                      await updateProfile({
+                        weight: w,
+                        height: h,
+                        kneeFriendly: user?.kneeFriendly !== undefined ? user.kneeFriendly : autoKnee,
+                      });
+                      await logWeight(w, user.uid);
+                      setShowBiometricsModal(false);
+                      showSystemToast({
+                        title: 'Biometría Actualizada',
+                        subtitle: `Datos guardados: ${w} kg, ${h} cm (IMC: ${newBmi}).`,
+                        tone: 'emerald',
+                      });
+                    } finally {
+                      setIsSavingBio(false);
+                    }
                   }}
                   activeOpacity={0.85}
                 >
@@ -1127,11 +1139,12 @@ export default function ProfileScreen() {
         onRequestClose={() => setShowEditProfileModal(false)}
       >
         <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
           style={{ flex: 1 }}
         >
           <View style={styles.modalOverlay}>
-            <View style={styles.editProfileBox}>
+            <SystemToast inModal modalActive={showEditProfileModal} />
+            <View style={[styles.editProfileBox, { paddingBottom: Math.max(20, insets.bottom) }]}>
               <View style={styles.modalHeader}>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.modalTitle}>Editar Perfil de Cazador</Text>
@@ -1205,7 +1218,7 @@ export default function ProfileScreen() {
                         activeOpacity={0.8}
                       >
                         <Text style={styles.presetChipEmoji}>{p.emoji}</Text>
-                        <Text style={[styles.presetChipLabel, isSelected && { color: p.color, fontWeight: 'bold' }]}>
+                        <Text style={[styles.presetChipLabel, isSelected && { color: p.color, fontFamily: Fonts.bold }]}>
                           {p.label}
                         </Text>
                       </TouchableOpacity>
@@ -1264,7 +1277,7 @@ export default function ProfileScreen() {
       <BossTowerModal
         visible={showBossTowerModal}
         onClose={() => setShowBossTowerModal(false)}
-        onNavigateToWorkouts={() => router.push('/workouts')}
+        onNavigateToWorkouts={() => router.push({ pathname: '/(tabs)/workouts', params: { tab: 'boss' } })}
       />
 
       {/* Modal del Ejército de Sombras */}
@@ -2280,7 +2293,7 @@ const styles = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center',
     marginBottom: Spacing.xs,
   },
-  avatarText: { color: Colors.text.primary, fontSize: Fonts.sizes['3xl'], fontFamily: Fonts.bold },
+  avatarText: { color: Colors.text.inverse, fontSize: Fonts.sizes['3xl'], fontFamily: Fonts.bold },
   email: { color: Colors.text.secondary, fontSize: Fonts.sizes.sm },
   sectionTitle: { color: Colors.text.primary, fontSize: Fonts.sizes.base, fontFamily: Fonts.bold, marginBottom: Spacing.sm },
   tagsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
@@ -2451,7 +2464,7 @@ const styles = StyleSheet.create({
   signOutText: { color: Colors.brand.danger, fontFamily: Fonts.bold },
   // Protocolo Renacer
   rebirthCard: {
-    backgroundColor: '#180E0E',
+    backgroundColor: 'rgba(239, 68, 68, 0.08)',
     borderWidth: 1,
     borderColor: 'rgba(239, 68, 68, 0.35)',
     borderRadius: Radius.xl,

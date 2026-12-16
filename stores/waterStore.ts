@@ -2,13 +2,11 @@ import { create } from 'zustand';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useUserStore } from './userStore';
 import { Haptics } from '../services/haptics';
+import { getLocalDateKey, safeParseJson } from '../services/dateUtils';
 
 export const TARGET_WATER_CUPS = 8;
 export const ML_PER_CUP = 250;
 
-/**
- * Calcula la meta de hidratación clínica (35 ml / kg)
- */
 export function getClinicalWaterTargetMl(weight?: number): number {
   const w = Math.max(weight || 70, 40);
   return Math.max(Math.round((w * 35) / 250) * 250, 1750);
@@ -18,6 +16,8 @@ export function getClinicalWaterTargetCups(weight?: number): number {
   return Math.max(Math.round(getClinicalWaterTargetMl(weight) / ML_PER_CUP), 7);
 }
 
+export const getTodayDateKey = (): string => getLocalDateKey();
+
 interface WaterStore {
   cupsDrank: number;
   currentMl: number;
@@ -25,9 +25,9 @@ interface WaterStore {
   completedToday: boolean;
   bonusClaimed: boolean;
   lastDrinkTimestamp: number | null;
+  loadedDateKey: string;
   isLoaded: boolean;
 
-  // Acciones
   loadTodayWater: (uid: string) => Promise<void>;
   drinkCup: (uid: string) => Promise<{ isFull: boolean }>;
   drinkCups: (uid: string, cupsCount: number) => Promise<{ isFull: boolean }>;
@@ -36,11 +36,6 @@ interface WaterStore {
   isWaterFullToday: () => boolean;
 }
 
-export const getTodayDateKey = (): string => {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-};
-
 export const useWaterStore = create<WaterStore>((set, get) => ({
   cupsDrank: 0,
   currentMl: 0,
@@ -48,20 +43,26 @@ export const useWaterStore = create<WaterStore>((set, get) => ({
   completedToday: false,
   bonusClaimed: false,
   lastDrinkTimestamp: null,
+  loadedDateKey: '',
   isLoaded: false,
 
   loadTodayWater: async (uid: string) => {
     try {
-      const todayKey = getTodayDateKey();
+      const todayKey = getLocalDateKey();
       const storageKey = `@fitrise_water_${todayKey}_${uid}`;
       const userWeight = useUserStore.getState().user?.weight;
       const targetCups = getClinicalWaterTargetCups(userWeight);
       const targetMl = targetCups * ML_PER_CUP;
 
       const raw = await AsyncStorage.getItem(storageKey);
-      if (raw) {
-        const data = JSON.parse(raw);
-        const count = data.cupsDrank || 0;
+      const data = safeParseJson<{ cupsDrank?: number; bonusClaimed?: boolean; lastDrinkTimestamp?: number } | null>(
+        raw,
+        null,
+        (v): v is Record<string, any> => typeof v === 'object' && v !== null
+      );
+
+      if (data) {
+        const count = Number.isFinite(Number(data.cupsDrank)) ? Math.max(0, Number(data.cupsDrank)) : 0;
         set({
           cupsDrank: count,
           currentMl: count * ML_PER_CUP,
@@ -69,6 +70,7 @@ export const useWaterStore = create<WaterStore>((set, get) => ({
           completedToday: count >= targetCups,
           bonusClaimed: !!data.bonusClaimed,
           lastDrinkTimestamp: data.lastDrinkTimestamp || null,
+          loadedDateKey: todayKey,
           isLoaded: true,
         });
       } else {
@@ -79,6 +81,7 @@ export const useWaterStore = create<WaterStore>((set, get) => ({
           completedToday: false,
           bonusClaimed: false,
           lastDrinkTimestamp: null,
+          loadedDateKey: todayKey,
           isLoaded: true,
         });
       }
@@ -89,61 +92,15 @@ export const useWaterStore = create<WaterStore>((set, get) => ({
   },
 
   drinkCup: async (uid: string) => {
-    const { cupsDrank, targetMl, bonusClaimed } = get();
-    const targetCups = Math.max(Math.round(targetMl / ML_PER_CUP), 7);
-    if (cupsDrank >= targetCups) {
-      return { isFull: true };
-    }
-
-    const newCount = cupsDrank + 1;
-    const isNowFull = newCount >= targetCups;
-    const nowTimestamp = Date.now();
-    let shouldClaimBonus = false;
-
-    if (isNowFull && !bonusClaimed) {
-      shouldClaimBonus = true;
-    }
-
-    set({
-      cupsDrank: newCount,
-      currentMl: newCount * ML_PER_CUP,
-      targetMl,
-      completedToday: isNowFull,
-      bonusClaimed: bonusClaimed || shouldClaimBonus,
-      lastDrinkTimestamp: nowTimestamp,
-    });
-
-    // Otorgar +10 XP de Vitalidad por cada vaso
-    await useUserStore.getState().addXP(10, 'vitality');
-
-    if (shouldClaimBonus) {
-      // Bono de +50 XP al completar la meta de 8 vasos (2L)
-      await useUserStore.getState().addXP(50, 'vitality');
-      Haptics.success();
-    } else {
-      Haptics.light();
-    }
-
-    // Persistir estado del día
-    try {
-      const todayKey = getTodayDateKey();
-      const storageKey = `@fitrise_water_${todayKey}_${uid}`;
-      await AsyncStorage.setItem(
-        storageKey,
-        JSON.stringify({
-          cupsDrank: newCount,
-          bonusClaimed: bonusClaimed || shouldClaimBonus,
-          lastDrinkTimestamp: nowTimestamp,
-        })
-      );
-    } catch (e) {
-      console.warn('Error persisting water intake:', e);
-    }
-
-    return { isFull: isNowFull };
+    return get().drinkCups(uid, 1);
   },
 
   drinkCups: async (uid: string, cupsCount: number) => {
+    const todayKey = getLocalDateKey();
+    if (get().loadedDateKey && get().loadedDateKey !== todayKey) {
+      await get().loadTodayWater(uid);
+    }
+
     const { cupsDrank, targetMl, bonusClaimed } = get();
     const targetCups = Math.max(Math.round(targetMl / ML_PER_CUP), 7);
     if (cupsDrank >= targetCups) {
@@ -152,26 +109,25 @@ export const useWaterStore = create<WaterStore>((set, get) => ({
 
     const addition = Math.max(cupsCount, 1);
     const newCount = Math.min(cupsDrank + addition, targetCups);
+    const actualAdded = newCount - cupsDrank;
+    if (actualAdded <= 0) return { isFull: true };
+
     const isNowFull = newCount >= targetCups;
     const nowTimestamp = Date.now();
-    let shouldClaimBonus = false;
-
-    if (isNowFull && !bonusClaimed) {
-      shouldClaimBonus = true;
-    }
+    const shouldClaimBonus = isNowFull && !bonusClaimed;
+    const nextBonusClaimed = bonusClaimed || shouldClaimBonus;
 
     set({
       cupsDrank: newCount,
       currentMl: newCount * ML_PER_CUP,
       targetMl,
       completedToday: isNowFull,
-      bonusClaimed: bonusClaimed || shouldClaimBonus,
+      bonusClaimed: nextBonusClaimed,
       lastDrinkTimestamp: nowTimestamp,
+      loadedDateKey: todayKey,
     });
 
-    const xpEarned = (newCount - cupsDrank) * 10;
-    await useUserStore.getState().addXP(xpEarned, 'vitality');
-
+    await useUserStore.getState().addXP(actualAdded * 10, 'vitality');
     if (shouldClaimBonus) {
       await useUserStore.getState().addXP(50, 'vitality');
       Haptics.success();
@@ -180,13 +136,11 @@ export const useWaterStore = create<WaterStore>((set, get) => ({
     }
 
     try {
-      const todayKey = getTodayDateKey();
-      const storageKey = `@fitrise_water_${todayKey}_${uid}`;
       await AsyncStorage.setItem(
-        storageKey,
+        `@fitrise_water_${todayKey}_${uid}`,
         JSON.stringify({
           cupsDrank: newCount,
-          bonusClaimed: bonusClaimed || shouldClaimBonus,
+          bonusClaimed: nextBonusClaimed,
           lastDrinkTimestamp: nowTimestamp,
         })
       );
@@ -198,45 +152,56 @@ export const useWaterStore = create<WaterStore>((set, get) => ({
   },
 
   undoCup: async (uid: string) => {
-    const { cupsDrank, bonusClaimed } = get();
+    const todayKey = getLocalDateKey();
+    if (get().loadedDateKey && get().loadedDateKey !== todayKey) {
+      await get().loadTodayWater(uid);
+    }
+
+    const { cupsDrank, targetMl, bonusClaimed } = get();
     if (cupsDrank <= 0) return;
 
+    const targetCups = Math.max(Math.round(targetMl / ML_PER_CUP), 7);
     const newCount = cupsDrank - 1;
+    const isStillFull = newCount >= targetCups;
+    const lostBonus = bonusClaimed && !isStillFull;
+    const nextBonusClaimed = bonusClaimed && !lostBonus;
+
     set({
       cupsDrank: newCount,
       currentMl: newCount * ML_PER_CUP,
-      targetMl: TARGET_WATER_CUPS * ML_PER_CUP,
-      completedToday: newCount >= TARGET_WATER_CUPS,
+      targetMl,
+      completedToday: isStillFull,
+      bonusClaimed: nextBonusClaimed,
+      loadedDateKey: todayKey,
     });
     Haptics.light();
 
+    // Revertir exactamente la XP otorgada por el vaso (y el bono si cayó bajo la meta)
+    await useUserStore.getState().addXP(lostBonus ? -60 : -10, 'vitality', true, lostBonus ? 2 : 1);
+
     try {
-      const todayKey = getTodayDateKey();
-      const storageKey = `@fitrise_water_${todayKey}_${uid}`;
       await AsyncStorage.setItem(
-        storageKey,
+        `@fitrise_water_${todayKey}_${uid}`,
         JSON.stringify({
           cupsDrank: newCount,
-          bonusClaimed: newCount >= TARGET_WATER_CUPS ? bonusClaimed : false,
-          lastDrinkTimestamp: Date.now(),
+          bonusClaimed: nextBonusClaimed,
+          lastDrinkTimestamp: get().lastDrinkTimestamp,
         })
       );
-    } catch (e) {
-      console.warn('Error updating water after undo:', e);
-    }
+    } catch {}
   },
 
   resetWater: () => {
     set({
       cupsDrank: 0,
+      currentMl: 0,
       completedToday: false,
       bonusClaimed: false,
       lastDrinkTimestamp: null,
+      loadedDateKey: '',
       isLoaded: false,
     });
   },
 
-  isWaterFullToday: () => {
-    return get().completedToday;
-  },
+  isWaterFullToday: () => get().completedToday,
 }));

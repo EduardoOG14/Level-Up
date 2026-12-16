@@ -1,26 +1,28 @@
 import { create } from 'zustand';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useUserStore } from './userStore';
+import { getLocalDateKey, safeParseJson } from '../services/dateUtils';
 
 export interface WeightLog {
   id: string;
   date: string; // ISO string
   dateLabel: string;
   weight: number;
-  change?: number; // relative to previous log
+  change?: number;
 }
 
 export interface CircuitLog {
   id: string;
   date: string; // ISO string
+  dateKey?: string; // local YYYY-MM-DD
   title: string;
-  type: 'plan' | 'dungeon';
+  type: 'plan' | 'dungeon' | 'quest';
   xpReward: number;
 }
 
 export interface WeekDayStatus {
-  dayName: string; // 'Lun', 'Mar', etc.
-  dateKey: string; // 'YYYY-MM-DD'
+  dayName: string;
+  dateKey: string;
   completed: boolean;
   isToday: boolean;
 }
@@ -28,14 +30,13 @@ export interface WeekDayStatus {
 interface ProgressStore {
   weightLogs: WeightLog[];
   circuitLogs: CircuitLog[];
-  completedQuestDays: string[]; // ['YYYY-MM-DD', ...]
+  completedQuestDays: string[];
   lastCheckinTimestamp: number | null;
   isLoaded: boolean;
 
-  // Acciones
   loadProgress: (uid: string) => Promise<void>;
   logWeight: (weight: number, uid: string) => Promise<{ change: number; isFirst: boolean }>;
-  logCircuit: (title: string, type: 'plan' | 'dungeon', xpReward: number, uid: string) => Promise<void>;
+  logCircuit: (title: string, type: 'plan' | 'dungeon' | 'quest', xpReward: number, uid: string) => Promise<void>;
   recordDailyQuestsCompleted: (uid: string) => Promise<void>;
   isWeeklyCheckinDue: () => boolean;
   getWeeklyCircuitsCount: () => number;
@@ -45,17 +46,38 @@ interface ProgressStore {
 }
 
 export function getTodayKey(): string {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  return getLocalDateKey();
 }
 
 export function getStartOfWeekTimestamp(): number {
   const now = new Date();
-  const day = now.getDay(); // 0 es Domingo, 1 es Lunes...
-  const diff = now.getDate() - day + (day === 0 ? -6 : 1); // Ajustar a Lunes
+  const day = now.getDay();
+  const diff = now.getDate() - day + (day === 0 ? -6 : 1);
   const monday = new Date(now.getFullYear(), now.getMonth(), diff);
   monday.setHours(0, 0, 0, 0);
   return monday.getTime();
+}
+
+let progressWriteQueue: Promise<unknown> = Promise.resolve();
+function enqueueProgressPersist(uid: string, getState: () => ProgressStore): Promise<void> {
+  const next = progressWriteQueue.then(async () => {
+    try {
+      const current = getState();
+      await AsyncStorage.setItem(
+        `@fitrise_progress_${uid}`,
+        JSON.stringify({
+          weightLogs: current.weightLogs,
+          circuitLogs: current.circuitLogs,
+          completedQuestDays: current.completedQuestDays,
+          lastCheckinTimestamp: current.lastCheckinTimestamp,
+        })
+      );
+    } catch (err) {
+      console.warn('Error persisting progress data:', err);
+    }
+  });
+  progressWriteQueue = next.catch(() => {});
+  return next;
 }
 
 export const useProgressStore = create<ProgressStore>((set, get) => ({
@@ -69,17 +91,20 @@ export const useProgressStore = create<ProgressStore>((set, get) => ({
     try {
       const storageKey = `@fitrise_progress_${uid}`;
       const raw = await AsyncStorage.getItem(storageKey);
-      if (raw) {
-        const data = JSON.parse(raw);
+      const data = safeParseJson<Record<string, any> | null>(
+        raw,
+        null,
+        (val): val is Record<string, any> => typeof val === 'object' && val !== null
+      );
+      if (data) {
         set({
-          weightLogs: data.weightLogs || [],
-          circuitLogs: data.circuitLogs || [],
-          completedQuestDays: data.completedQuestDays || [],
-          lastCheckinTimestamp: data.lastCheckinTimestamp || null,
+          weightLogs: Array.isArray(data.weightLogs) ? data.weightLogs : [],
+          circuitLogs: Array.isArray(data.circuitLogs) ? data.circuitLogs : [],
+          completedQuestDays: Array.isArray(data.completedQuestDays) ? data.completedQuestDays : [],
+          lastCheckinTimestamp: typeof data.lastCheckinTimestamp === 'number' ? data.lastCheckinTimestamp : null,
           isLoaded: true,
         });
       } else {
-        // Inicializar con el peso actual del perfil si existe
         const user = useUserStore.getState().user;
         const initialLogs: WeightLog[] = user?.weight
           ? [
@@ -108,109 +133,71 @@ export const useProgressStore = create<ProgressStore>((set, get) => ({
   },
 
   logWeight: async (newWeight: number, uid: string) => {
-    const { weightLogs } = get();
     const now = new Date();
     const dateLabel = now.toLocaleDateString('es-ES', { day: '2-digit', month: 'short' });
-
-    const prevWeight = weightLogs.length > 0 ? weightLogs[0].weight : newWeight;
-    const change = Number((newWeight - prevWeight).toFixed(1));
-    const isFirst = weightLogs.length === 0;
-
-    const newLog: WeightLog = {
-      id: `w_${Date.now()}`,
-      date: now.toISOString(),
-      dateLabel,
-      weight: newWeight,
-      change,
-    };
-
-    const updatedLogs = [newLog, ...weightLogs];
     const nowTimestamp = now.getTime();
 
-    set({
-      weightLogs: updatedLogs,
-      lastCheckinTimestamp: nowTimestamp,
+    let change = 0;
+    let isFirst = false;
+
+    set((state) => {
+      const currentLogs = state.weightLogs;
+      const prevWeight = currentLogs.length > 0 ? currentLogs[0].weight : newWeight;
+      change = Number((newWeight - prevWeight).toFixed(1));
+      isFirst = currentLogs.length === 0;
+
+      const newLog: WeightLog = {
+        id: `w_${nowTimestamp}_${Math.random().toString(36).slice(2, 6)}`,
+        date: now.toISOString(),
+        dateLabel,
+        weight: newWeight,
+        change,
+      };
+      return {
+        weightLogs: [newLog, ...currentLogs],
+        lastCheckinTimestamp: nowTimestamp,
+      };
     });
 
-    // Actualizar también en el perfil del usuario
     await useUserStore.getState().updateProfile({ weight: newWeight });
-    // Bono por calibración semanal de peso (+50 XP) solo si es una calibración posterior
-    if (!isFirst && weightLogs.length > 0) {
+    if (!isFirst) {
       await useUserStore.getState().addXP(50, 'discipline');
     }
 
-    // Persistir en AsyncStorage
-    try {
-      const storageKey = `@fitrise_progress_${uid}`;
-      const current = get();
-      await AsyncStorage.setItem(
-        storageKey,
-        JSON.stringify({
-          weightLogs: updatedLogs,
-          circuitLogs: current.circuitLogs,
-          completedQuestDays: current.completedQuestDays,
-          lastCheckinTimestamp: nowTimestamp,
-        })
-      );
-    } catch (err) {
-      console.warn('Error persisting weight log:', err);
-    }
-
+    await enqueueProgressPersist(uid, get);
     return { change, isFirst };
   },
 
-  logCircuit: async (title: string, type: 'plan' | 'dungeon', xpReward: number, uid: string) => {
-    const { circuitLogs } = get();
+  logCircuit: async (title: string, type: 'plan' | 'dungeon' | 'quest', xpReward: number, uid: string) => {
+    const now = new Date();
     const newCircuit: CircuitLog = {
-      id: `c_${Date.now()}`,
-      date: new Date().toISOString(),
+      id: `c_${now.getTime()}_${Math.random().toString(36).slice(2, 6)}`,
+      date: now.toISOString(),
+      dateKey: getLocalDateKey(now),
       title,
       type,
       xpReward,
     };
 
-    const updated = [newCircuit, ...circuitLogs];
-    set({ circuitLogs: updated });
+    set((state) => ({
+      circuitLogs: [newCircuit, ...state.circuitLogs],
+    }));
 
-    try {
-      const storageKey = `@fitrise_progress_${uid}`;
-      const current = get();
-      await AsyncStorage.setItem(
-        storageKey,
-        JSON.stringify({
-          weightLogs: current.weightLogs,
-          circuitLogs: updated,
-          completedQuestDays: current.completedQuestDays,
-          lastCheckinTimestamp: current.lastCheckinTimestamp,
-        })
-      );
-    } catch (err) {
-      console.warn('Error persisting circuit log:', err);
-    }
+    await enqueueProgressPersist(uid, get);
   },
 
   recordDailyQuestsCompleted: async (uid: string) => {
-    const { completedQuestDays } = get();
-    const today = getTodayKey();
-    if (completedQuestDays.includes(today)) return;
+    const today = getLocalDateKey();
+    let changed = false;
 
-    const updated = [...completedQuestDays, today];
-    set({ completedQuestDays: updated });
+    set((state) => {
+      if (state.completedQuestDays.includes(today)) return state;
+      changed = true;
+      return { completedQuestDays: [...state.completedQuestDays, today] };
+    });
 
-    try {
-      const storageKey = `@fitrise_progress_${uid}`;
-      const current = get();
-      await AsyncStorage.setItem(
-        storageKey,
-        JSON.stringify({
-          weightLogs: current.weightLogs,
-          circuitLogs: current.circuitLogs,
-          completedQuestDays: updated,
-          lastCheckinTimestamp: current.lastCheckinTimestamp,
-        })
-      );
-    } catch (err) {
-      console.warn('Error persisting daily quest day:', err);
+    if (changed) {
+      await enqueueProgressPersist(uid, get);
     }
   },
 
@@ -224,11 +211,10 @@ export const useProgressStore = create<ProgressStore>((set, get) => ({
   getWeeklyCircuitsCount: () => {
     const { circuitLogs } = get();
     const mondayTs = getStartOfWeekTimestamp();
-    return circuitLogs.filter((c) => new Date(c.date).getTime() >= mondayTs).length;
+    return circuitLogs.filter((c) => c.type !== 'quest' && new Date(c.date).getTime() >= mondayTs).length;
   },
 
   getWeeklyQuestDaysCount: () => {
-    const { completedQuestDays } = get();
     const breakdown = get().getWeeklyDaysBreakdown();
     return breakdown.filter((b) => b.completed).length;
   },
@@ -240,11 +226,11 @@ export const useProgressStore = create<ProgressStore>((set, get) => ({
     const diffToMonday = now.getDate() - day + (day === 0 ? -6 : 1);
 
     const dayLabels = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
-    const todayKey = getTodayKey();
+    const todayKey = getLocalDateKey(now);
 
     return dayLabels.map((dayName, index) => {
       const d = new Date(now.getFullYear(), now.getMonth(), diffToMonday + index);
-      const dateKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const dateKey = getLocalDateKey(d);
       return {
         dayName,
         dateKey,

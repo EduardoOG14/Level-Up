@@ -108,6 +108,7 @@ export function StreakStatusCard({
         <TouchableOpacity
           style={[styles.checkItem, isRoutineCompleted && styles.checkItemDone]}
           onPress={onPressRoutine}
+          disabled={isRoutineCompleted}
           activeOpacity={0.75}
         >
           <View style={[styles.checkBox, isRoutineCompleted && styles.checkBoxDone]}>

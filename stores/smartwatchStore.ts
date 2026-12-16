@@ -33,6 +33,7 @@ export interface SmartwatchState {
   dismissCongratulationModal: () => void;
   playCongratulationVoice: (id: string) => Promise<void>;
   toggleAutoSync: () => Promise<void>;
+  resetSmartwatch: () => Promise<void>;
 }
 
 const DEFAULT_BRAND: SmartwatchBrand = 'samsung';
@@ -144,6 +145,13 @@ export const useSmartwatchStore = create<SmartwatchState>((set, get) => ({
 
     // Simula una breve latencia de protocolo BLE / HealthKit de 800ms
     await new Promise((resolve) => setTimeout(resolve, 800));
+
+    // Verificar que el usuario no haya desconectado el reloj durante los 800ms de espera
+    const latest = get();
+    if (!latest.isConnected || !latest.brand) {
+      set({ isSyncing: false });
+      return;
+    }
 
     const now = new Date();
     const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
@@ -291,5 +299,9 @@ export const useSmartwatchStore = create<SmartwatchState>((set, get) => ({
     } catch (e) {
       console.warn('Error guardando autoSync:', e);
     }
+  },
+
+  resetSmartwatch: async () => {
+    await get().disconnectSmartwatch();
   },
 }));

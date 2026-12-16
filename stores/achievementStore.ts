@@ -1,8 +1,9 @@
 import { create } from 'zustand';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { ACHIEVEMENTS_LIST, type Achievement } from '../constants/achievements';
+import { ACHIEVEMENTS_LIST } from '../constants/achievements';
 import { useUserStore, type UserProfile } from './userStore';
 import { Haptics } from '../services/haptics';
+import { safeParseJson } from '../services/dateUtils';
 
 interface AchievementStore {
   unlockedIds: string[];
@@ -32,12 +33,8 @@ export const useAchievementStore = create<AchievementStore>((set, get) => ({
     try {
       const storageKey = `@fitrise_achievements_${uid}`;
       const raw = await AsyncStorage.getItem(storageKey);
-      if (raw) {
-        const ids = JSON.parse(raw);
-        set({ unlockedIds: Array.isArray(ids) ? ids : [], isLoaded: true });
-      } else {
-        set({ unlockedIds: [], isLoaded: true });
-      }
+      const ids = safeParseJson<string[]>(raw, [], Array.isArray);
+      set({ unlockedIds: ids, isLoaded: true });
     } catch (e) {
       console.warn('Error loading achievements:', e);
       set({ isLoaded: true });
@@ -72,7 +69,9 @@ export const useAchievementStore = create<AchievementStore>((set, get) => ({
   },
 
   checkAutomaticAchievements: async (uid: string, user: UserProfile, extra = {}) => {
-    const { unlockedIds } = get();
+    if (!get().isLoaded) {
+      await get().loadAchievements(uid);
+    }
     const newUnlocked: string[] = [];
 
     const toCheck: { id: string; condition: boolean }[] = [
@@ -142,9 +141,11 @@ export const useAchievementStore = create<AchievementStore>((set, get) => ({
     ];
 
     for (const item of toCheck) {
-      if (item.condition && !unlockedIds.includes(item.id)) {
-        await get().unlockAchievement(item.id, uid);
-        newUnlocked.push(item.id);
+      if (item.condition && !get().unlockedIds.includes(item.id)) {
+        const unlocked = await get().unlockAchievement(item.id, uid);
+        if (unlocked) {
+          newUnlocked.push(item.id);
+        }
       }
     }
 
@@ -157,7 +158,7 @@ export const useAchievementStore = create<AchievementStore>((set, get) => ({
   },
 
   resetAchievements: async (uid?: string) => {
-    set({ unlockedIds: [], lastUnlockedId: null });
+    set({ unlockedIds: [], lastUnlockedId: null, isLoaded: false });
     if (uid) {
       try {
         await AsyncStorage.removeItem(`@fitrise_achievements_${uid}`);

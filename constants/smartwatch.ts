@@ -71,9 +71,9 @@ export const SMARTWATCH_BRANDS: Record<SmartwatchBrand, SmartwatchBrandConfig> =
   xiaomi: {
     id: 'xiaomi',
     name: 'Xiaomi',
-    accentColor: '#FF6900',
-    glowColor: 'rgba(255, 105, 0, 0.4)',
-    secondaryColor: '#FDBA74',
+    accentColor: '#F59E0B',
+    glowColor: 'rgba(245, 158, 11, 0.4)',
+    secondaryColor: '#FDE68A',
     icon: 'flash',
     badge: 'MI FITNESS // ZEPP LINK',
     protocolName: 'Xiaomi Mi Fitness & Zepp Life Ecosystem',

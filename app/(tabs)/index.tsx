@@ -7,15 +7,19 @@ import {
   TouchableOpacity,
   RefreshControl,
   ActivityIndicator,
-  Alert,
   Animated,
+  AppState,
 } from 'react-native';
 import { SafeScreen } from '../../components/ui/SafeScreen';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter, useFocusEffect } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useUserStore } from '../../stores/userStore';
+import { useUserStore, getUserBMI } from '../../stores/userStore';
 import { usePlanStore } from '../../stores/planStore';
+import { useShadowArmyStore } from '../../stores/shadowArmyStore';
+import { useToastStore } from '../../stores/toastStore';
+import { getLocalDateKey } from '../../services/dateUtils';
 import { StreakEngine, type DailyStreakStatus } from '../../services/streakEngine';
 import { StreakStatusCard } from '../../components/gamification/StreakStatusCard';
 import { RankBadge } from '../../components/ui/RankBadge';
@@ -30,7 +34,6 @@ import {
 import { DailyCompletionModal } from '../../components/gamification/DailyCompletionModal';
 import { WeeklyWeightModal } from '../../components/progress/WeeklyWeightModal';
 import { useProgressStore } from '../../stores/progressStore';
-import { Card } from '../../components/ui/Card';
 import { getXPForNextLevel, getRankByXP } from '../../constants/ranks';
 import { generateDailyQuests, generateDailyTip } from '../../services/gemini';
 import { generateProceduralDailyQuests } from '../../services/exerciseRoutineEngine';
@@ -50,14 +53,7 @@ import { PlanCircuitModal, type CustomCircuitData } from '../../components/plans
 import { TodayWorkoutCard } from '../../components/dashboard/TodayWorkoutCard';
 import { DailyRewardChestModal } from '../../components/gamification/DailyRewardChestModal';
 
-// Obtiene la clave de fecha del día actual YYYY-MM-DD
-const getTodayDateKey = (): string => {
-  const d = new Date();
-  const year = d.getFullYear();
-  const month = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-};
+const getTodayDateKey = (): string => getLocalDateKey();
 
 // Protocolo táctico base con exactamente 5 Misiones Diarias
 export const DEFAULT_FIVE_QUESTS: Quest[] = [
@@ -179,9 +175,14 @@ export const DEFAULT_FIVE_QUESTS: Quest[] = [
 ];
 
 export default function HomeScreen() {
-  const { user, addXP, updateStreak, updateProfile, isLoading } = useUserStore();
+  const insets = useSafeAreaInsets();
+  const { user, addXP, updateProfile, isLoading } = useUserStore();
   const { isCurrentPlanCompleted, getActivePlan, completedDayNumbers, completePlanDay } = usePlanStore();
   const router = useRouter();
+  const scrollViewRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const questsSectionYRef = useRef(0);
+  const lastLoadedDateRef = useRef<string>(getTodayDateKey());
+  const togglingQuestIdsRef = useRef<Set<string>>(new Set());
   const [quests, setQuests] = useState<Quest[]>([]);
   const [selectedQuest, setSelectedQuest] = useState<Quest | null>(null);
   const [loadingQuests, setLoadingQuests] = useState(false);
@@ -268,15 +269,38 @@ export default function HomeScreen() {
 
   useFocusEffect(
     useCallback(() => {
+      const todayKey = getTodayDateKey();
       refreshStreakStatus();
       checkDailyChestStatus();
-      if (user) {
+      if (user?.uid) {
+        loadTodayWater(user.uid);
         usePlanStore.getState().syncCortexDailyDirective(user);
+        if (lastLoadedDateRef.current !== todayKey) {
+          lastLoadedDateRef.current = todayKey;
+          loadQuests();
+        }
       }
     }, [refreshStreakStatus, checkDailyChestStatus, user])
   );
 
-  // Pulso continuo del Sistema Solo Leveling
+  // Refrescar al volver desde background tras medianoche
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active' && user?.uid) {
+        const todayKey = getTodayDateKey();
+        checkDailyChestStatus();
+        loadTodayWater(user.uid);
+        refreshStreakStatus();
+        if (lastLoadedDateRef.current !== todayKey) {
+          lastLoadedDateRef.current = todayKey;
+          loadQuests();
+        }
+      }
+    });
+    return () => sub.remove();
+  }, [user?.uid, checkDailyChestStatus, refreshStreakStatus]);
+
+  // Pulso continuo del Sistema Solo Leveling (nativo en hilo UI con opacity/scale)
   const pulseAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -285,12 +309,12 @@ export default function HomeScreen() {
         Animated.timing(pulseAnim, {
           toValue: 1,
           duration: 1500,
-          useNativeDriver: false,
+          useNativeDriver: true,
         }),
         Animated.timing(pulseAnim, {
           toValue: 0,
           duration: 1500,
-          useNativeDriver: false,
+          useNativeDriver: true,
         }),
       ])
     );
@@ -301,11 +325,6 @@ export default function HomeScreen() {
   const liveScale = pulseAnim.interpolate({
     inputRange: [0, 1],
     outputRange: [1, 1.25],
-  });
-
-  const borderPulse = pulseAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: ['rgba(0, 229, 255, 0.25)', 'rgba(0, 229, 255, 0.65)'],
   });
 
   const {
@@ -332,31 +351,57 @@ export default function HomeScreen() {
 
   useEffect(() => {
     initSmartwatch();
-    if (user?.uid) {
-      loadTodayWater(user.uid);
-      loadAchievements(user.uid);
-      CORTEXNotifications.scheduleDailyDirectives();
+    if (!user?.uid) return;
+    let isCancelled = false;
 
-      checkAndTriggerPenalty(user.uid, user.lastActiveDate, user.streak);
+    (async () => {
+      const uid = user.uid;
+      await Promise.all([
+        useShadowArmyStore.getState().initialize(uid),
+        usePlanStore.getState().initialize(),
+        loadTodayWater(uid),
+        loadAchievements(uid),
+        loadProgress(uid),
+      ]);
+      if (isCancelled) return;
 
-      loadProgress(user.uid).then(() => {
-        const weeklyCircuits = useProgressStore.getState().getWeeklyCircuitsCount();
-        const weeklyQuestDays = useProgressStore.getState().getWeeklyQuestDaysCount();
-        const bossDefeated = useAchievementStore.getState().unlockedIds.includes('boss_weekly_slayer');
+      await CORTEXNotifications.scheduleDailyDirectives();
+      await StreakEngine.validateStreakOnAppLaunch(uid);
+      if (isCancelled) return;
 
-        loadAndEvaluateTitle(user.uid, {
-          weeklyCircuits,
-          weeklyQuestDays,
-          bossDefeated,
-          waterFullToday: useWaterStore.getState().isWaterFullToday(),
-        });
+      await Promise.all([refreshStreakStatus(), loadQuests()]);
+      if (isCancelled) return;
 
-        if (useProgressStore.getState().isWeeklyCheckinDue()) {
-          setShowWeeklyWeightModal(true);
-        }
-        checkAutomaticAchievements(user.uid, user);
+      const freshUser = useUserStore.getState().user;
+      if (!freshUser) return;
+
+      const weeklyCircuits = useProgressStore.getState().getWeeklyCircuitsCount();
+      const weeklyQuestDays = useProgressStore.getState().getWeeklyQuestDaysCount();
+      const bossDefeated = useAchievementStore.getState().unlockedIds.includes('boss_weekly_slayer');
+
+      await loadAndEvaluateTitle(uid, {
+        weeklyCircuits,
+        weeklyQuestDays,
+        bossDefeated,
+        waterFullToday: useWaterStore.getState().isWaterFullToday(),
       });
-    }
+
+      if (useProgressStore.getState().isWeeklyCheckinDue()) {
+        setShowWeeklyWeightModal(true);
+      }
+
+      await checkAutomaticAchievements(uid, freshUser, {
+        weeklyCircuits,
+        completedQuestDaysCount: useProgressStore.getState().completedQuestDays.length,
+        waterCupsToday: useWaterStore.getState().cupsDrank,
+        weightLogsCount: useProgressStore.getState().weightLogs.length,
+        bossDefeated,
+      });
+    })();
+
+    return () => {
+      isCancelled = true;
+    };
   }, [user?.uid]);
 
   const rank = user ? getRankByXP(user.totalXP) : null;
@@ -376,6 +421,8 @@ export default function HomeScreen() {
         age: user.age,
         weight: user.weight,
         height: user.height,
+        kneeFriendly: user.kneeFriendly,
+        bmi: getUserBMI(user.weight, user.height),
         activeTitle: currentTitle?.name,
         penaltyActive: isPenaltyActive,
         waterIntakeMl: currentMl,
@@ -408,7 +455,7 @@ export default function HomeScreen() {
               if (tip && tip.trim()) {
                 const cleaned = tip.replace(/\n+/g, ' ').trim();
                 setCortexTip(cleaned);
-                AsyncStorage.setItem(tipKey, cleaned);
+                AsyncStorage.setItem(tipKey, cleaned).catch(() => {});
               }
             })
             .catch(() => {});
@@ -486,7 +533,7 @@ export default function HomeScreen() {
 
     // Garantía absoluta: si el ejercicio requiere equipo que el usuario no tiene, sustituirlo por peso corporal
     if (!isExerciseAvailable(guide.imageKey, userEq)) {
-      const altKey = getBodyweightAlternativeKey(guide.imageKey);
+      const altKey = getBodyweightAlternativeKey(guide.imageKey, user?.kneeFriendly);
       guide = (EXERCISE_GUIDES as any)[altKey] || EXERCISE_GUIDES.pushups;
     }
 
@@ -576,9 +623,10 @@ export default function HomeScreen() {
       }
 
       setQuests(newQuests);
+      lastLoadedDateRef.current = todayKey;
       await AsyncStorage.setItem(questsKey, JSON.stringify(newQuests));
     } catch (err) {
-      console.error('Error cargando misiones diarias:', err);
+      console.warn('Error cargando misiones diarias:', err);
       const proceduralQuests = generateProceduralDailyQuests(todayKey, {
         fitnessLevel: user?.fitnessLevel || 'beginner',
         level: user?.level || 1,
@@ -605,80 +653,124 @@ export default function HomeScreen() {
 
   useEffect(() => {
     if (user?.uid) {
-      StreakEngine.validateStreakOnAppLaunch(user.uid);
-      refreshStreakStatus();
       loadQuests();
     }
-  }, [user?.uid, refreshStreakStatus]);
+  }, [user?.uid]);
 
-  // Alternar estado de una misión (marcar / desmarcar) con ajuste dinámico de EXP
+  // Alternar estado de una misión (marcar / desmarcar) con bloqueo re-entrante y reversión exacta
   const handleToggleQuest = async (questId: string) => {
-    if (!user) return;
+    const currentUser = useUserStore.getState().user;
+    if (!currentUser) return;
+    if (togglingQuestIdsRef.current.has(questId)) return;
+
     const quest = quests.find((q) => q.id === questId);
     if (!quest) return;
 
-    const isCompleting = !quest.completed;
-    const todayKey = getTodayDateKey();
-    const questsKey = `@fitrise_daily_quests_${user.uid}_${todayKey}`;
-    const bonusKey = `@fitrise_daily_bonus_${user.uid}_${todayKey}`;
+    togglingQuestIdsRef.current.add(questId);
+    try {
+      const isCompleting = !quest.completed;
+      const todayKey = getTodayDateKey();
+      const questsKey = `@fitrise_daily_quests_${currentUser.uid}_${todayKey}`;
+      const bonusKey = `@fitrise_daily_bonus_${currentUser.uid}_${todayKey}`;
 
-    // 1. Actualizar estado de la misión
-    const updatedQuests = quests.map((q) =>
-      q.id === questId ? { ...q, completed: isCompleting } : q
-    );
-    setQuests(updatedQuests);
+      let nextQuests: Quest[] = quests;
 
-    if (selectedQuest?.id === questId) {
-      setSelectedQuest((prev) => (prev ? { ...prev, completed: isCompleting } : null));
-    }
+      if (isCompleting) {
+        const res = await addXP(quest.xpReward, quest.statBoost?.stat as any);
+        const latestUser = useUserStore.getState().user;
+        await updateProfile({ questsCompleted: (latestUser?.questsCompleted || 0) + 1 });
 
-    // 2. Guardar en almacenamiento local
-    await AsyncStorage.setItem(questsKey, JSON.stringify(updatedQuests));
-
-    if (isCompleting) {
-      // --- MARCAR COMO REALIZADA (+EXP) ---
-      await addXP(quest.xpReward, quest.statBoost?.stat as any);
-      await updateProfile({ questsCompleted: (user.questsCompleted || 0) + 1 });
-      Haptics.success();
-      SoundEffects.playChime();
-
-      // Comprobar si se completaron las 5 misiones diarias
-      const allCompleted = updatedQuests.length === 5 && updatedQuests.every((q) => q.completed);
-
-      if (allCompleted) {
-        await recordDailyQuestsCompleted(user.uid);
-        await StreakEngine.recordQuestsCompleted(user.uid);
-        await refreshStreakStatus();
-
-        if (isPenaltyActive) {
-          await resolvePenalty(user.uid);
+        nextQuests = quests.map((q) =>
+          q.id === questId
+            ? {
+                ...q,
+                completed: true,
+                awardedXP: res.xpApplied,
+                awardedStatGain: Math.max(1, res.statApplied),
+              }
+            : q
+        );
+        setQuests(nextQuests);
+        if (selectedQuest?.id === questId) {
+          setSelectedQuest((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  completed: true,
+                  awardedXP: res.xpApplied,
+                  awardedStatGain: Math.max(1, res.statApplied),
+                }
+              : null
+          );
         }
-        SoundEffects.playLevelUp();
-        if (!bonusClaimed) {
-          // Otorgar Bono Extra de +300 XP
-          await addXP(300, 'discipline');
-          await AsyncStorage.setItem(bonusKey, 'true');
-          setBonusClaimed(true);
-          Haptics.triumph();
-          setShowCompletionModal(true);
+
+        try {
+          await AsyncStorage.setItem(questsKey, JSON.stringify(nextQuests));
+        } catch {}
+
+        Haptics.success();
+        SoundEffects.playChime();
+
+        const allCompleted = nextQuests.length === 5 && nextQuests.every((q) => q.completed);
+
+        if (allCompleted) {
+          await recordDailyQuestsCompleted(currentUser.uid);
+          await StreakEngine.recordQuestsCompleted(currentUser.uid);
+          await refreshStreakStatus();
+
+          if (isPenaltyActive) {
+            await resolvePenalty(currentUser.uid);
+          }
+          SoundEffects.playLevelUp();
+          if (!bonusClaimed) {
+            await addXP(300, 'discipline', true);
+            try {
+              await AsyncStorage.setItem(bonusKey, 'true');
+            } catch {}
+            setBonusClaimed(true);
+            Haptics.triumph();
+            setShowCompletionModal(true);
+          }
+        } else {
+          await refreshStreakStatus();
         }
       } else {
+        if (bonusClaimed) {
+          useToastStore.getState().showSystemToast({
+            tag: '[ BONO ASEGURADO ]',
+            title: 'Las 5 misiones de hoy ya fueron completadas',
+            tone: 'emerald',
+          });
+          return;
+        }
+
+        const revertXP = quest.awardedXP || quest.xpReward;
+        const revertStat = quest.awardedStatGain || (quest.xpReward >= 100 ? 2 : 1);
+        await addXP(-revertXP, quest.statBoost?.stat as any, true, revertStat);
+        const latestUser = useUserStore.getState().user;
+        await updateProfile({ questsCompleted: Math.max(0, (latestUser?.questsCompleted || 1) - 1) });
+
+        nextQuests = quests.map((q) =>
+          q.id === questId
+            ? { ...q, completed: false, awardedXP: undefined, awardedStatGain: undefined }
+            : q
+        );
+        setQuests(nextQuests);
+        if (selectedQuest?.id === questId) {
+          setSelectedQuest((prev) =>
+            prev ? { ...prev, completed: false, awardedXP: undefined, awardedStatGain: undefined } : null
+          );
+        }
+
+        try {
+          await AsyncStorage.setItem(questsKey, JSON.stringify(nextQuests));
+        } catch {}
+
+        Haptics.light();
         await refreshStreakStatus();
       }
-    } else {
-      // --- DESMARCAR MISIÓN (-EXP) ---
-      // Si el bono de 300 XP estaba reclamado y ya no están las 5 completas, revertirlo
-      if (bonusClaimed) {
-        await addXP(-300, 'discipline');
-        await AsyncStorage.setItem(bonusKey, 'false');
-        setBonusClaimed(false);
-      }
-
-      // Descontar la EXP de la misión y el contador de misiones
-      await addXP(-quest.xpReward, quest.statBoost?.stat as any);
-      await updateProfile({ questsCompleted: Math.max(0, (user.questsCompleted || 1) - 1) });
-      Haptics.light();
-      await refreshStreakStatus();
+    } finally {
+      togglingQuestIdsRef.current.delete(questId);
     }
   };
 
@@ -743,7 +835,8 @@ export default function HomeScreen() {
       await StreakEngine.recordRoutineCompleted(
         user.uid,
         adaptiveWorkout?.title || 'Circuito Bio-Nexo Adaptativo',
-        xpReward
+        xpReward,
+        'dungeon'
       );
       await refreshStreakStatus();
       SoundEffects.playLevelUp();
@@ -778,6 +871,7 @@ export default function HomeScreen() {
   return (
     <SafeScreen style={styles.safe}>
       <ScrollView
+        ref={scrollViewRef}
         contentContainerStyle={styles.container}
         showsVerticalScrollIndicator={false}
         refreshControl={
@@ -849,7 +943,7 @@ export default function HomeScreen() {
         </View>
 
         {/* 1. HERO CARD DEL CAZADOR (Espacio Optimizado sin Barra XP) */}
-        <Animated.View style={[styles.heroCard, { borderColor: borderPulse }]}>
+        <View style={styles.heroCard}>
           <View style={styles.heroTopRow}>
             <TouchableOpacity
               style={styles.heroProfileRow}
@@ -888,7 +982,7 @@ export default function HomeScreen() {
               {rank && <RankBadge rankKey={rank.key} size="sm" showLabel={false} />}
             </View>
           </View>
-        </Animated.View>
+        </View>
 
         {/* 2. ZONA DE CASTIGO (Solo si está activa) */}
         {isPenaltyActive && (
@@ -934,7 +1028,12 @@ export default function HomeScreen() {
           isPenaltyActive={isPenaltyActive}
           shieldsCount={streakStatus?.shieldsAvailable}
           isRestDay={streakStatus?.isRestDay}
-          onPressQuests={() => {}}
+          onPressQuests={() => {
+            scrollViewRef.current?.scrollTo({
+              y: Math.max(0, questsSectionYRef.current - 12),
+              animated: true,
+            });
+          }}
           onPressRoutine={() => {
             if (currentActivePlan) {
               setTodayCircuitAutoStart(true);
@@ -966,7 +1065,12 @@ export default function HomeScreen() {
         )}
 
         {/* 5. PROTOCOLO DE MISIONES DIARIAS */}
-        <Animated.View style={[styles.questsCard, { borderColor: borderPulse }]}>
+        <View
+          style={styles.questsCard}
+          onLayout={(e) => {
+            questsSectionYRef.current = e.nativeEvent.layout.y;
+          }}
+        >
           <View style={styles.questsHeader}>
             <View style={styles.questsTitleWrapper}>
               <View style={styles.questsTitleIconBox}>
@@ -1040,30 +1144,31 @@ export default function HomeScreen() {
                       styles.questItem,
                       quest.completed && styles.questItemDone,
                     ]}
-                    onPress={() => handleToggleQuest(quest.id)}
-                    onLongPress={() => setSelectedQuest(quest)}
-                    activeOpacity={0.75}
+                    onPress={() => setSelectedQuest(quest)}
+                    activeOpacity={0.78}
                   >
-                    {/* Botón Indicador de Check (Toque Rápido para Alternar) */}
-                    <View
+                    {/* Botón Dedicado de Check (Toque Rápido con hitSlop amplio) */}
+                    <TouchableOpacity
                       style={[
                         styles.questCheckButton,
                         quest.completed && styles.questCheckButtonDone,
                       ]}
+                      onPress={(e) => {
+                        e.stopPropagation?.();
+                        handleToggleQuest(quest.id);
+                      }}
+                      hitSlop={{ top: 10, bottom: 10, left: 10, right: 6 }}
+                      activeOpacity={0.7}
+                      accessibilityLabel={quest.completed ? 'Desmarcar misión' : 'Completar misión'}
                     >
                       {quest.completed ? (
                         <Ionicons name="checkmark" size={18} color={Colors.text.inverse} />
                       ) : (
                         <View style={styles.questCheckInnerRing} />
                       )}
-                    </View>
+                    </TouchableOpacity>
 
-                    {/* Emoji Táctico de la Misión */}
-                    <View style={styles.questIconBox}>
-                      <Text style={styles.questIconEmoji}>{quest.icon}</Text>
-                    </View>
-
-                    {/* Directiva y Repeticiones */}
+                    {/* Directiva, Series y Recompensa sin aplastar el título */}
                     <View style={styles.questTexts}>
                       <Text
                         style={[
@@ -1072,40 +1177,42 @@ export default function HomeScreen() {
                         ]}
                         numberOfLines={1}
                       >
+                        {quest.icon ? `${quest.icon} ` : ''}
                         {displayTitle}
                       </Text>
-                      <Text style={styles.questSubtitleText} numberOfLines={1}>
-                        {quest.sets ? `${quest.sets} series • ` : ''}
-                        {quest.reps || ''}
-                      </Text>
+                      <View style={styles.questMetaRow}>
+                        <Text style={styles.questSubtitleText} numberOfLines={1}>
+                          {quest.sets ? `${quest.sets} series • ` : ''}
+                          {quest.reps || ''}
+                        </Text>
+                        <View
+                          style={[
+                            styles.questRewardPill,
+                            quest.completed && styles.questRewardPillDone,
+                          ]}
+                        >
+                          <Text
+                            style={[
+                              styles.questRewardPillText,
+                              quest.completed && styles.questRewardPillTextDone,
+                            ]}
+                          >
+                            {quest.completed ? `✓ +${quest.xpReward} XP` : `+${quest.xpReward} XP`}
+                          </Text>
+                        </View>
+                      </View>
                     </View>
 
-                    {/* Píldora de Recompensa de EXP */}
-                    <View
-                      style={[
-                        styles.questRewardPill,
-                        quest.completed && styles.questRewardPillDone,
-                      ]}
-                    >
-                      <Text
-                        style={[
-                          styles.questRewardPillText,
-                          quest.completed && styles.questRewardPillTextDone,
-                        ]}
-                      >
-                        {quest.completed ? `✓ +${quest.xpReward}` : `+${quest.xpReward} XP`}
-                      </Text>
-                    </View>
-
-                    {/* Botón Directo al Reproductor Unificado + Info con Pulsación Larga */}
+                    {/* Botón Directo al Reproductor Unificado */}
                     <TouchableOpacity
                       style={[styles.questPlayBtn, quest.completed && styles.questPlayBtnDone]}
                       onPress={(e) => {
                         e.stopPropagation?.();
                         handleLaunchQuestPlayer(quest);
                       }}
-                      hitSlop={{ top: 10, bottom: 10, left: 6, right: 6 }}
+                      hitSlop={{ top: 10, bottom: 10, left: 8, right: 10 }}
                       activeOpacity={0.7}
+                      accessibilityLabel="Iniciar ejercicio guiado"
                     >
                       <Ionicons
                         name={quest.completed ? 'refresh' : 'play'}
@@ -1118,27 +1225,12 @@ export default function HomeScreen() {
               })}
             </View>
           )}
-        </Animated.View>
+        </View>
 
         {/* 6. TELEMETRÍA TÁCTICA RÁPIDA: HIDRATACIÓN Y BIO-NEXO */}
         <View style={styles.telemetryGrid}>
-          {/* Card Hidratación */}
-          <TouchableOpacity
-            style={styles.telemetryCard}
-            onPress={() => {
-              if (user?.uid) {
-                SoundEffects.playWaterDrop();
-                drinkCup(user.uid);
-              }
-            }}
-            onLongPress={() => {
-              if (user?.uid && cupsDrank > 0) {
-                Haptics.warning();
-                undoCup(user.uid);
-              }
-            }}
-            activeOpacity={0.8}
-          >
+          {/* Card Hidratación (Sin tap accidental en tarjeta completa) */}
+          <View style={styles.telemetryCard}>
             <View style={styles.telemetryCardTop}>
               <View style={styles.telemetryIconContainerWater}>
                 <Ionicons name="water" size={18} color={Colors.brand.primary} />
@@ -1159,7 +1251,7 @@ export default function HomeScreen() {
               <View style={[styles.telemetryProgressBarFillWater, { width: `${waterProgress}%` }]} />
             </View>
 
-            {/* Chips de Registro Rápido: Vaso 250ml / Botella 500ml */}
+            {/* Chips de Registro Rápido: Vaso 250ml / Botella 500ml + Deshacer visible */}
             <View style={styles.hydrationChipsRow}>
               <TouchableOpacity
                 style={styles.hydrationChipBtn}
@@ -1169,9 +1261,10 @@ export default function HomeScreen() {
                     drinkCup(user.uid);
                   }
                 }}
+                hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
                 activeOpacity={0.7}
               >
-                <Ionicons name="water-outline" size={12} color={Colors.brand.primary} />
+                <Ionicons name="water-outline" size={13} color={Colors.brand.primary} />
                 <Text style={styles.hydrationChipText}>+250 ml</Text>
               </TouchableOpacity>
 
@@ -1183,13 +1276,31 @@ export default function HomeScreen() {
                     drinkCups(user.uid, 2);
                   }
                 }}
+                hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
                 activeOpacity={0.7}
               >
-                <Ionicons name="flask-outline" size={12} color={Colors.brand.primary} />
+                <Ionicons name="flask-outline" size={13} color={Colors.brand.primary} />
                 <Text style={styles.hydrationChipText}>+500 ml</Text>
               </TouchableOpacity>
             </View>
-          </TouchableOpacity>
+
+            {cupsDrank > 0 && (
+              <TouchableOpacity
+                style={styles.hydrationUndoBtn}
+                onPress={() => {
+                  if (user?.uid) {
+                    Haptics.light();
+                    undoCup(user.uid);
+                  }
+                }}
+                hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+                activeOpacity={0.7}
+              >
+                <Ionicons name="arrow-undo-outline" size={12} color={Colors.text.muted} />
+                <Text style={styles.hydrationUndoText}>Deshacer último vaso</Text>
+              </TouchableOpacity>
+            )}
+          </View>
 
           {/* Card Bio-Nexo (Smartwatch) */}
           <TouchableOpacity
@@ -1251,6 +1362,7 @@ export default function HomeScreen() {
           style={[
             styles.floatingCortexBubble,
             {
+              top: insets.top + 48,
               opacity: bubbleAnim,
               transform: [
                 {
@@ -1338,6 +1450,7 @@ export default function HomeScreen() {
         visible={!!activeQuestCircuit}
         customCircuit={activeQuestCircuit?.data || null}
         autoStart={true}
+        skipInternalCircuitLog={true}
         onClose={() => setActiveQuestCircuit(null)}
         onCompleteDay={async () => {
           const targetId = activeQuestCircuit?.questId;
@@ -1377,6 +1490,7 @@ export default function HomeScreen() {
         visible={showAdaptedCircuitModal}
         customCircuit={smartwatchCircuitData}
         autoStart={true}
+        skipInternalCircuitLog={true}
         onClose={() => setShowAdaptedCircuitModal(false)}
         onCompleteDay={handleCompleteAdaptedCircuit}
       />
@@ -1387,17 +1501,13 @@ export default function HomeScreen() {
         plan={currentActivePlan || null}
         dayNumber={activeDayNumber}
         autoStart={todayCircuitAutoStart}
+        skipInternalCircuitLog={true}
         onClose={() => setShowTodayPlanModal(false)}
-        onCompleteDay={async (dayNum, xpReward) => {
+        onCompleteDay={async (dayNum, _xpReward, primaryStat) => {
           setShowTodayPlanModal(false);
           if (currentActivePlan) {
-            await completePlanDay(dayNum);
-            if (user?.uid) {
-              const dayObj = currentActivePlan.daysSchedule.find((d) => d.dayNumber === dayNum);
-              const routineTitle = dayObj ? `${currentActivePlan.title} - Día ${dayNum}` : currentActivePlan.title;
-              await StreakEngine.recordRoutineCompleted(user.uid, routineTitle, xpReward);
-              await refreshStreakStatus();
-            }
+            await completePlanDay(dayNum, primaryStat);
+            await refreshStreakStatus();
           }
         }}
       />
@@ -1422,14 +1532,19 @@ const styles = StyleSheet.create({
     paddingTop: 14,
     paddingBottom: 36,
     gap: 16,
+    width: '100%',
+    maxWidth: 640,
+    alignSelf: 'center',
   },
 
   // Header del Sistema Solo Leveling
   systemHeader: {
     marginBottom: -4,
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 8,
   },
   systemHeaderActions: {
     flexDirection: 'row',
@@ -1444,8 +1559,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.borderAccent,
     borderRadius: Radius.full,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
+    paddingHorizontal: 11,
+    minHeight: 36,
+    paddingVertical: 6,
   },
   systemCortexBtnActive: {
     backgroundColor: Colors.brand.primary,
@@ -1453,7 +1569,7 @@ const styles = StyleSheet.create({
   },
   systemCortexBtnText: {
     color: Colors.brand.primary,
-    fontSize: 10.5,
+    fontSize: 11,
     fontFamily: Fonts.bold,
     letterSpacing: 0.3,
   },
@@ -1468,8 +1584,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(245, 158, 11, 0.45)',
     borderRadius: Radius.full,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
+    paddingHorizontal: 11,
+    minHeight: 36,
+    paddingVertical: 6,
   },
   systemChestBtnClaimed: {
     borderColor: 'rgba(16, 185, 129, 0.35)',
@@ -1479,7 +1596,7 @@ const styles = StyleSheet.create({
   },
   systemChestBtnText: {
     color: Colors.brand.gold,
-    fontSize: 10.5,
+    fontSize: 11,
     fontFamily: Fonts.bold,
     letterSpacing: 0.3,
   },
@@ -1498,12 +1615,26 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.borderAccent,
     borderRadius: Radius.full,
-    paddingVertical: 5,
+    minHeight: 38,
+    paddingVertical: 7,
   },
   hydrationChipText: {
     color: Colors.brand.primary,
-    fontSize: 10.5,
+    fontSize: 11,
     fontFamily: Fonts.bold,
+  },
+  hydrationUndoBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+    paddingVertical: 4,
+    marginTop: 2,
+  },
+  hydrationUndoText: {
+    color: Colors.text.muted,
+    fontSize: 11,
+    fontFamily: Fonts.medium,
   },
   systemBadgeRow: {
     flexDirection: 'row',
@@ -1684,13 +1815,13 @@ const styles = StyleSheet.create({
   penaltySirenText: {
     color: '#EF4444',
     fontSize: 13,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
     letterSpacing: 0.5,
   },
   penaltyMultiplierText: {
     color: '#F59E0B',
     fontSize: 12,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   penaltyDesc: {
     color: '#E2E8F0',
@@ -1721,7 +1852,7 @@ const styles = StyleSheet.create({
   completedPlanNoticeTitle: {
     color: '#F59E0B',
     fontSize: 12,
-    fontWeight: '800',
+    fontFamily: Fonts.extrabold,
     letterSpacing: 0.6,
   },
   completedPlanNoticeSubtitle: {
@@ -1734,10 +1865,8 @@ const styles = StyleSheet.create({
   // 3. BURBUJA FLOTANTE TÁCTICA CORTEX
   floatingCortexBubble: {
     position: 'absolute',
-    top: 50,
     right: 14,
     zIndex: 9999,
-    elevation: 20,
     maxWidth: 290,
     width: '84%',
   },
@@ -1747,7 +1876,7 @@ const styles = StyleSheet.create({
   floatingBubbleArrow: {
     position: 'absolute',
     top: -6,
-    right: 36,
+    right: 102,
     width: 12,
     height: 12,
     backgroundColor: Colors.bg.deepCard,
@@ -1959,13 +2088,16 @@ const styles = StyleSheet.create({
   },
   questsHeader: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 8,
   },
   questsTitleWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+    flexShrink: 1,
   },
   questsTitleIconBox: {
     width: 32,
@@ -2050,7 +2182,7 @@ const styles = StyleSheet.create({
   questItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 10,
     backgroundColor: Colors.bg.deepCard,
     borderRadius: 18,
     paddingHorizontal: 12,
@@ -2063,9 +2195,9 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(16, 185, 129, 0.25)',
   },
   questCheckButton: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
     borderWidth: 2,
     borderColor: Colors.brand.primary,
     alignItems: 'center',
@@ -2100,6 +2232,13 @@ const styles = StyleSheet.create({
   },
   questTexts: {
     flex: 1,
+    gap: 4,
+  },
+  questMetaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 6,
   },
   questTitleText: {
     color: '#FFFFFF',
@@ -2113,12 +2252,12 @@ const styles = StyleSheet.create({
   questSubtitleText: {
     color: Colors.text.secondary,
     fontSize: 12,
-    marginTop: 2,
+    flexShrink: 1,
   },
   questRewardPill: {
     backgroundColor: 'rgba(0, 229, 255, 0.12)',
     paddingHorizontal: 8,
-    paddingVertical: 4,
+    paddingVertical: 2,
     borderRadius: Radius.full,
     borderWidth: 1,
     borderColor: Colors.borderAccent,
@@ -2129,16 +2268,16 @@ const styles = StyleSheet.create({
   },
   questRewardPillText: {
     color: Colors.brand.primary,
-    fontSize: 10.5,
+    fontSize: 11,
     fontFamily: Fonts.bold,
   },
   questRewardPillTextDone: {
     color: '#10B981',
   },
   questPlayBtn: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
     backgroundColor: Colors.brand.primary,
     alignItems: 'center',
     justifyContent: 'center',

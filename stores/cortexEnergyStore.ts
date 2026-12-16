@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { getLocalDateKey } from '../services/dateUtils';
 
 export const MAX_DAILY_MANA = 5;
 
@@ -27,6 +28,7 @@ interface CortexEnergyState {
   setPersonalApiKey: (key: string) => Promise<boolean>;
   removePersonalApiKey: () => Promise<void>;
   getActiveApiKey: () => string;
+  resetDailyMana: () => Promise<void>;
 }
 
 export const useCortexEnergyStore = create<CortexEnergyState>((set, get) => ({
@@ -39,7 +41,7 @@ export const useCortexEnergyStore = create<CortexEnergyState>((set, get) => ({
 
   initialize: async () => {
     try {
-      const today = new Date().toISOString().split('T')[0];
+      const today = getLocalDateKey();
       const [savedKey, savedMana, savedDate] = await Promise.all([
         AsyncStorage.getItem(STORAGE_KEYS.PERSONAL_KEY),
         AsyncStorage.getItem(STORAGE_KEYS.DAILY_MANA),
@@ -50,7 +52,10 @@ export const useCortexEnergyStore = create<CortexEnergyState>((set, get) => ({
       let currentMana = MAX_DAILY_MANA;
 
       if (savedDate === today && savedMana !== null) {
-        currentMana = Math.max(0, parseInt(savedMana, 10));
+        const parsedMana = Number.parseInt(savedMana, 10);
+        currentMana = Number.isFinite(parsedMana)
+          ? Math.min(MAX_DAILY_MANA, Math.max(0, parsedMana))
+          : MAX_DAILY_MANA;
       } else {
         // Nuevo día: recargar los 5 puntos de maná neural automáticamente
         currentMana = MAX_DAILY_MANA;
@@ -80,8 +85,10 @@ export const useCortexEnergyStore = create<CortexEnergyState>((set, get) => ({
       return { success: true, isUnlimited: true, remaining: 999 };
     }
 
-    const today = new Date().toISOString().split('T')[0];
-    let currentMana = state.dailyManaRemaining;
+    const today = getLocalDateKey();
+    let currentMana = Number.isFinite(state.dailyManaRemaining)
+      ? state.dailyManaRemaining
+      : MAX_DAILY_MANA;
 
     // Verificar si cambió el día
     if (state.lastManaResetDate !== today) {
@@ -110,10 +117,18 @@ export const useCortexEnergyStore = create<CortexEnergyState>((set, get) => ({
   refundMana: async () => {
     const state = get();
     if (state.isUnlimited) return;
-    const restored = Math.min(state.dailyManaRemaining + 1, MAX_DAILY_MANA);
-    set({ dailyManaRemaining: restored });
+    const today = getLocalDateKey();
+    const baseMana =
+      state.lastManaResetDate === today && Number.isFinite(state.dailyManaRemaining)
+        ? state.dailyManaRemaining
+        : MAX_DAILY_MANA - 1;
+    const restored = Math.min(MAX_DAILY_MANA, Math.max(0, baseMana + 1));
+    set({ dailyManaRemaining: restored, lastManaResetDate: today });
     try {
-      await AsyncStorage.setItem(STORAGE_KEYS.DAILY_MANA, String(restored));
+      await Promise.all([
+        AsyncStorage.setItem(STORAGE_KEYS.DAILY_MANA, String(restored)),
+        AsyncStorage.setItem(STORAGE_KEYS.LAST_DATE, today),
+      ]);
     } catch (err) {
       console.warn('Error reembolsando maná CORTEX:', err);
     }
@@ -156,5 +171,20 @@ export const useCortexEnergyStore = create<CortexEnergyState>((set, get) => ({
       return personalApiKey.trim();
     }
     return DEFAULT_DEVELOPER_KEY;
+  },
+
+  resetDailyMana: async () => {
+    const today = getLocalDateKey();
+    set({
+      dailyManaRemaining: MAX_DAILY_MANA,
+      lastManaResetDate: today,
+      isLoaded: false,
+    });
+    try {
+      await Promise.all([
+        AsyncStorage.removeItem(STORAGE_KEYS.DAILY_MANA),
+        AsyncStorage.removeItem(STORAGE_KEYS.LAST_DATE),
+      ]);
+    } catch {}
   },
 }));

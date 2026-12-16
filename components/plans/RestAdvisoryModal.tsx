@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   Animated,
   Easing,
+  ScrollView,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { CortexVoice } from '../../services/cortexVoice';
@@ -87,6 +88,11 @@ export function RestAdvisoryModal({
       onRequestClose={onClose}
     >
       <View style={styles.overlay}>
+        <ScrollView
+          contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', alignItems: 'center', padding: Spacing.lg }}
+          showsVerticalScrollIndicator={false}
+          style={{ width: '100%' }}
+        >
         <Animated.View
           style={[
             styles.modalCard,
@@ -178,10 +184,11 @@ export function RestAdvisoryModal({
                   Sobrecarga voluntaria bajo tu propio criterio
                 </Text>
               </View>
-              <Ionicons name="chevron-forward" size={16} color="#64748B" />
+              <Ionicons name="chevron-forward" size={16} color={Colors.text.muted} />
             </TouchableOpacity>
           </View>
         </Animated.View>
+        </ScrollView>
       </View>
     </Modal>
   );
@@ -190,10 +197,7 @@ export function RestAdvisoryModal({
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(5, 5, 12, 0.94)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: Spacing.lg,
+    backgroundColor: Colors.overlay,
   },
   modalCard: {
     width: '100%',
@@ -224,9 +228,9 @@ const styles = StyleSheet.create({
   },
   systemBadgeText: {
     color: '#10B981',
-    fontSize: 10,
-    fontWeight: '800',
-    letterSpacing: 1,
+    fontSize: 11,
+    fontFamily: Fonts.extrabold,
+    letterSpacing: 0.8,
   },
   iconWrapper: {
     marginVertical: Spacing.xs,
@@ -244,7 +248,7 @@ const styles = StyleSheet.create({
   title: {
     color: '#F8FAFC',
     fontSize: 17,
-    fontWeight: '900',
+    fontFamily: Fonts.extrabold,
     textAlign: 'center',
     marginTop: Spacing.xs,
     letterSpacing: 0.6,
@@ -262,9 +266,9 @@ const styles = StyleSheet.create({
   },
   alertPillText: {
     color: '#10B981',
-    fontSize: 10,
-    fontWeight: '800',
-    letterSpacing: 0.8,
+    fontSize: 11,
+    fontFamily: Fonts.extrabold,
+    letterSpacing: 0.6,
   },
   clinicalBox: {
     backgroundColor: 'rgba(255, 255, 255, 0.035)',
@@ -297,23 +301,24 @@ const styles = StyleSheet.create({
   },
   sessionBadgeTag: {
     color: Colors.brand.primary,
-    fontSize: 9,
-    fontWeight: '800',
-    letterSpacing: 0.8,
+    fontSize: 11,
+    fontFamily: Fonts.extrabold,
+    letterSpacing: 0.6,
   },
   sessionDayTag: {
     color: '#F59E0B',
-    fontSize: 10,
-    fontWeight: '800',
+    fontSize: 11,
+    fontFamily: Fonts.extrabold,
   },
   sessionPlanTitle: {
     color: '#F8FAFC',
     fontSize: 13,
-    fontWeight: '700',
+    fontFamily: Fonts.bold,
   },
   sessionTitle: {
-    color: '#64748B',
-    fontSize: 11,
+    color: Colors.text.muted,
+    fontSize: 11.5,
+    fontFamily: Fonts.regular,
     marginTop: 2,
   },
   actionsContainer: {
@@ -323,6 +328,7 @@ const styles = StyleSheet.create({
   startTomorrowBtn: {
     backgroundColor: Colors.brand.primary,
     borderRadius: Radius.full,
+    minHeight: 48,
     paddingVertical: 12,
     paddingHorizontal: 14,
     flexDirection: 'row',
@@ -340,16 +346,18 @@ const styles = StyleSheet.create({
   startTomorrowBtnText: {
     color: Colors.text.inverse,
     fontSize: 13,
-    fontWeight: '800',
+    fontFamily: Fonts.extrabold,
   },
   startTomorrowBtnSub: {
-    color: 'rgba(1, 1, 1, 0.75)',
-    fontSize: 10,
-    fontWeight: '600',
+    color: Colors.text.inverse,
+    opacity: 0.78,
+    fontSize: 11,
+    fontFamily: Fonts.semibold,
   },
   startAnywayBtn: {
     backgroundColor: Colors.bg.card,
     borderRadius: Radius.full,
+    minHeight: 46,
     paddingVertical: 10,
     paddingHorizontal: 14,
     flexDirection: 'row',
@@ -368,11 +376,12 @@ const styles = StyleSheet.create({
   },
   startAnywayBtnText: {
     color: '#F8FAFC',
-    fontSize: 12,
-    fontWeight: '700',
+    fontSize: 12.5,
+    fontFamily: Fonts.bold,
   },
   startAnywayBtnSub: {
-    color: '#64748B',
-    fontSize: 9.5,
+    color: Colors.text.muted,
+    fontSize: 11,
+    fontFamily: Fonts.regular,
   },
 });

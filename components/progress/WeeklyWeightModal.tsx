@@ -14,6 +14,7 @@ import { CortexVoice } from '../../services/cortexVoice';
 import { Colors, Fonts, Spacing, Radius } from '../../constants/theme';
 import { useProgressStore } from '../../stores/progressStore';
 import { useUserStore } from '../../stores/userStore';
+import { useToastStore } from '../../stores/toastStore';
 
 interface WeeklyWeightModalProps {
   visible: boolean;
@@ -28,6 +29,7 @@ export function WeeklyWeightModal({
 }: WeeklyWeightModalProps) {
   const { user } = useUserStore();
   const { weightLogs, logWeight } = useProgressStore();
+  const { showSystemToast } = useToastStore();
 
   const lastLog = weightLogs.length > 0 ? weightLogs[0].weight : user?.weight || 70;
   const [currentWeight, setCurrentWeight] = useState(lastLog);
@@ -71,8 +73,8 @@ export function WeeklyWeightModal({
     try {
       const { change } = await logWeight(currentWeight, user.uid);
       if (onWeightLogged) onWeightLogged(currentWeight, change);
-      CortexVoice.speak('Calibración completada con éxito. Has ganado 50 puntos de experiencia por tu disciplina semanal.');
       onClose();
+      showSystemToast({ title: 'Peso Calibrado', subtitle: '+50 XP de Disciplina sincronizados con CORTEX.', tone: 'emerald' });
     } finally {
       setIsSubmitting(false);
     }
@@ -89,7 +91,7 @@ export function WeeklyWeightModal({
     >
       <KeyboardAvoidingView
         style={styles.backdrop}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
         <View style={styles.card}>
           {/* Header con Badge de Calibración */}
@@ -368,6 +370,7 @@ const styles = StyleSheet.create({
   },
   dismissBtn: {
     flex: 1,
+    minHeight: 44,
     paddingVertical: Spacing.sm,
     alignItems: 'center',
     justifyContent: 'center',
@@ -379,7 +382,7 @@ const styles = StyleSheet.create({
   dismissBtnText: {
     color: Colors.text.muted,
     fontSize: 11,
-    fontWeight: '600',
+    fontFamily: Fonts.semibold,
   },
   saveBtn: {
     flex: 2,
@@ -387,6 +390,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
+    minHeight: 44,
     backgroundColor: Colors.brand.primary,
     borderRadius: Radius.full,
     paddingVertical: Spacing.sm,
@@ -394,6 +398,6 @@ const styles = StyleSheet.create({
   saveBtnText: {
     color: Colors.text.inverse,
     fontSize: 11,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
 });

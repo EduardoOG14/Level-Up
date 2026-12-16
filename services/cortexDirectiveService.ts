@@ -60,7 +60,7 @@ class CortexDirectiveService {
     } catch {}
 
     const isBeginner = !user || user.fitnessLevel === 'beginner' || user.rank === 'E' || (user.level || 1) <= 3;
-    const isAdvanced = user?.fitnessLevel === 'advanced' || ['A', 'S', 'Nacional'].includes(user?.rank || '');
+    const isAdvanced = user?.fitnessLevel === 'advanced' || ['A', 'S', 'SS', 'SSS'].includes(user?.rank || '');
     const isKneeFriendly = !!user?.kneeFriendly;
 
     // 2. Determinar la Directiva Diaria óptima

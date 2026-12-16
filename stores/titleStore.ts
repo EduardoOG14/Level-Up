@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { HUNTER_TITLES, type HunterTitle, getTitleById } from '../constants/titles';
+import { getLocalWeekKey } from '../services/dateUtils';
 
 interface TitleStore {
   currentTitle: HunterTitle;
@@ -15,6 +16,7 @@ interface TitleStore {
       waterFullToday?: boolean;
     }
   ) => Promise<HunterTitle>;
+  resetTitle: (uid?: string) => Promise<void>;
 }
 
 const getWeekKey = (): string => {
@@ -32,7 +34,7 @@ export const useTitleStore = create<TitleStore>((set, get) => ({
   assignedWeekKey: '',
 
   loadAndEvaluateTitle: async (uid, stats) => {
-    const weekKey = getWeekKey();
+    const weekKey = getLocalWeekKey();
     const titleKey = `@fitrise_assigned_title_${uid}`;
     const weekStorageKey = `@fitrise_title_week_${uid}`;
 
@@ -79,6 +81,22 @@ export const useTitleStore = create<TitleStore>((set, get) => ({
       const fallback = HUNTER_TITLES[HUNTER_TITLES.length - 1];
       set({ currentTitle: fallback, isLoaded: true, assignedWeekKey: weekKey });
       return fallback;
+    }
+  },
+
+  resetTitle: async (uid?: string) => {
+    set({
+      currentTitle: HUNTER_TITLES[HUNTER_TITLES.length - 1],
+      isLoaded: false,
+      assignedWeekKey: '',
+    });
+    if (uid) {
+      try {
+        await Promise.all([
+          AsyncStorage.removeItem(`@fitrise_assigned_title_${uid}`),
+          AsyncStorage.removeItem(`@fitrise_title_week_${uid}`),
+        ]);
+      } catch {}
     }
   },
 }));

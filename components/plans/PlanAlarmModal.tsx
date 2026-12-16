@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Modal,
   View,
@@ -9,6 +9,7 @@ import {
   ScrollView,
   Alert,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors, Fonts, Spacing, Radius } from '../../constants/theme';
 import { usePlanStore } from '../../stores/planStore';
 import { sendTestNotification, CORTEXNotifications } from '../../services/notifications';
@@ -38,6 +39,7 @@ const QUICK_HOURS = [
 ];
 
 export function PlanAlarmModal({ visible, onClose }: PlanAlarmModalProps) {
+  const insets = useSafeAreaInsets();
   const { alarmSettings, updateAlarmSettings, getActivePlan } = usePlanStore();
   const activePlan = getActivePlan();
 
@@ -48,6 +50,18 @@ export function PlanAlarmModal({ visible, onClose }: PlanAlarmModalProps) {
   const [hydration, setHydration] = useState(alarmSettings.hydrationReminder);
   const [quests, setQuests] = useState(alarmSettings.questsReminder);
   const [testing, setTesting] = useState(false);
+
+  // Sincronizar cambios locales con el store cada vez que abre el modal
+  useEffect(() => {
+    if (visible) {
+      setEnabled(alarmSettings.enabled);
+      setHour(alarmSettings.hour);
+      setMinute(alarmSettings.minute);
+      setSelectedDays(alarmSettings.days);
+      setHydration(alarmSettings.hydrationReminder);
+      setQuests(alarmSettings.questsReminder);
+    }
+  }, [visible, alarmSettings]);
 
   const toggleDay = (dayId: number) => {
     if (selectedDays.includes(dayId)) {
@@ -145,14 +159,18 @@ export function PlanAlarmModal({ visible, onClose }: PlanAlarmModalProps) {
   return (
     <Modal visible={visible} animationType="slide" transparent={true} onRequestClose={onClose}>
       <View style={styles.overlay}>
-        <View style={styles.modalCard}>
+        <View style={[styles.modalCard, { paddingBottom: Math.max(insets.bottom, Spacing.base) }]}>
           {/* Header */}
           <View style={styles.header}>
             <View>
               <Text style={styles.title}>⏰ Alarmas & Telemetría</Text>
               <Text style={styles.subtitle}>Plan activo: {activePlan?.title}</Text>
             </View>
-            <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
+            <TouchableOpacity
+              onPress={onClose}
+              style={styles.closeBtn}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            >
               <Text style={styles.closeText}>✕</Text>
             </TouchableOpacity>
           </View>
@@ -329,17 +347,18 @@ const styles = StyleSheet.create({
   title: {
     color: Colors.text.primary,
     fontSize: Fonts.sizes.lg,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   subtitle: {
     color: Colors.brand.primary,
     fontSize: Fonts.sizes.xs,
+    fontFamily: Fonts.medium,
     marginTop: 2,
   },
   closeBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     backgroundColor: Colors.bg.elevated,
     alignItems: 'center',
     justifyContent: 'center',
@@ -361,12 +380,12 @@ const styles = StyleSheet.create({
   sectionLabel: {
     color: Colors.text.primary,
     fontSize: Fonts.sizes.base,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   itemTitle: {
     color: Colors.text.primary,
     fontSize: Fonts.sizes.sm,
-    fontWeight: '600',
+    fontFamily: Fonts.semibold,
   },
   sectionDesc: {
     color: Colors.text.muted,
@@ -388,6 +407,10 @@ const styles = StyleSheet.create({
     width: 60,
   },
   arrowBtn: {
+    minWidth: 40,
+    minHeight: 36,
+    alignItems: 'center',
+    justifyContent: 'center',
     padding: 6,
   },
   arrowText: {
@@ -397,13 +420,13 @@ const styles = StyleSheet.create({
   timeDigit: {
     color: Colors.text.primary,
     fontSize: 36,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
     fontVariant: ['tabular-nums'],
   },
   colon: {
     color: Colors.brand.primary,
     fontSize: 32,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
     marginHorizontal: 10,
     marginBottom: 6,
   },
@@ -443,9 +466,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   dayChip: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 42,
+    height: 42,
+    borderRadius: 21,
     backgroundColor: Colors.bg.card,
     alignItems: 'center',
     justifyContent: 'center',
@@ -459,11 +482,11 @@ const styles = StyleSheet.create({
   dayText: {
     color: Colors.text.secondary,
     fontSize: Fonts.sizes.sm,
-    fontWeight: '600',
+    fontFamily: Fonts.semibold,
   },
   dayTextActive: {
-    color: Colors.text.primary,
-    fontWeight: 'bold',
+    color: Colors.text.inverse,
+    fontFamily: Fonts.bold,
   },
   divider: {
     height: 1,

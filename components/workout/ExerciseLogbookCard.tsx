@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, TextInput, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Colors, Radius, Spacing } from '../../constants/theme';
+import { Colors, Fonts, Radius, Spacing } from '../../constants/theme';
 import { useLogbookStore } from '../../stores/logbookStore';
 
 interface ExerciseLogbookCardProps {
@@ -21,27 +21,42 @@ export function ExerciseLogbookCard({
   uid,
   targetRepsLabel,
 }: ExerciseLogbookCardProps) {
-  const { getLastSession, saveSetLog, initialize } = useLogbookStore();
+  const { getLastSession, saveSetLog, initialize, isLoaded } = useLogbookStore();
 
   const [weight, setWeight] = useState<string>('0');
   const [reps, setReps] = useState<string>('10');
   const [isSaved, setIsSaved] = useState(false);
 
   useEffect(() => {
-    if (uid) {
-      initialize(uid);
+    let active = true;
+    if (!uid) return;
+
+    (async () => {
+      if (!isLoaded) {
+        await initialize(uid);
+      }
+      if (!active) return;
       const last = getLastSession(exerciseId);
       if (last) {
-        if (last.weightKg > 0) setWeight(last.weightKg.toString());
-        if (last.reps > 0) setReps(last.reps.toString());
+        setWeight(last.weightKg > 0 ? last.weightKg.toString() : '0');
+        setReps(last.reps > 0 ? last.reps.toString() : '10');
       }
-    }
-  }, [exerciseId, uid]);
+    })();
+
+    return () => {
+      active = false;
+    };
+  }, [exerciseId, uid, isLoaded]);
 
   const lastSession = getLastSession(exerciseId);
 
+  const parseWeightInput = (raw: string) => {
+    const val = parseFloat(raw.replace(',', '.'));
+    return Number.isFinite(val) ? Math.max(0, val) : 0;
+  };
+
   const handleSaveSet = async () => {
-    const numWeight = parseFloat(weight) || 0;
+    const numWeight = parseWeightInput(weight);
     const numReps = parseInt(reps, 10) || 0;
     await saveSetLog(exerciseId, currentSet, numWeight, numReps, uid);
     setIsSaved(true);
@@ -49,8 +64,8 @@ export function ExerciseLogbookCard({
   };
 
   const adjustWeight = (delta: number) => {
-    const cur = parseFloat(weight) || 0;
-    const next = Math.max(0, cur + delta);
+    const cur = parseWeightInput(weight);
+    const next = Math.max(0, Number((cur + delta).toFixed(1)));
     setWeight(next.toString());
   };
 
@@ -65,7 +80,7 @@ export function ExerciseLogbookCard({
       <View style={styles.headerRow}>
         <View style={styles.titleBadge}>
           <Ionicons name="barbell-outline" size={13} color={Colors.brand.primary} />
-          <Text style={styles.titleBadgeText}>LOGBOOK TÁCTICO • SERIE {currentSet}/{totalSets}</Text>
+          <Text style={styles.titleBadgeText}>LOGBOOK • ESTACIÓN {currentSet}/{totalSets}</Text>
         </View>
 
         {lastSession && (lastSession.weightKg > 0 || lastSession.reps > 0) ? (
@@ -162,9 +177,9 @@ const styles = StyleSheet.create({
   },
   titleBadgeText: {
     color: Colors.brand.primary,
-    fontSize: 10,
-    fontWeight: '800',
-    letterSpacing: 0.5,
+    fontSize: 11,
+    fontFamily: Fonts.extrabold,
+    letterSpacing: 0.4,
   },
   lastSessionPill: {
     backgroundColor: 'rgba(255, 255, 255, 0.05)',
@@ -173,13 +188,13 @@ const styles = StyleSheet.create({
     borderRadius: Radius.sm,
   },
   lastSessionText: {
-    color: '#94A3B8',
-    fontSize: 9.5,
-    fontWeight: '600',
+    color: Colors.text.muted,
+    fontSize: 11,
+    fontFamily: Fonts.semibold,
   },
   noLastSessionText: {
     color: Colors.text.muted,
-    fontSize: 9,
+    fontSize: 11,
   },
   inputsRow: {
     flexDirection: 'row',
@@ -190,9 +205,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   inputLabel: {
-    color: '#94A3B8',
-    fontSize: 9,
-    fontWeight: '700',
+    color: Colors.text.muted,
+    fontSize: 11,
+    fontFamily: Fonts.bold,
     marginBottom: 3,
     letterSpacing: 0.3,
   },
@@ -203,10 +218,10 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.border,
     borderRadius: Radius.sm,
-    height: 36,
+    height: 42,
   },
   stepBtn: {
-    width: 28,
+    width: 34,
     height: '100%',
     alignItems: 'center',
     justifyContent: 'center',
@@ -214,20 +229,20 @@ const styles = StyleSheet.create({
   },
   stepBtnText: {
     color: Colors.brand.primary,
-    fontSize: 14,
-    fontWeight: '800',
+    fontSize: 15,
+    fontFamily: Fonts.extrabold,
   },
   textInput: {
     flex: 1,
-    color: '#F8FAFC',
+    color: Colors.text.primary,
     fontSize: 13,
-    fontWeight: '800',
+    fontFamily: Fonts.extrabold,
     textAlign: 'center',
     padding: 0,
   },
   saveBtn: {
     backgroundColor: Colors.brand.primary,
-    height: 36,
+    height: 42,
     paddingHorizontal: 14,
     borderRadius: Radius.full,
     flexDirection: 'row',
@@ -242,9 +257,9 @@ const styles = StyleSheet.create({
   },
   saveBtnText: {
     color: Colors.text.inverse,
-    fontSize: 10,
-    fontWeight: '900',
-    letterSpacing: 0.5,
+    fontSize: 11,
+    fontFamily: Fonts.extrabold,
+    letterSpacing: 0.4,
   },
   saveBtnTextSuccess: {
     color: '#10B981',

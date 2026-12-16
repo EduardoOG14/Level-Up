@@ -4,8 +4,10 @@ import { WEEKLY_BOSSES, type WeeklyBoss, getActiveBossForUser } from '../constan
 import { useUserStore } from './userStore';
 import { useAchievementStore } from './achievementStore';
 import { useTitleStore } from './titleStore';
+import { useProgressStore } from './progressStore';
 import { SoundEffects } from '../services/soundEffects';
 import { Haptics } from '../services/haptics';
+import { getLocalWeekKey, safeParseJson } from '../services/dateUtils';
 
 export interface BossRoutineItem {
   id: string;
@@ -47,10 +49,12 @@ function formatCombatDate(date: Date = new Date()): string {
 interface BossStore {
   defeatedBossIds: string[];
   defeatHistory: DefeatedBossRecord[];
+  lastDefeatedWeekKey: string | null;
   isLoaded: boolean;
   initialize: (uid: string) => Promise<void>;
   getActiveBoss: () => WeeklyBoss;
   isBossDefeated: (bossId: string) => boolean;
+  hasDefeatedBossThisWeek: () => boolean;
   isAllBossesDefeated: () => boolean;
   getBossDefeatRecord: (bossId: string) => DefeatedBossRecord | undefined;
   recordBossDefeat: (
@@ -70,20 +74,23 @@ interface BossStore {
 export const useBossStore = create<BossStore>((set, get) => ({
   defeatedBossIds: [],
   defeatHistory: [],
+  lastDefeatedWeekKey: null,
   isLoaded: false,
 
   initialize: async (uid: string) => {
     try {
       const storageKey = `@fitrise_defeated_boss_ids_${uid}`;
       const historyKey = `@fitrise_boss_defeat_history_${uid}`;
+      const weekKey = `@fitrise_boss_last_week_${uid}`;
 
-      const [rawIds, rawHistory] = await Promise.all([
+      const [rawIds, rawHistory, savedWeekKey] = await Promise.all([
         AsyncStorage.getItem(storageKey),
         AsyncStorage.getItem(historyKey),
+        AsyncStorage.getItem(weekKey),
       ]);
 
-      const defeatedBossIds: string[] = rawIds ? JSON.parse(rawIds) : [];
-      let defeatHistory: DefeatedBossRecord[] = rawHistory ? JSON.parse(rawHistory) : [];
+      const defeatedBossIds: string[] = safeParseJson<string[]>(rawIds, [], Array.isArray);
+      let defeatHistory: DefeatedBossRecord[] = safeParseJson<DefeatedBossRecord[]>(rawHistory, [], Array.isArray);
 
       // Retrocompatibilidad: Si existen IDs derrotados pero no hay registro detallado, backfill
       if (defeatedBossIds.length > 0 && defeatHistory.length === 0) {
@@ -116,7 +123,12 @@ export const useBossStore = create<BossStore>((set, get) => ({
         await AsyncStorage.setItem(historyKey, JSON.stringify(defeatHistory));
       }
 
-      set({ defeatedBossIds, defeatHistory, isLoaded: true });
+      set({
+        defeatedBossIds,
+        defeatHistory,
+        lastDefeatedWeekKey: savedWeekKey || null,
+        isLoaded: true,
+      });
     } catch (e) {
       console.warn('Error inicializando BossStore:', e);
       set({ isLoaded: true });
@@ -130,6 +142,11 @@ export const useBossStore = create<BossStore>((set, get) => ({
 
   isBossDefeated: (bossId: string) => {
     return get().defeatedBossIds.includes(bossId);
+  },
+
+  hasDefeatedBossThisWeek: () => {
+    const { lastDefeatedWeekKey } = get();
+    return !!lastDefeatedWeekKey && lastDefeatedWeekKey === getLocalWeekKey();
   },
 
   isAllBossesDefeated: () => {
@@ -172,18 +189,24 @@ export const useBossStore = create<BossStore>((set, get) => ({
       kanjiTitle: currentBoss.kanjiTitle,
     };
 
-    // Actualizar historial asegurando no duplicar
     const filteredHistory = defeatHistory.filter((r) => r.bossId !== bossId);
     const updatedHistory = [...filteredHistory, newRecord];
+    const currentWeekKey = getLocalWeekKey();
 
-    set({ defeatedBossIds: updatedIds, defeatHistory: updatedHistory });
+    set({
+      defeatedBossIds: updatedIds,
+      defeatHistory: updatedHistory,
+      lastDefeatedWeekKey: currentWeekKey,
+    });
 
     try {
       const storageKey = `@fitrise_defeated_boss_ids_${uid}`;
       const historyKey = `@fitrise_boss_defeat_history_${uid}`;
+      const weekKey = `@fitrise_boss_last_week_${uid}`;
       await Promise.all([
         AsyncStorage.setItem(storageKey, JSON.stringify(updatedIds)),
         AsyncStorage.setItem(historyKey, JSON.stringify(updatedHistory)),
+        AsyncStorage.setItem(weekKey, currentWeekKey),
       ]);
     } catch (e) {
       console.warn('Error guardando progreso de jefes:', e);
@@ -192,14 +215,13 @@ export const useBossStore = create<BossStore>((set, get) => ({
     const nextBoss = WEEKLY_BOSSES.find((b) => !updatedIds.includes(b.id)) || null;
     const isAllConquered = updatedIds.length >= WEEKLY_BOSSES.length;
 
-    // Otorgar logro Cazador de Jefes
     await useAchievementStore.getState().unlockAchievement('boss_weekly_slayer', uid);
 
-    // Actualizar títulos del cazador
+    const progressState = useProgressStore.getState();
     await useTitleStore.getState().loadAndEvaluateTitle(uid, {
       bossDefeated: true,
-      weeklyCircuits: 1,
-      weeklyQuestDays: 1,
+      weeklyCircuits: Math.max(1, progressState.getWeeklyCircuitsCount()),
+      weeklyQuestDays: Math.max(1, progressState.getWeeklyQuestDaysCount()),
     });
 
     SoundEffects.playLevelUp();
@@ -214,13 +236,15 @@ export const useBossStore = create<BossStore>((set, get) => ({
   },
 
   resetBossProgress: async (uid: string) => {
-    set({ defeatedBossIds: [], defeatHistory: [] });
+    set({ defeatedBossIds: [], defeatHistory: [], lastDefeatedWeekKey: null });
     try {
       const storageKey = `@fitrise_defeated_boss_ids_${uid}`;
       const historyKey = `@fitrise_boss_defeat_history_${uid}`;
+      const weekKey = `@fitrise_boss_last_week_${uid}`;
       await Promise.all([
         AsyncStorage.setItem(storageKey, JSON.stringify([])),
         AsyncStorage.setItem(historyKey, JSON.stringify([])),
+        AsyncStorage.removeItem(weekKey),
       ]);
     } catch (e) {
       console.warn('Error reiniciando progreso de jefes:', e);

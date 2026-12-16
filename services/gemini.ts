@@ -92,6 +92,11 @@ export async function sendMessageToTutor(
     await energyStore.initialize();
   }
 
+  const activeApiKey = energyStore.getActiveApiKey();
+  if (!activeApiKey || !activeApiKey.trim()) {
+    throw new Error('NO_API_KEY');
+  }
+
   let manaConsumed = false;
   if (!options?.skipManaCheck) {
     const manaResult = await energyStore.consumeMana();
@@ -100,8 +105,6 @@ export async function sendMessageToTutor(
     }
     manaConsumed = true;
   }
-
-  const activeApiKey = energyStore.getActiveApiKey();
 
   const contextBlock = `
 PERFIL DEL USUARIO:
@@ -157,11 +160,15 @@ TELEMETRÍA SMARTWATCH EN VIVO:
     },
   };
 
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 8000);
+
   try {
     const response = await fetch(`${GEMINI_API_URL}?key=${activeApiKey}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
+      signal: controller.signal,
     });
 
     if (!response.ok) {
@@ -178,8 +185,10 @@ TELEMETRÍA SMARTWATCH EN VIVO:
     if (manaConsumed) {
       await energyStore.refundMana();
     }
-    console.error('Gemini error:', error);
+    console.warn('Gemini offline/API fallback:', error);
     throw error;
+  } finally {
+    clearTimeout(timeoutId);
   }
 }
 

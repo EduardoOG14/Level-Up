@@ -65,6 +65,6 @@ const styles = StyleSheet.create({
     borderWidth: 2,
   },
   label: {
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
 });

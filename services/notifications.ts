@@ -4,6 +4,13 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const NOTIFICATIONS_ENABLED_KEY = '@fitrise_notifications_enabled';
 
+let notifQueue: Promise<unknown> = Promise.resolve();
+function enqueueNotif<T>(fn: () => Promise<T>): Promise<T> {
+  const run = notifQueue.then(fn, fn);
+  notifQueue = run.catch(() => {});
+  return run;
+}
+
 // Configurar el comportamiento de notificaciones para Expo SDK 52 / SDK 58
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -73,6 +80,15 @@ export async function setupNotificationChannels(): Promise<void> {
 }
 
 export async function scheduleWorkoutAlarm(
+  hour: number,
+  minute: number,
+  planTitle: string,
+  days?: number[]
+): Promise<void> {
+  return enqueueNotif(() => scheduleWorkoutAlarmInternal(hour, minute, planTitle, days));
+}
+
+async function scheduleWorkoutAlarmInternal(
   hour: number,
   minute: number,
   planTitle: string,
@@ -159,12 +175,16 @@ export async function scheduleWorkoutAlarm(
 }
 
 export async function scheduleHydrationReminders(enabled: boolean): Promise<void> {
+  return enqueueNotif(() => scheduleHydrationRemindersInternal(enabled));
+}
+
+async function scheduleHydrationRemindersInternal(enabled: boolean): Promise<void> {
   try {
     await cancelNotificationsByCategory('hydration');
     if (!enabled) return;
     await setupNotificationChannels();
 
-    const hours = [11, 15, 18];
+    const hours = [10, 14, 17];
     for (const h of hours) {
       await Notifications.scheduleNotificationAsync({
         content: {
@@ -189,6 +209,14 @@ export async function scheduleHydrationReminders(enabled: boolean): Promise<void
 }
 
 export async function scheduleQuestsReminder(
+  enabled: boolean,
+  hour: number = 20,
+  minute: number = 0
+): Promise<void> {
+  return enqueueNotif(() => scheduleQuestsReminderInternal(enabled, hour, minute));
+}
+
+async function scheduleQuestsReminderInternal(
   enabled: boolean,
   hour: number = 20,
   minute: number = 0
@@ -236,20 +264,26 @@ export async function sendTestNotification(
   title: string = '⚡ SISTEMA CORTEX ACTIVO',
   body: string = 'Telemetría y canal de directivas tácticas sincronizados con éxito.'
 ): Promise<void> {
-  await setupNotificationChannels();
-  await Notifications.scheduleNotificationAsync({
-    content: {
-      title,
-      body,
-      sound: 'default',
-      priority: Notifications.AndroidNotificationPriority.MAX,
-      vibrate: [0, 500, 250, 500, 250, 500],
-      data: { category: 'test' },
-    },
-    trigger: {
-      channelId: 'workout-alarms-v2',
-    },
-  });
+  try {
+    await setupNotificationChannels();
+    await Notifications.scheduleNotificationAsync({
+      content: {
+        title,
+        body,
+        sound: 'default',
+        priority: Notifications.AndroidNotificationPriority.MAX,
+        vibrate: [0, 500, 250, 500, 250, 500],
+        data: { category: 'test' },
+      },
+      trigger: {
+        type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+        seconds: 2,
+        channelId: 'workout-alarms-v2',
+      },
+    });
+  } catch (err) {
+    console.warn('Error enviando notificación de prueba:', err);
+  }
 }
 
 class NotificationsService {
@@ -293,39 +327,43 @@ class NotificationsService {
   }
 
   public async scheduleDailyDirectives(): Promise<void> {
-    const enabled = await this.isEnabled();
-    if (!enabled) return;
+    return enqueueNotif(async () => {
+      const enabled = await this.isEnabled();
+      if (!enabled) return;
 
-    try {
-      const storedSettings = await AsyncStorage.getItem('@fitrise_plan_alarm_settings');
-      let hour = 8;
-      let minute = 0;
-      let days = [1, 2, 3, 4, 5, 6, 0];
-      let isAlarmEnabled = true;
-      let hydration = true;
-      let quests = true;
+      try {
+        const storedSettings = await AsyncStorage.getItem('@fitrise_plan_alarm_settings');
+        let hour = 8;
+        let minute = 0;
+        let days = [1, 2, 3, 4, 5, 6, 0];
+        let isAlarmEnabled = true;
+        let hydration = true;
+        let quests = true;
 
-      if (storedSettings) {
-        const parsed = JSON.parse(storedSettings);
-        if (typeof parsed.hour === 'number') hour = parsed.hour;
-        if (typeof parsed.minute === 'number') minute = parsed.minute;
-        if (Array.isArray(parsed.days)) days = parsed.days;
-        if (typeof parsed.enabled === 'boolean') isAlarmEnabled = parsed.enabled;
-        if (typeof parsed.hydrationReminder === 'boolean') hydration = parsed.hydrationReminder;
-        if (typeof parsed.questsReminder === 'boolean') quests = parsed.questsReminder;
+        if (storedSettings) {
+          const parsed = JSON.parse(storedSettings);
+          if (typeof parsed.hour === 'number') hour = parsed.hour;
+          if (typeof parsed.minute === 'number') minute = parsed.minute;
+          if (Array.isArray(parsed.days)) days = parsed.days;
+          if (typeof parsed.enabled === 'boolean') isAlarmEnabled = parsed.enabled;
+          if (typeof parsed.hydrationReminder === 'boolean') hydration = parsed.hydrationReminder;
+          if (typeof parsed.questsReminder === 'boolean') quests = parsed.questsReminder;
+        }
+
+        if (isAlarmEnabled) {
+          const storedPlan = await AsyncStorage.getItem('@fitrise_active_plan_id');
+          const planTitle = storedPlan ? 'Entrenamiento del Cazador' : 'Directiva Diaria';
+          await scheduleWorkoutAlarmInternal(hour, minute, planTitle, days);
+        } else {
+          await cancelNotificationsByCategory('workout');
+        }
+
+        await scheduleHydrationRemindersInternal(hydration);
+        await scheduleQuestsReminderInternal(quests, 20, 0);
+      } catch (e) {
+        console.warn('Error en scheduleDailyDirectives:', e);
       }
-
-      if (isAlarmEnabled) {
-        const storedPlan = await AsyncStorage.getItem('@fitrise_active_plan_id');
-        const planTitle = storedPlan ? 'Entrenamiento del Cazador' : 'Directiva Diaria';
-        await scheduleWorkoutAlarm(hour, minute, planTitle, days);
-      }
-
-      await scheduleHydrationReminders(hydration);
-      await scheduleQuestsReminder(quests, 20, 0);
-    } catch (e) {
-      console.warn('Error en scheduleDailyDirectives:', e);
-    }
+    });
   }
 
   public async sendImmediateNotification(title: string, body: string): Promise<void> {
@@ -333,8 +371,14 @@ class NotificationsService {
   }
 
   public async cancelAll(): Promise<void> {
-    await Notifications.cancelAllScheduledNotificationsAsync();
-    await AsyncStorage.setItem(NOTIFICATIONS_ENABLED_KEY, 'false');
+    return enqueueNotif(async () => {
+      try {
+        await Notifications.cancelAllScheduledNotificationsAsync();
+        await AsyncStorage.setItem(NOTIFICATIONS_ENABLED_KEY, 'false');
+      } catch (e) {
+        console.warn('Error cancelando todas las notificaciones:', e);
+      }
+    });
   }
 }
 

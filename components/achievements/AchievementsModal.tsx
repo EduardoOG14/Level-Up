@@ -8,6 +8,7 @@ import {
   ScrollView,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors, Fonts, Spacing, Radius } from '../../constants/theme';
 import {
   ACHIEVEMENTS_LIST,
@@ -33,6 +34,7 @@ const CATEGORY_TABS: { key: AchievementCategory | 'all'; label: string; icon: st
 ];
 
 export function AchievementsModal({ visible, onClose }: AchievementsModalProps) {
+  const insets = useSafeAreaInsets();
   const { user } = useUserStore();
   const { unlockedIds, isAllCompleted } = useAchievementStore();
   const [selectedCategory, setSelectedCategory] = useState<AchievementCategory | 'all'>('all');
@@ -56,7 +58,13 @@ export function AchievementsModal({ visible, onClose }: AchievementsModalProps) 
       onRequestClose={onClose}
     >
       <View style={styles.overlay}>
-        <View style={[styles.modalBox, isTranscendenceUnlocked && styles.transcendenceBox]}>
+        <View
+          style={[
+            styles.modalBox,
+            isTranscendenceUnlocked && styles.transcendenceBox,
+            { paddingBottom: Math.max(20, insets.bottom) },
+          ]}
+        >
           {/* Header */}
           <View style={styles.modalHeader}>
             <View style={{ flex: 1 }}>
@@ -71,7 +79,7 @@ export function AchievementsModal({ visible, onClose }: AchievementsModalProps) 
                   : `${unlockedCount} de ${totalCount} logros desbloqueados (${Math.round((unlockedCount / totalCount) * 100)}%)`}
               </Text>
             </View>
-            <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
+            <TouchableOpacity onPress={onClose} style={styles.closeBtn} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
               <Ionicons name="close" size={20} color={Colors.text.secondary} />
             </TouchableOpacity>
           </View>
@@ -225,7 +233,7 @@ const styles = StyleSheet.create({
   },
   transcendenceBox: {
     borderColor: '#F59E0B',
-    backgroundColor: '#120E08',
+    backgroundColor: Colors.bg.deepCard,
   },
   modalHeader: {
     flexDirection: 'row',
@@ -235,7 +243,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     color: Colors.text.primary,
     fontSize: 18,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   transcendenceTitle: {
     color: '#F59E0B',
@@ -247,8 +255,11 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   closeBtn: {
-    padding: 6,
+    width: 36,
+    height: 36,
     borderRadius: Radius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
     backgroundColor: Colors.bg.card,
     borderWidth: 1,
     borderColor: Colors.border,
@@ -274,8 +285,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     backgroundColor: Colors.bg.card,
-    paddingVertical: 6,
+    paddingVertical: 8,
     paddingHorizontal: 14,
+    minHeight: 36,
     borderRadius: Radius.full,
     borderWidth: 1,
     borderColor: Colors.border,
@@ -287,25 +299,23 @@ const styles = StyleSheet.create({
   categoryTabText: {
     color: Colors.text.secondary,
     fontSize: 12,
-    fontWeight: '600',
+    fontFamily: Fonts.semibold,
   },
   categoryTabTextActive: {
     color: Colors.text.inverse,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   achievementCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.bg.card,
+    backgroundColor: '#0A0F1A',
     borderRadius: Radius.lg,
     padding: 12,
     borderWidth: 1,
     borderColor: Colors.border,
     gap: 12,
-    opacity: 0.6,
   },
   achievementCardUnlocked: {
-    opacity: 1,
     borderColor: Colors.borderAccent,
     backgroundColor: Colors.bg.elevated,
   },
@@ -326,16 +336,17 @@ const styles = StyleSheet.create({
     fontSize: 20,
   },
   achTitle: {
-    color: '#94A3B8',
+    color: Colors.text.secondary,
     fontSize: 14,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   achTitleUnlocked: {
     color: '#F8FAFC',
   },
   achDesc: {
-    color: '#64748B',
+    color: Colors.text.muted,
     fontSize: 11,
+    fontFamily: Fonts.regular,
     marginTop: 2,
     lineHeight: 15,
   },
@@ -351,9 +362,9 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(16, 185, 129, 0.3)',
   },
   rewardText: {
-    color: '#94A3B8',
+    color: Colors.text.secondary,
     fontSize: 11,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   rewardTextUnlocked: {
     color: '#10B981',

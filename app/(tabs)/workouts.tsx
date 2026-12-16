@@ -14,12 +14,14 @@ import {
 } from 'react-native';
 import { SafeScreen } from '../../components/ui/SafeScreen';
 import { Ionicons } from '@expo/vector-icons';
+import { useLocalSearchParams } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useUserStore } from '../../stores/userStore';
 import { usePlanStore } from '../../stores/planStore';
+import { useToastStore } from '../../stores/toastStore';
 import { generateWorkoutPlan } from '../../services/gemini';
 import { Card } from '../../components/ui/Card';
-import { Colors, Fonts, Spacing, Radius } from '../../constants/theme';
+import { Colors, Fonts, Spacing, Radius, getContrastTextColor } from '../../constants/theme';
 import { TRAINING_PLANS, type PlanType, type TrainingPlan } from '../../constants/plans';
 import {
   getAdaptedPlansForUser,
@@ -96,6 +98,7 @@ export default function WorkoutsScreen() {
     defeatedBossIds,
     getActiveBoss,
     isBossDefeated,
+    hasDefeatedBossThisWeek,
     isAllBossesDefeated,
     recordBossDefeat,
     initialize: initBossStore,
@@ -109,7 +112,7 @@ export default function WorkoutsScreen() {
   }, [user?.uid, initBossStore]);
 
   const currentBoss = getActiveBoss();
-  const isBossDefeatedThisWeek = isBossDefeated(currentBoss.id);
+  const isBossDefeatedThisWeek = hasDefeatedBossThisWeek() || isBossDefeated(currentBoss.id);
   const bossStepNumber = Math.min(
     WEEKLY_BOSSES.length,
     WEEKLY_BOSSES.findIndex((b) => b.id === currentBoss.id) + 1
@@ -133,7 +136,16 @@ export default function WorkoutsScreen() {
   const [pendingRestDayNumber, setPendingRestDayNumber] = useState<number>(1);
   const [pendingRestPlan, setPendingRestPlan] = useState<TrainingPlan | null>(null);
 
+  const { tab } = useLocalSearchParams<{ tab?: string }>();
   const [activeTab, setActiveTab] = useState<'plans' | 'boss' | 'express'>('plans');
+  const completingDungeonRef = useRef(false);
+  const togglingDayRef = useRef(false);
+
+  useEffect(() => {
+    if (tab === 'boss' || tab === 'express' || tab === 'plans') {
+      setActiveTab(tab);
+    }
+  }, [tab]);
   const [selectedPlanCategory, setSelectedPlanCategory] = useState<PlanType | 'all'>('all');
   const [catalogExpanded, setCatalogExpanded] = useState(false);
   const [circuitAutoStart, setCircuitAutoStart] = useState(true);
@@ -149,15 +161,13 @@ export default function WorkoutsScreen() {
 
   useEffect(() => {
     let isMounted = true;
-    CortexDirective.getCortexDirectives(user).then((res) => {
-      if (isMounted) {
-        setCortexDirectives(res);
-        const current = getActivePlan();
-        if ((!current || current.type === 'daily') && res.dailyPlan && activePlanId !== res.dailyPlan.id) {
-          setActivePlan(res.dailyPlan.id);
-        }
-      }
-    });
+    (async () => {
+      await usePlanStore.getState().initialize();
+      const res = await CortexDirective.getCortexDirectives(user);
+      if (!isMounted) return;
+      setCortexDirectives(res);
+      await usePlanStore.getState().syncCortexDailyDirective(user);
+    })();
     return () => {
       isMounted = false;
     };
@@ -195,12 +205,12 @@ export default function WorkoutsScreen() {
         Animated.timing(pulseAnim, {
           toValue: 1,
           duration: 1600,
-          useNativeDriver: false,
+          useNativeDriver: true,
         }),
         Animated.timing(pulseAnim, {
           toValue: 0,
           duration: 1600,
-          useNativeDriver: false,
+          useNativeDriver: true,
         }),
       ])
     );
@@ -319,13 +329,15 @@ export default function WorkoutsScreen() {
           userProfile
         );
 
-        // Sincronizar la vista de estaciones de la pantalla con los ejercicios adaptados
         parsed.main = validatedCircuit.map((c) => ({
           exercise: c.name,
           sets: c.sets,
           reps: c.repsLabel,
           xp: c.xpReward,
         }));
+        parsed._validatedCircuit = validatedCircuit;
+        parsed._duration = type.duration;
+        parsed._focus = type.focus;
         setWorkout(parsed);
 
         const customData: CustomCircuitData = {
@@ -338,19 +350,26 @@ export default function WorkoutsScreen() {
         };
 
         setDungeonCircuit(customData);
-        // Abrir y ejecutar de inmediato el circuito al ser generado
         setShowDungeonModal(true);
       } else {
-        // Fallback resiliente con el catálogo completo de 1,324 ejercicios
         const localCircuit = generateProceduralCustomDungeon(type.label, type.duration, userAdaptationProfile);
+        const totalXp = 160 + (user?.level || 1) * 3;
         const customData: CustomCircuitData = {
           title: `Mazmorra CORTEX: ${type.label}`,
           subtitle: type.focus,
           duration: type.duration,
-          xpReward: 160 + (user?.level || 1) * 3,
+          xpReward: totalXp,
           circuit: localCircuit,
           emoji: '⚡',
         };
+        setWorkout({
+          title: customData.title,
+          totalXP: totalXp,
+          main: localCircuit.map((c) => ({ exercise: c.name, sets: c.sets, reps: c.repsLabel, xp: c.xpReward })),
+          _validatedCircuit: localCircuit,
+          _duration: type.duration,
+          _focus: type.focus,
+        });
         setDungeonCircuit(customData);
         setShowDungeonModal(true);
       }
@@ -374,16 +393,24 @@ export default function WorkoutsScreen() {
           ]
         );
       } else {
-        // Fallback resiliente offline con los 1,324 ejercicios
         const localCircuit = generateProceduralCustomDungeon(type.label, type.duration, userAdaptationProfile);
+        const totalXp = 160 + (user?.level || 1) * 3;
         const customData: CustomCircuitData = {
           title: `Mazmorra CORTEX: ${type.label}`,
           subtitle: type.focus,
           duration: type.duration,
-          xpReward: 160 + (user?.level || 1) * 3,
+          xpReward: totalXp,
           circuit: localCircuit,
           emoji: '⚡',
         };
+        setWorkout({
+          title: customData.title,
+          totalXP: totalXp,
+          main: localCircuit.map((c) => ({ exercise: c.name, sets: c.sets, reps: c.repsLabel, xp: c.xpReward })),
+          _validatedCircuit: localCircuit,
+          _duration: type.duration,
+          _focus: type.focus,
+        });
         setDungeonCircuit(customData);
         setShowDungeonModal(true);
       }
@@ -392,64 +419,98 @@ export default function WorkoutsScreen() {
     }
   };
 
-  const completeCustomWorkout = async () => {
+  const handleLaunchExpressWorkout = () => {
     if (!workout) return;
-    const xp = workout.totalXP || 150;
-    await addXP(xp, 'strength');
-    Alert.alert('¡Mazmorra Conquistada! 🏆', `Has obtenido +${xp} XP del Sistema CORTEX.`, [
-      {
-        text: '¡Excelente!',
-        onPress: () => {
-          setWorkout(null);
-          setDungeonCircuit(null);
-        },
-      },
-    ]);
+    const circuitToRun: CircuitExercise[] = Array.isArray(workout._validatedCircuit) && workout._validatedCircuit.length > 0
+      ? workout._validatedCircuit
+      : (workout.main || []).map((ex: any) => {
+          const g = resolveExerciseGuide(ex.exercise || '');
+          return {
+            id: g.imageKey,
+            name: ex.exercise || g.name,
+            targetCount: g.targetCount || 12,
+            repsLabel: ex.reps || '12 reps',
+            imageKey: g.imageKey,
+            muscles: g.muscles,
+            sets: ex.sets || 3,
+            restTimeSeconds: 20,
+            xpReward: ex.xp || 30,
+          };
+        });
+    setDungeonCircuit({
+      title: workout.title || 'Mazmorra Exprés CORTEX',
+      subtitle: workout._focus || 'Circuito Instantáneo',
+      duration: workout._duration || 20,
+      xpReward: workout.totalXP || 150,
+      circuit: circuitToRun,
+      emoji: '⚡',
+    });
+    setShowDungeonModal(true);
   };
 
   const handleCompleteDungeonCircuit = async (_: number, xpReward: number, primaryStat?: HunterStatKey) => {
-    await addXP(xpReward, primaryStat || 'strength');
-    const isBossRaid = dungeonCircuit?.title.includes('Asalto Semanal');
+    if (completingDungeonRef.current) return;
+    completingDungeonRef.current = true;
+    const activeDungeon = dungeonCircuit;
     setShowDungeonModal(false);
     setWorkout(null);
     setDungeonCircuit(null);
 
-    if (isBossRaid && user?.uid) {
-      const routineSnapshot = (dungeonCircuit?.circuit || currentBoss.circuit).map((ex) => ({
-        id: ex.id,
-        name: ex.name,
-        targetCount: ex.targetCount,
-        repsLabel: ex.repsLabel,
-        muscles: ex.muscles,
-        sets: ex.sets,
-        xpReward: ex.xpReward,
-      }));
+    try {
+      await addXP(xpReward, primaryStat || 'strength');
+      const isBossRaid = !!activeDungeon?.title.includes('Asalto Semanal');
+      const currentUser = useUserStore.getState().user;
 
-      const result = await recordBossDefeat(
-        currentBoss.id,
-        user.uid,
-        routineSnapshot,
-        user?.level || 1
-      );
+      if (currentUser?.uid) {
+        await StreakEngine.recordRoutineCompleted(
+          currentUser.uid,
+          activeDungeon?.title || 'Mazmorra CORTEX',
+          xpReward,
+          'dungeon'
+        );
+      }
 
-      // ⚔️ SURGE: Extraer el alma del Jefe derrotado para el Ejército de Sombras
-      await extractShadow(currentBoss.id, user.uid);
+      if (isBossRaid && currentUser?.uid) {
+        const routineSnapshot = (activeDungeon?.circuit || currentBoss.circuit).map((ex) => ({
+          id: ex.id,
+          name: ex.name,
+          targetCount: ex.targetCount,
+          repsLabel: ex.repsLabel,
+          muscles: ex.muscles,
+          sets: ex.sets,
+          xpReward: ex.xpReward,
+        }));
 
-      setLastDefeatedBossInfo({
-        name: currentBoss.name,
-        title: currentBoss.title,
-        rank: 'RANGO S',
-        xpReward: xpReward,
-      });
+        await recordBossDefeat(
+          currentBoss.id,
+          currentUser.uid,
+          routineSnapshot,
+          currentUser.level || 1
+        );
 
-      Haptics.triumph();
-      SoundEffects.playLevelUp();
+        await extractShadow(currentBoss.id, currentUser.uid);
 
-      // Abrir modal de victoria compartible y extracción de sombras
-      setShowBossVictoryShareModal(true);
-    } else {
-      Haptics.triumph();
-      Alert.alert('¡Mazmorra Conquistada! 🏆', `Has obtenido +${xpReward} XP del Sistema CORTEX.`);
+        setLastDefeatedBossInfo({
+          name: currentBoss.name,
+          title: currentBoss.title,
+          rank: currentBoss.rankBadge || 'RANGO S',
+          imageUrl: currentBoss.imageUrl,
+          xpReward: xpReward,
+        });
+
+        Haptics.triumph();
+        SoundEffects.playLevelUp();
+        setShowBossVictoryShareModal(true);
+      } else {
+        Haptics.triumph();
+        useToastStore.getState().showSystemToast({
+          tag: '[ MAZMORRA CONQUISTADA ]',
+          title: `+${xpReward} EXP obtenidos`,
+          tone: 'gold',
+        });
+      }
+    } finally {
+      completingDungeonRef.current = false;
     }
   };
 
@@ -485,25 +546,58 @@ export default function WorkoutsScreen() {
     Haptics.heavy();
   };
 
-  const handleSelectPlan = async (plan: TrainingPlan) => {
-    await setActivePlan(plan.id);
+  const applySelectPlan = async (plan: TrainingPlan) => {
+    await setActivePlan(plan.id, true);
     const isRoutineDoneToday = usePlanStore.getState().isTodayRoutineCompleted();
 
     if (isRoutineDoneToday) {
-      // El usuario ya entrenó hoy y activó otro plan
       setPendingRestPlan(plan);
       setPendingRestDayNumber(1);
       setShowRestAdvisoryModal(true);
     } else {
-      Alert.alert(
-        'Directiva Asignada ⚡',
-        `CORTEX ha establecido "${plan.title}" como tu protocolo de combate activo.`
-      );
+      useToastStore.getState().showSystemToast({
+        tag: '[ DIRECTIVA ASIGNADA ]',
+        title: plan.title,
+        subtitle: 'Protocolo de combate activo',
+        tone: 'cyan',
+      });
     }
   };
 
+  const handleSelectPlan = async (plan: TrainingPlan, isLocked?: boolean) => {
+    if (isLocked) {
+      Haptics.warning();
+      useToastStore.getState().showSystemToast({
+        tag: '[ RANGO INSUFICIENTE ]',
+        title: 'Sube a Rango C para desbloquear este programa',
+        tone: 'danger',
+      });
+      return;
+    }
+
+    if (
+      activePlan &&
+      activePlan.id !== plan.id &&
+      activePlan.daysSchedule.length > 1 &&
+      completedDayNumbers.length > 0 &&
+      !isCurrentPlanCompleted()
+    ) {
+      Alert.alert(
+        '¿Cambiar plan en curso?',
+        `Llevas ${completedDayNumbers.length}/${activePlan.daysSchedule.length} días en "${activePlan.title}". Cambiar al nuevo plan reiniciará el avance del ciclo actual.`,
+        [
+          { text: 'Mantener actual', style: 'cancel' },
+          { text: 'Sí, cambiar plan', onPress: () => applySelectPlan(plan) },
+        ]
+      );
+      return;
+    }
+
+    await applySelectPlan(plan);
+  };
+
   const handleSelectPlanAndStart = async (plan: TrainingPlan) => {
-    await setActivePlan(plan.id);
+    await setActivePlan(plan.id, true);
     setCircuitAutoStart(true);
     handleOpenCircuit(1, true);
   };
@@ -518,12 +612,13 @@ export default function WorkoutsScreen() {
           ? await CortexDirective.resetToAutonomous(user)
           : await CortexDirective.recalibrateDailyDirective(user, focus);
       setCortexDirectives(updated);
-      await setActivePlan(updated.dailyPlan.id);
+      await setActivePlan(updated.dailyPlan.id, true);
       setShowRecalibrateModal(false);
-      Alert.alert(
-        'Directiva CORTEX Recalibrada ⚡',
-        `El Sistema ha establecido: "${updated.dailyPlan.title}".`
-      );
+      useToastStore.getState().showSystemToast({
+        tag: '[ DIRECTIVA RECALIBRADA ]',
+        title: updated.dailyPlan.title,
+        tone: 'cyan',
+      });
     } catch (e) {
       console.warn('Error recalibrando directiva:', e);
     } finally {
@@ -531,14 +626,27 @@ export default function WorkoutsScreen() {
     }
   };
 
-  const handleToggleDayComplete = async (dayNumber: number, xpReward: number) => {
-    if (completedDayNumbers.includes(dayNumber)) return;
-    const res = await completePlanDay(dayNumber);
-    if (res.isPlanFullyCompleted && activePlan) {
-      setCompletedModalPlan(activePlan);
-      setShowPlanCompletedModal(true);
-    } else {
-      Alert.alert('¡Día Conquistado! ⚔️', `Sumaste +${xpReward} XP a tu progreso.`);
+  const handleToggleDayComplete = async (
+    dayNumber: number,
+    xpReward: number,
+    primaryStat?: HunterStatKey
+  ) => {
+    if (togglingDayRef.current || completedDayNumbers.includes(dayNumber)) return;
+    togglingDayRef.current = true;
+    try {
+      const res = await completePlanDay(dayNumber, primaryStat || 'strength');
+      if (res.isPlanFullyCompleted && activePlan) {
+        setCompletedModalPlan(activePlan);
+        setShowPlanCompletedModal(true);
+      } else {
+        useToastStore.getState().showSystemToast({
+          tag: '[ DÍA CONQUISTADO ]',
+          title: `+${xpReward} XP sumados a tu progreso`,
+          tone: 'emerald',
+        });
+      }
+    } finally {
+      togglingDayRef.current = false;
     }
   };
 
@@ -546,6 +654,8 @@ export default function WorkoutsScreen() {
     () => ({
       fitnessLevel: user?.fitnessLevel || 'beginner',
       level: user?.level || 1,
+      totalXP: user?.totalXP,
+      rank: user?.rank,
       equipment: user?.equipment || ['none'],
       weight: user?.weight,
       height: user?.height,
@@ -554,6 +664,8 @@ export default function WorkoutsScreen() {
     [
       user?.fitnessLevel,
       user?.level,
+      user?.totalXP,
+      user?.rank,
       user?.equipment,
       user?.weight,
       user?.height,
@@ -855,8 +967,11 @@ export default function WorkoutsScreen() {
               </View>
             )}
 
-            {/* Tarjeta Hero: Plan Activo Multi-Día o Plan Conquistado */}
-            {activePlan && (activePlan.daysSchedule.length > 1 || isCurrentPlanCompleted()) && (
+            {/* Tarjeta Hero: Plan Activo (Multi-Día o Diario Seleccionado Manualmente) */}
+            {activePlan &&
+              (activePlan.daysSchedule.length > 1 ||
+                isCurrentPlanCompleted() ||
+                (cortexDirectives?.dailyPlan?.id && cortexDirectives.dailyPlan.id !== activePlan.id)) && (
               isCurrentPlanCompleted() ? (
                 <View style={styles.conqueredPlanCard}>
                   {/* Header Conquistado */}
@@ -1098,7 +1213,11 @@ export default function WorkoutsScreen() {
                           {/* Botón Indicador de Check idéntico a Misiones Diarias */}
                           <TouchableOpacity
                             style={[styles.miniCheckButton, done && styles.miniCheckButtonDone]}
-                            onPress={() => handleToggleDayComplete(d.dayNumber, d.xpReward)}
+                            onPress={(e) => {
+                              e.stopPropagation?.();
+                              handleToggleDayComplete(d.dayNumber, d.xpReward);
+                            }}
+                            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                             activeOpacity={0.7}
                           >
                             {done ? (
@@ -1132,7 +1251,7 @@ export default function WorkoutsScreen() {
                             </Text>
                           </View>
 
-                          <Ionicons name="chevron-forward" size={14} color="#64748B" />
+                          <Ionicons name="chevron-forward" size={14} color={Colors.text.muted} />
                         </TouchableOpacity>
                       );
                     })}
@@ -1217,9 +1336,9 @@ export default function WorkoutsScreen() {
                         <Text
                           style={{
                             color: plan.statusBadge.color,
-                            fontSize: 10,
-                            fontWeight: '900',
-                            letterSpacing: 0.6,
+                            fontSize: 11,
+                            fontFamily: Fonts.extrabold,
+                            letterSpacing: 0.4,
                           }}
                         >
                           {plan.statusBadge.text}
@@ -1259,12 +1378,20 @@ export default function WorkoutsScreen() {
                       </View>
 
                       <TouchableOpacity
-                        style={[styles.selectBtn, isActive && styles.selectBtnActive]}
-                        onPress={() => handleSelectPlan(plan)}
+                        style={[
+                          styles.selectBtn,
+                          isActive && styles.selectBtnActive,
+                          plan.statusBadge?.isLocked && { opacity: 0.55 },
+                        ]}
+                        onPress={() => handleSelectPlan(plan, plan.statusBadge?.isLocked)}
                         activeOpacity={0.8}
                       >
                         <Text style={[styles.selectBtnText, isActive && styles.selectBtnTextActive]}>
-                          {isActive ? '✓ En Curso' : 'Activar Plan'}
+                          {plan.statusBadge?.isLocked
+                            ? '🔒 Bloqueado'
+                            : isActive
+                            ? '✓ En Curso'
+                            : 'Activar Plan'}
                         </Text>
                       </TouchableOpacity>
                     </View>
@@ -1623,8 +1750,15 @@ export default function WorkoutsScreen() {
                   onPress={handleStartBossRaid}
                   activeOpacity={0.85}
                 >
-                  <Ionicons name="skull" size={18} color={Colors.text.inverse} />
-                  <Text style={styles.bossBattleBtnText}>DESAFIAR AL MONARCA DE MAZMORRA</Text>
+                  <Ionicons name="skull" size={18} color={getContrastTextColor(currentBoss.color)} />
+                  <Text
+                    style={[
+                      styles.bossBattleBtnText,
+                      { color: getContrastTextColor(currentBoss.color) },
+                    ]}
+                  >
+                    DESAFIAR AL MONARCA DE MAZMORRA
+                  </Text>
                 </TouchableOpacity>
               ) : (
                 <TouchableOpacity
@@ -1792,10 +1926,10 @@ export default function WorkoutsScreen() {
                   </View>
                 )}
 
-                {/* Botón Iniciar Circuito de Mazmorra */}
+                {/* Botón Iniciar Circuito de Mazmorra (Reconstruye desde workout actual) */}
                 <TouchableOpacity
                   style={styles.startDungeonCircuitBtn}
-                  onPress={() => setShowDungeonModal(true)}
+                  onPress={handleLaunchExpressWorkout}
                   activeOpacity={0.85}
                 >
                   <Ionicons name="play" size={18} color={Colors.text.inverse} />
@@ -1823,6 +1957,7 @@ export default function WorkoutsScreen() {
         plan={activePlan || null}
         dayNumber={circuitDayNumber}
         autoStart={circuitAutoStart}
+        skipInternalCircuitLog={true}
         onClose={() => setShowCircuitModal(false)}
         onCompleteDay={handleToggleDayComplete}
       />
@@ -1832,6 +1967,7 @@ export default function WorkoutsScreen() {
         visible={showDungeonModal}
         customCircuit={dungeonCircuit}
         autoStart={true}
+        skipInternalCircuitLog={true}
         onClose={() => setShowDungeonModal(false)}
         onCompleteDay={handleCompleteDungeonCircuit}
       />
@@ -1894,6 +2030,7 @@ export default function WorkoutsScreen() {
               <TouchableOpacity
                 onPress={() => setShowRecalibrateModal(false)}
                 style={styles.recalibrateCloseBtn}
+                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
               >
                 <Ionicons name="close" size={20} color="#98A2B3" />
               </TouchableOpacity>
@@ -1935,9 +2072,11 @@ export default function WorkoutsScreen() {
       <RaidClearShareModal
         visible={showBossVictoryShareModal}
         onClose={() => setShowBossVictoryShareModal(false)}
+        isBossRaid={true}
         bossName={lastDefeatedBossInfo?.name || currentBoss.name}
         bossTitle={lastDefeatedBossInfo?.title || currentBoss.title}
-        rankBadge={lastDefeatedBossInfo?.rank || 'RANGO S'}
+        rankBadge={lastDefeatedBossInfo?.rank || currentBoss.rankBadge || 'RANGO S'}
+        bossImageUrl={lastDefeatedBossInfo?.imageUrl || currentBoss.imageUrl}
         hunterName={user?.name || 'Cazador del Sistema'}
         hunterLevel={user?.level || 1}
         xpEarned={lastDefeatedBossInfo?.xpReward || currentBoss.xpReward}
@@ -2795,7 +2934,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   focusCard: {
-    width: '48.5%',
+    width: '48%',
     backgroundColor: Colors.bg.card,
     borderRadius: 16,
     padding: 12,
@@ -2861,9 +3000,9 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   reRollBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     backgroundColor: 'rgba(0, 229, 255, 0.14)',
     alignItems: 'center',
     justifyContent: 'center',
@@ -2981,9 +3120,9 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   bossTeaserTag: {
-    fontSize: 9.5,
-    fontWeight: 'bold',
-    letterSpacing: 0.8,
+    fontSize: 11,
+    fontFamily: Fonts.bold,
+    letterSpacing: 0.6,
   },
   bossXpMiniBadge: {
     flexDirection: 'row',
@@ -2995,13 +3134,13 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   bossXpMiniText: {
-    fontSize: 10,
-    fontWeight: 'bold',
+    fontSize: 11,
+    fontFamily: Fonts.bold,
     color: '#F59E0B',
   },
   bossTeaserName: {
     fontSize: 14,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
     color: '#F8FAFC',
   },
   bossTeaserSub: {
@@ -3598,7 +3737,10 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.bold,
   },
   recalibrateCloseBtn: {
-    padding: 4,
+    width: 40,
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   recalibrateModalDesc: {
     color: Colors.text.secondary,

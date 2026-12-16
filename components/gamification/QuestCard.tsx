@@ -9,6 +9,8 @@ export interface Quest {
   description: string;
   category: 'exercise' | 'nutrition' | 'hydration' | 'sleep' | 'mental';
   xpReward: number;
+  awardedXP?: number;
+  awardedStatGain?: number;
   statBoost?: { stat: string; value: number };
   icon: string;
   completed: boolean;
@@ -32,10 +34,10 @@ interface QuestCardProps {
 
 const categoryColors: Record<string, string> = {
   exercise: Colors.brand.primary,
-  nutrition: '#10B981',
-  hydration: '#3B82F6',
-  sleep: '#8B5CF6',
-  mental: '#F59E0B',
+  nutrition: Colors.brand.success,
+  hydration: Colors.brand.info,
+  sleep: Colors.brand.secondary,
+  mental: Colors.brand.gold,
 };
 
 export function QuestCard({ quest, onComplete, onPress }: QuestCardProps) {
@@ -80,6 +82,7 @@ export function QuestCard({ quest, onComplete, onPress }: QuestCardProps) {
             onComplete(quest.id);
           }
         }}
+        hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         disabled={quest.completed}
         activeOpacity={0.7}
       >
@@ -102,7 +105,8 @@ const styles = StyleSheet.create({
     borderColor: Colors.border,
   },
   completed: {
-    opacity: 0.6,
+    backgroundColor: 'rgba(16, 185, 129, 0.06)',
+    borderColor: 'rgba(16, 185, 129, 0.35)',
   },
   iconContainer: {
     width: 44,
@@ -120,7 +124,7 @@ const styles = StyleSheet.create({
   title: {
     color: Colors.text.primary,
     fontSize: Fonts.sizes.base,
-    fontWeight: '600',
+    fontFamily: Fonts.semibold,
     marginBottom: 2,
   },
   completedText: {
@@ -130,6 +134,7 @@ const styles = StyleSheet.create({
   description: {
     color: Colors.text.secondary,
     fontSize: Fonts.sizes.sm,
+    fontFamily: Fonts.regular,
     marginBottom: Spacing.xs,
   },
   rewards: {
@@ -141,11 +146,12 @@ const styles = StyleSheet.create({
   xp: {
     color: Colors.brand.accent,
     fontSize: Fonts.sizes.xs,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   statBoost: {
     color: Colors.brand.primary,
     fontSize: Fonts.sizes.xs,
+    fontFamily: Fonts.medium,
     textTransform: 'capitalize',
   },
   videoBadge: {
@@ -153,26 +159,26 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 3,
     backgroundColor: 'rgba(0, 229, 255, 0.14)',
-    paddingHorizontal: 6,
+    paddingHorizontal: 7,
     paddingVertical: 2,
     borderRadius: Radius.full,
   },
   videoBadgeText: {
     color: Colors.brand.accent,
-    fontSize: 10,
-    fontWeight: '600',
+    fontSize: 11,
+    fontFamily: Fonts.semibold,
   },
   checkBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
   },
   checkIcon: {
-    color: '#fff',
+    color: Colors.text.inverse,
     fontSize: 16,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
 });

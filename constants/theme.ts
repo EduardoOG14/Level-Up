@@ -84,3 +84,19 @@ export const Radius = {
   pill: 9999,
   full: 9999,
 };
+
+/**
+ * Calcula color de texto legible (WCAG AA+) según la luminancia del fondo hex (#RRGGBB).
+ */
+export function getContrastTextColor(bgHex?: string): string {
+  if (!bgHex || typeof bgHex !== 'string') return Colors.text.inverse;
+  const clean = bgHex.replace('#', '').trim();
+  if (clean.length !== 6) return Colors.text.inverse;
+  const rRaw = parseInt(clean.slice(0, 2), 16) / 255;
+  const gRaw = parseInt(clean.slice(2, 4), 16) / 255;
+  const bRaw = parseInt(clean.slice(4, 6), 16) / 255;
+  if ([rRaw, gRaw, bRaw].some((v) => Number.isNaN(v))) return Colors.text.inverse;
+  const lin = (c: number) => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+  const L = 0.2126 * lin(rRaw) + 0.7152 * lin(gRaw) + 0.0722 * lin(bRaw);
+  return L > 0.179 ? Colors.text.inverse : '#FFFFFF';
+}

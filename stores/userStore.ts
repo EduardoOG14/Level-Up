@@ -3,6 +3,12 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getLevelByXP, getRankByXP } from '../constants/ranks';
 import { useShadowArmyStore } from './shadowArmyStore';
 import { useToastStore } from './toastStore';
+import {
+  getLocalDateKey,
+  getYesterdayDateKey,
+  normalizeToDateKey,
+  safeParseJson,
+} from '../services/dateUtils';
 
 export interface UserStats {
   strength: number;
@@ -46,6 +52,13 @@ export interface UserProfile {
 
 const STORAGE_KEY = '@fitrise_local_user';
 
+let userWriteQueue: Promise<unknown> = Promise.resolve();
+function enqueueUserWrite(op: () => Promise<void>): Promise<void> {
+  const next = userWriteQueue.then(op, op);
+  userWriteQueue = next.catch(() => {});
+  return next;
+}
+
 interface UserStore {
   user: UserProfile | null;
   isLoading: boolean;
@@ -53,7 +66,12 @@ interface UserStore {
   setUser: (user: UserProfile | null) => void;
   setLoading: (loading: boolean) => void;
   loadLocalUser: () => Promise<UserProfile | null>;
-  addXP: (amount: number, statKey?: keyof UserStats, silent?: boolean) => Promise<void>;
+  addXP: (
+    amount: number,
+    statKey?: keyof UserStats,
+    silent?: boolean,
+    exactStatRevert?: number
+  ) => Promise<{ xpApplied: number; statApplied: number }>;
   updateStreak: () => Promise<void>;
   updateProfile: (updates: Partial<UserProfile>) => Promise<void>;
   resetUser: () => Promise<void>;
@@ -92,8 +110,13 @@ export const useUserStore = create<UserStore>((set, get) => ({
     try {
       set({ isLoading: true });
       const raw = await AsyncStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const userData: UserProfile = JSON.parse(raw);
+      const userData = safeParseJson<UserProfile | null>(
+        raw,
+        null,
+        (val): val is UserProfile =>
+          typeof val === 'object' && val !== null && typeof (val as UserProfile).uid === 'string'
+      );
+      if (userData) {
         set({ user: userData, isAuthenticated: true, isLoading: false });
         return userData;
       }
@@ -104,13 +127,18 @@ export const useUserStore = create<UserStore>((set, get) => ({
     return null;
   },
 
-  addXP: async (amount: number, statKey?: keyof UserStats, silent: boolean = false) => {
+  addXP: async (
+    amount: number,
+    statKey?: keyof UserStats,
+    silent: boolean = false,
+    exactStatRevert?: number
+  ) => {
     const { user } = get();
-    if (!user) return;
+    if (!user) return { xpApplied: 0, statApplied: 0 };
 
-    // Bonificación pasiva del Ejército de Sombras (EXP + Stat correspondiente)
     let finalAmount = amount;
     let statGain = amount >= 100 ? 2 : 1;
+
     if (amount > 0) {
       try {
         const shadowStore = useShadowArmyStore.getState();
@@ -120,7 +148,10 @@ export const useUserStore = create<UserStore>((set, get) => ({
         }
         if (statKey && (statKey === 'strength' || statKey === 'agility' || statKey === 'vitality')) {
           const statMultiplier = shadowStore.getActiveBuffMultiplier(statKey);
-          if (statMultiplier > 1) {
+          const buffPct = Math.round((statMultiplier - 1) * 100);
+          if (buffPct >= 20) {
+            statGain += 2;
+          } else if (buffPct > 0) {
             statGain += 1;
           }
         }
@@ -129,52 +160,71 @@ export const useUserStore = create<UserStore>((set, get) => ({
       }
     }
 
-    const newXP = Math.max(0, user.totalXP + finalAmount);
-    const newLevel = getLevelByXP(newXP);
-    const newRank = getRankByXP(newXP);
+    const revertAmount = Math.max(0, exactStatRevert ?? (Math.abs(amount) >= 100 ? 2 : 1));
+    let actualStatApplied = 0;
 
-    const updatedStats = { ...user.stats };
-    if (statKey) {
-      if (amount > 0) {
-        updatedStats[statKey] = Math.min((updatedStats[statKey] || 1) + statGain, 999);
-      } else if (amount < 0) {
-        updatedStats[statKey] = Math.max(1, (updatedStats[statKey] || 1) - 1);
+    let newUserSnapshot: UserProfile | null = null;
+    let prevRank = user.rank;
+    let prevLevel = user.level;
+    let nextLevel = user.level;
+    let nextRankObj = getRankByXP(user.totalXP);
+
+    set((state) => {
+      const latest = state.user;
+      if (!latest) return state;
+      prevRank = latest.rank;
+      prevLevel = latest.level;
+
+      const newXP = Math.max(0, latest.totalXP + finalAmount);
+      nextLevel = getLevelByXP(newXP);
+      nextRankObj = getRankByXP(newXP);
+
+      const updatedStats = { ...latest.stats };
+      if (statKey) {
+        if (amount > 0) {
+          const prevVal = updatedStats[statKey] || 1;
+          updatedStats[statKey] = Math.min(prevVal + statGain, 999);
+          actualStatApplied = updatedStats[statKey] - prevVal;
+        } else if (amount < 0) {
+          const prevVal = updatedStats[statKey] || 1;
+          updatedStats[statKey] = Math.max(1, prevVal - revertAmount);
+          actualStatApplied = -(prevVal - updatedStats[statKey]);
+        }
       }
-    }
 
-    const updates: Partial<UserProfile> = {
-      totalXP: newXP,
-      level: newLevel,
-      rank: newRank.key,
-      stats: updatedStats,
-      updatedAt: new Date().toISOString(),
-    };
+      newUserSnapshot = {
+        ...latest,
+        totalXP: newXP,
+        level: nextLevel,
+        rank: nextRankObj.key,
+        stats: updatedStats,
+        updatedAt: new Date().toISOString(),
+      };
+      return { user: newUserSnapshot };
+    });
 
-    const newUser = { ...user, ...updates };
-    set({ user: newUser });
-
-    if (!silent && finalAmount > 0) {
+    if (!silent && finalAmount > 0 && newUserSnapshot) {
       const STAT_LABELS: Record<keyof UserStats, string> = {
         strength: 'Fuerza',
         agility: 'Agilidad',
         vitality: 'Vitalidad',
         discipline: 'Disciplina',
-        mind: 'Disciplina',
+        mind: 'Mente',
       };
       const statText = statKey ? ` · +${statGain} ${STAT_LABELS[statKey]}` : '';
       const toast = useToastStore.getState();
-      if (newRank.key !== user.rank) {
+      if (nextRankObj.key !== prevRank) {
         toast.showSystemToast({
           tag: '[ ASCENSO DE RANGO ]',
-          title: `¡Has ascendido a ${newRank.name} (${newRank.label})!`,
+          title: `¡Has ascendido a ${nextRankObj.name} (${nextRankObj.label})!`,
           subtitle: `+${finalAmount} EXP${statText}`,
           tone: 'gold',
           durationMs: 3600,
         });
-      } else if (newLevel > user.level) {
+      } else if (nextLevel > prevLevel) {
         toast.showSystemToast({
           tag: '[ SUBIDA DE NIVEL ]',
-          title: `¡Nivel ${newLevel} alcanzado!`,
+          title: `¡Nivel ${nextLevel} alcanzado!`,
           subtitle: `+${finalAmount} EXP${statText}`,
           tone: 'gold',
           durationMs: 3200,
@@ -189,55 +239,81 @@ export const useUserStore = create<UserStore>((set, get) => ({
       }
     }
 
-    try {
-      await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(newUser));
-    } catch (error) {
-      console.error('Error guardando XP local:', error);
+    if (newUserSnapshot) {
+      await enqueueUserWrite(async () => {
+        try {
+          const latestOnDisk = get().user || newUserSnapshot;
+          await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(latestOnDisk));
+        } catch (error) {
+          console.error('Error guardando XP local:', error);
+        }
+      });
     }
+
+    return {
+      xpApplied: finalAmount > 0 ? finalAmount : amount,
+      statApplied: actualStatApplied,
+    };
   },
 
   updateStreak: async () => {
-    const { user } = get();
-    if (!user) return;
+    const todayKey = getLocalDateKey();
+    const yesterdayKey = getYesterdayDateKey();
 
-    const today = new Date().toDateString();
-    const lastActive = user.lastActiveDate;
-    const yesterday = new Date(Date.now() - 86400000).toDateString();
+    let changed = false;
+    set((state) => {
+      const latest = state.user;
+      if (!latest) return state;
+      const lastActive = normalizeToDateKey(latest.lastActiveDate);
+      if (lastActive === todayKey) return state;
 
-    let newStreak = user.streak;
-    if (lastActive === today) return; // Ya actualizado hoy
-    if (lastActive === yesterday) {
-      newStreak = user.streak + 1; // Mantiene racha
-    } else {
-      newStreak = 1; // Reinicia racha
-    }
+      const newStreak = lastActive === yesterdayKey ? latest.streak + 1 : 1;
+      changed = true;
+      return {
+        user: {
+          ...latest,
+          streak: newStreak,
+          lastActiveDate: todayKey,
+          updatedAt: new Date().toISOString(),
+        },
+      };
+    });
 
-    const updates = {
-      streak: newStreak,
-      lastActiveDate: today,
-      updatedAt: new Date().toISOString(),
-    };
+    if (!changed) return;
 
-    const newUser = { ...user, ...updates };
-    set({ user: newUser });
-
-    try {
-      await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(newUser));
-    } catch (error) {
-      console.error('Error guardando racha local:', error);
-    }
+    await enqueueUserWrite(async () => {
+      try {
+        const latest = get().user;
+        if (latest) {
+          await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(latest));
+        }
+      } catch (error) {
+        console.error('Error guardando racha local:', error);
+      }
+    });
   },
 
   updateProfile: async (updates: Partial<UserProfile>) => {
-    const { user } = get();
-    if (!user) return;
-    const newUser = { ...user, ...updates, updatedAt: new Date().toISOString() };
-    set({ user: newUser });
-    try {
-      await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(newUser));
-    } catch (error) {
-      console.error('Error actualizando perfil local:', error);
-    }
+    let changed = false;
+    set((state) => {
+      const latest = state.user;
+      if (!latest) return state;
+      changed = true;
+      return {
+        user: { ...latest, ...updates, updatedAt: new Date().toISOString() },
+      };
+    });
+    if (!changed) return;
+    await enqueueUserWrite(async () => {
+      try {
+        const latest = get().user;
+        if (latest) {
+          await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(latest));
+        }
+      } catch (error) {
+        console.error('Error actualizando perfil local:', error);
+      }
+    });
   },
 }));
 
@@ -339,7 +415,7 @@ export function getBMICategory(bmi: number): {
  */
 export function isUserKneeSensitive(user?: Partial<UserProfile> | null): boolean {
   if (!user) return false;
-  if (user.kneeFriendly) return true;
+  if (typeof user.kneeFriendly === 'boolean') return user.kneeFriendly;
   const bmi = getUserBMI(user.weight, user.height);
   if (bmi >= 27.5) return true;
   if ((user.weight || 0) >= 90) return true;

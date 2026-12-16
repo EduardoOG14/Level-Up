@@ -83,7 +83,7 @@ export function HunterCardModal({ visible, onClose }: HunterCardModalProps) {
               <Ionicons name="card-outline" size={18} color={Colors.brand.primary} />
               <Text style={styles.modalTitle}>Credencial de Cazador</Text>
             </View>
-            <TouchableOpacity onPress={onClose} style={styles.closeBtn} activeOpacity={0.7}>
+            <TouchableOpacity onPress={onClose} style={styles.closeBtn} activeOpacity={0.7} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
               <Ionicons name="close" size={18} color="#98A2B3" />
             </TouchableOpacity>
           </View>
@@ -192,7 +192,7 @@ export function HunterCardModal({ visible, onClose }: HunterCardModalProps) {
 
               {/* Footer de Autenticidad */}
               <View style={styles.cardFooter}>
-                <Ionicons name="finger-print-outline" size={13} color="#64748B" />
+                <Ionicons name="finger-print-outline" size={13} color={Colors.text.muted} />
                 <Text style={styles.footerNote}>Certificación CORTEX Neural System</Text>
               </View>
             </View>
@@ -245,11 +245,14 @@ const styles = StyleSheet.create({
   modalTitle: {
     color: '#FFFFFF',
     fontSize: 16,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   closeBtn: {
-    padding: 6,
-    borderRadius: 14,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
     backgroundColor: Colors.bg.card,
   },
   scrollBody: {
@@ -275,14 +278,14 @@ const styles = StyleSheet.create({
   },
   watermarkText: {
     color: Colors.brand.primary,
-    fontSize: 8.5,
-    fontWeight: 'bold',
+    fontSize: 9.5,
+    fontFamily: Fonts.bold,
     letterSpacing: 0.8,
   },
   hunterIdText: {
     color: Colors.text.muted,
-    fontSize: 9.5,
-    fontWeight: '600',
+    fontSize: 10,
+    fontFamily: Fonts.semibold,
   },
   profileRow: {
     flexDirection: 'row',
@@ -310,7 +313,7 @@ const styles = StyleSheet.create({
   },
   rankBadgeMiniText: {
     color: '#FFFFFF',
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
     fontSize: 9.5,
   },
   profileInfo: {
@@ -319,11 +322,12 @@ const styles = StyleSheet.create({
   hunterName: {
     color: '#FFFFFF',
     fontSize: 17,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   hunterClass: {
     color: Colors.text.secondary,
     fontSize: 11,
+    fontFamily: Fonts.regular,
     marginTop: 1,
   },
   tagsRow: {
@@ -341,7 +345,7 @@ const styles = StyleSheet.create({
   },
   rankPillText: {
     fontSize: 9.5,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
     letterSpacing: 0.4,
   },
   titlePill: {
@@ -359,7 +363,7 @@ const styles = StyleSheet.create({
   },
   titlePillText: {
     fontSize: 9.5,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   xpSection: {
     gap: 4,
@@ -371,11 +375,12 @@ const styles = StyleSheet.create({
   xpLabel: {
     color: Colors.text.muted,
     fontSize: 10.5,
+    fontFamily: Fonts.regular,
   },
   xpValue: {
     color: Colors.brand.primary,
     fontSize: 10.5,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   xpTrack: {
     height: 6,
@@ -407,12 +412,13 @@ const styles = StyleSheet.create({
   statVal: {
     color: '#F8FAFC',
     fontSize: 12,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
     marginTop: 2,
   },
   statName: {
-    color: '#64748B',
-    fontSize: 8.5,
+    color: Colors.text.muted,
+    fontSize: 9,
+    fontFamily: Fonts.medium,
     marginTop: 1,
   },
   recordsRow: {
@@ -427,11 +433,12 @@ const styles = StyleSheet.create({
   recordNum: {
     color: '#F8FAFC',
     fontSize: 14,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
   recordLabel: {
     color: Colors.text.muted,
     fontSize: 9.5,
+    fontFamily: Fonts.regular,
     marginTop: 1,
   },
   recordDivider: {
@@ -465,6 +472,6 @@ const styles = StyleSheet.create({
   shareBtnText: {
     color: Colors.text.inverse,
     fontSize: 13,
-    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
   },
 });

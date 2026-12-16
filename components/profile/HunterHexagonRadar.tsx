@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Colors, Radius, Spacing } from '../../constants/theme';
+import { Colors, Fonts, Radius, Spacing } from '../../constants/theme';
 import { UserStats } from '../../stores/userStore';
 
 interface HexagonRadarProps {
@@ -17,7 +17,7 @@ export function HunterHexagonRadar({ stats, hunterLevel, combatPower }: HexagonR
     { label: 'AGILIDAD', val: stats.agility || 10, max: 100, color: '#00E5FF', icon: 'flash' },
     { label: 'VITALIDAD', val: stats.vitality || 10, max: 100, color: '#10B981', icon: 'heart' },
     { label: 'DISCIPLINA', val: stats.discipline || 10, max: 100, color: '#8B5CF6', icon: 'shield' },
-    { label: 'PERCEPCIÓN', val: Math.round(((stats.agility + stats.vitality) / 2) + hunterLevel), max: 100, color: '#F59E0B', icon: 'eye' },
+    { label: 'PERCEPCIÓN', val: Math.max(10, stats.mind || 10), max: 100, color: '#F59E0B', icon: 'eye' },
     { label: 'PODER SOMBRÍO', val: Math.round(((stats.strength + stats.discipline) / 2) + hunterLevel * 2), max: 100, color: '#CBD5E1', icon: 'skull' },
   ];
 
@@ -96,13 +96,13 @@ const styles = StyleSheet.create({
   badgeText: {
     color: '#FFFFFF',
     fontSize: 11,
-    fontWeight: '800',
+    fontFamily: Fonts.extrabold,
     letterSpacing: 0.6,
   },
   combatPowerText: {
     color: Colors.brand.primary,
     fontSize: 11.5,
-    fontWeight: '800',
+    fontFamily: Fonts.extrabold,
   },
   grid: {
     flexDirection: 'row',
@@ -126,7 +126,7 @@ const styles = StyleSheet.create({
   },
   hexLabel: {
     fontSize: 9.5,
-    fontWeight: '800',
+    fontFamily: Fonts.extrabold,
     letterSpacing: 0.5,
     flex: 1,
     marginLeft: 4,
@@ -134,7 +134,7 @@ const styles = StyleSheet.create({
   hexValue: {
     color: '#FFFFFF',
     fontSize: 11,
-    fontWeight: '900',
+    fontFamily: Fonts.extrabold,
   },
   barTrack: {
     height: 4,
@@ -168,12 +168,12 @@ const styles = StyleSheet.create({
   classPillText: {
     color: Colors.brand.primary,
     fontSize: 9,
-    fontWeight: '800',
+    fontFamily: Fonts.extrabold,
     letterSpacing: 0.4,
   },
   footerNote: {
     color: Colors.text.muted,
     fontSize: 10,
-    fontWeight: '600',
+    fontFamily: Fonts.semibold,
   },
 });

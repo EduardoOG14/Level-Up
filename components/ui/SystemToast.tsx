@@ -1,5 +1,13 @@
-import React, { useEffect, useRef } from 'react';
-import { Animated, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import React, { useEffect, useId, useRef } from 'react';
+import {
+  Animated,
+  Platform,
+  StatusBar as RNStatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useToastStore, type SystemToastTone } from '../../stores/toastStore';
@@ -33,14 +41,32 @@ const TONE_MAP: Record<SystemToastTone, { color: string; bg: string; icon: keyof
   },
 };
 
-export function SystemToast() {
-  const { currentToast, dismissToast } = useToastStore();
+interface SystemToastProps {
+  inModal?: boolean;
+  modalActive?: boolean;
+}
+
+export function SystemToast({ inModal = false, modalActive = true }: SystemToastProps) {
+  const { currentToast, dismissToast, modalHosts, pushModalHost, popModalHost } = useToastStore();
+  const hostId = useId();
   const insets = useSafeAreaInsets();
   const translateY = useRef(new Animated.Value(-80)).current;
   const opacity = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    if (currentToast) {
+    if (!inModal || !modalActive) return;
+    pushModalHost(hostId);
+    return () => {
+      popModalHost(hostId);
+    };
+  }, [inModal, modalActive, hostId, pushModalHost, popModalHost]);
+
+  const isActiveHost = inModal
+    ? modalActive && modalHosts[modalHosts.length - 1] === hostId
+    : modalHosts.length === 0;
+
+  useEffect(() => {
+    if (currentToast && isActiveHost) {
       translateY.setValue(-40);
       opacity.setValue(0);
       Animated.parallel([
@@ -57,12 +83,13 @@ export function SystemToast() {
         }),
       ]).start();
     }
-  }, [currentToast?.id]);
+  }, [currentToast?.id, isActiveHost]);
 
-  if (!currentToast) return null;
+  if (!currentToast || !isActiveHost) return null;
 
   const toneCfg = TONE_MAP[currentToast.tone || 'cyan'];
-  const topOffset = Math.max(insets.top, Platform.OS === 'android' ? 14 : 10) + 6;
+  const fallbackTop = Platform.OS === 'android' ? (RNStatusBar.currentHeight || 0) + 6 : 10;
+  const topOffset = Math.max(insets.top + 6, fallbackTop);
 
   return (
     <Animated.View
@@ -79,6 +106,7 @@ export function SystemToast() {
       <TouchableOpacity
         activeOpacity={0.9}
         onPress={dismissToast}
+        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
         style={[
           styles.toastCard,
           {
@@ -114,7 +142,6 @@ const styles = StyleSheet.create({
     left: 16,
     right: 16,
     zIndex: 99999,
-    elevation: 24,
     alignItems: 'center',
   },
   toastCard: {
@@ -123,13 +150,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: 'rgba(11, 15, 26, 0.96)',
+    backgroundColor: Colors.bg.deepCard,
     borderRadius: Radius.lg,
     borderWidth: 1.2,
     paddingHorizontal: 14,
     paddingVertical: 11,
+    elevation: 10,
     shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.25,
+    shadowOpacity: 0.28,
     shadowRadius: 14,
   },
   iconBox: {
@@ -141,10 +169,10 @@ const styles = StyleSheet.create({
   },
   textCol: {
     flex: 1,
-    gap: 1,
+    gap: 2,
   },
   tagText: {
-    fontSize: 10,
+    fontSize: 11,
     fontFamily: Fonts.bold,
     letterSpacing: 0.6,
   },
@@ -155,7 +183,7 @@ const styles = StyleSheet.create({
   },
   subtitleText: {
     color: Colors.text.secondary,
-    fontSize: 11,
+    fontSize: 11.5,
     fontFamily: Fonts.medium,
   },
 });

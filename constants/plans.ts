@@ -424,7 +424,7 @@ export const TRAINING_PLANS: TrainingPlan[] = [
     durationLabel: '1 Día • 28 min',
     difficulty: 'Intermedio',
     targetAttribute: 'Fuerza',
-    attributeColor: '#F97316',
+    attributeColor: '#F59E0B',
     totalXPReward: 175,
     emoji: '🛡️',
     daysSchedule: [
@@ -1166,7 +1166,7 @@ export const TRAINING_PLANS: TrainingPlan[] = [
     durationLabel: '7 Días • 25-30 min/día',
     difficulty: 'Avanzado',
     targetAttribute: 'Agilidad',
-    attributeColor: '#F97316',
+    attributeColor: '#EF4444',
     totalXPReward: 1000,
     emoji: '🔥',
     daysSchedule: [
