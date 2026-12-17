@@ -1,8 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, TextInput, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors, Fonts, Radius, Spacing } from '../../constants/theme';
 import { useLogbookStore } from '../../stores/logbookStore';
+import { calculateEpley1RM } from '../../services/strengthMath';
+import { PlateWarmupModal } from './PlateWarmupModal';
 
 interface ExerciseLogbookCardProps {
   exerciseId: string;
@@ -26,6 +28,14 @@ export function ExerciseLogbookCard({
   const [weight, setWeight] = useState<string>('0');
   const [reps, setReps] = useState<string>('10');
   const [isSaved, setIsSaved] = useState(false);
+  const [showPlateModal, setShowPlateModal] = useState(false);
+  const savedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (savedTimerRef.current) clearTimeout(savedTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -58,10 +68,15 @@ export function ExerciseLogbookCard({
   const handleSaveSet = async () => {
     const numWeight = parseWeightInput(weight);
     const numReps = parseInt(reps, 10) || 0;
-    await saveSetLog(exerciseId, currentSet, numWeight, numReps, uid);
+    await saveSetLog(exerciseId, currentSet, numWeight, numReps, uid, exerciseName);
     setIsSaved(true);
-    setTimeout(() => setIsSaved(false), 2000);
+    if (savedTimerRef.current) clearTimeout(savedTimerRef.current);
+    savedTimerRef.current = setTimeout(() => setIsSaved(false), 2000);
   };
+
+  const currentWeightNum = parseWeightInput(weight);
+  const currentRepsNum = parseInt(reps, 10) || 0;
+  const live1RM = calculateEpley1RM(currentWeightNum, currentRepsNum);
 
   const adjustWeight = (delta: number) => {
     const cur = parseWeightInput(weight);
@@ -151,6 +166,34 @@ export function ExerciseLogbookCard({
           </Text>
         </TouchableOpacity>
       </View>
+
+      {/* Utilidad Rápida: 1RM Estimado + Calculadora de Discos & Calentamiento */}
+      <View style={styles.toolsFooterRow}>
+        <View style={styles.oneRmPill}>
+          <Ionicons name="analytics-outline" size={12} color={live1RM > 0 ? '#F59E0B' : Colors.text.muted} />
+          <Text style={[styles.oneRmPillText, live1RM > 0 && styles.oneRmPillTextActive]}>
+            {live1RM > 0 ? `1RM est: ${live1RM} kg` : '1RM disponible con carga'}
+          </Text>
+        </View>
+
+        <TouchableOpacity
+          style={styles.platesToolBtn}
+          onPress={() => setShowPlateModal(true)}
+          activeOpacity={0.75}
+        >
+          <Ionicons name="calculator-outline" size={13} color={Colors.brand.primary} />
+          <Text style={styles.platesToolBtnText}>Discos y Rampa</Text>
+        </TouchableOpacity>
+      </View>
+
+      <PlateWarmupModal
+        visible={showPlateModal}
+        onClose={() => setShowPlateModal(false)}
+        initialWeightKg={currentWeightNum > 0 ? currentWeightNum : 60}
+        initialReps={currentRepsNum > 0 ? currentRepsNum : 8}
+        exerciseName={exerciseName}
+        onApplyWeight={(nextKg) => setWeight(String(nextKg))}
+      />
     </View>
   );
 }
@@ -263,5 +306,46 @@ const styles = StyleSheet.create({
   },
   saveBtnTextSuccess: {
     color: '#10B981',
+  },
+  toolsFooterRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+    marginTop: 8,
+    paddingTop: 8,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255, 255, 255, 0.06)',
+  },
+  oneRmPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  oneRmPillText: {
+    color: Colors.text.muted,
+    fontSize: 11,
+    fontFamily: Fonts.medium,
+  },
+  oneRmPillTextActive: {
+    color: '#F59E0B',
+    fontFamily: Fonts.bold,
+  },
+  platesToolBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: 'rgba(0, 229, 255, 0.12)',
+    borderWidth: 1,
+    borderColor: Colors.borderAccent,
+    borderRadius: Radius.full,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    minHeight: 32,
+  },
+  platesToolBtnText: {
+    color: Colors.brand.primary,
+    fontSize: 11,
+    fontFamily: Fonts.bold,
   },
 });

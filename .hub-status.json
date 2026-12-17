@@ -41,14 +41,18 @@
     {
       "title": "Auditoría QA/UX Don't Make Me Think y blindaje de lógica RPG/timers (v2.0.1)",
       "done": true
+    },
+    {
+      "title": "Gráfica de evolución de fuerza/volumen (1RM Epley) y calculadora rápida de discos/calentamiento",
+      "done": true
     }
   ],
   "latest_highlights": [
-    "Normalización de fechas locales YYYY-MM-DD en rachas, cofres diarios, hidratación, maná, jefes semanales y títulos",
-    "Corrección de colas asíncronas en stores (XP/stats, escudos, notificaciones) y locks anti doble-tap en misiones y recompensas",
-    "Estabilización de temporizadores con AppState en Reproductor Activo y Protocolo de Enfriamiento sin fugas de TTS",
-    "Integración de SystemToast dentro de modales, KeyboardAvoidingView Android, calibración de barras EXP y contraste WCAG AA+",
-    "Cobertura anatómica 100% de los 1,324 ejercicios del catálogo hacia Fuerza/Agilidad/Vitalidad y alineación de rangos XP/nivel"
+    "Gráfica interactiva de evolución de fuerza (1RM estimado), carga máxima y volumen desde Logbook en Perfil",
+    "Calculadora rápida de discos de barra olímpica/técnica y rampa de calentamiento (40/60/80%) integrada en descanso y Perfil",
+    "Normalización de fechas locales YYYY-MM-DD, colas asíncronas en stores y estabilidad AppState de temporizadores",
+    "Cobertura anatómica 100% de 1,324 ejercicios, alineación XP/Nivel y contraste WCAG AA+",
+    "Release v2.0.1 (versionCode 25) compilado en GitHub Actions"
   ],
   "agents_involved": [
     "Antigravity Agent",

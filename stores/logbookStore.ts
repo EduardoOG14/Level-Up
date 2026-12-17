@@ -13,6 +13,7 @@ export interface ExerciseSetLog {
 
 export interface ExerciseHistoryRecord {
   exerciseId: string;
+  exerciseName?: string;
   lastWeightKg: number;
   lastReps: number;
   bestWeightKg: number;
@@ -28,7 +29,14 @@ interface LogbookStore {
   isLoaded: boolean;
   initialize: (uid: string) => Promise<void>;
   getLastSession: (exerciseId: string) => { weightKg: number; reps: number } | null;
-  saveSetLog: (exerciseId: string, setNumber: number, weightKg: number, reps: number, uid: string) => Promise<void>;
+  saveSetLog: (
+    exerciseId: string,
+    setNumber: number,
+    weightKg: number,
+    reps: number,
+    uid: string,
+    exerciseName?: string
+  ) => Promise<void>;
   getExerciseStats: (exerciseId: string) => ExerciseHistoryRecord | undefined;
   resetLogbook: (uid?: string) => Promise<void>;
 }
@@ -63,10 +71,18 @@ export const useLogbookStore = create<LogbookStore>((set, get) => ({
     };
   },
 
-  saveSetLog: async (exerciseId: string, setNumber: number, weightKg: number, reps: number, uid: string) => {
+  saveSetLog: async (
+    exerciseId: string,
+    setNumber: number,
+    weightKg: number,
+    reps: number,
+    uid: string,
+    exerciseName?: string
+  ) => {
     const { logsByExercise } = get();
     const existing = logsByExercise[exerciseId] || {
       exerciseId,
+      exerciseName,
       lastWeightKg: 0,
       lastReps: 0,
       bestWeightKg: 0,
@@ -76,10 +92,15 @@ export const useLogbookStore = create<LogbookStore>((set, get) => ({
 
     const todayStr = getLocalDateKey();
     const updatedHistory = [...existing.history];
-    let todayEntry = updatedHistory.find((h) => h.date === todayStr);
+    const existingDayIdx = updatedHistory.findIndex((h) => h.date === todayStr);
+    let todayEntry =
+      existingDayIdx >= 0
+        ? { ...updatedHistory[existingDayIdx], sets: [...updatedHistory[existingDayIdx].sets] }
+        : { date: todayStr, sets: [] as ExerciseSetLog[] };
 
-    if (!todayEntry) {
-      todayEntry = { date: todayStr, sets: [] };
+    if (existingDayIdx >= 0) {
+      updatedHistory[existingDayIdx] = todayEntry;
+    } else {
       updatedHistory.unshift(todayEntry);
     }
 
@@ -101,6 +122,7 @@ export const useLogbookStore = create<LogbookStore>((set, get) => ({
 
     const newRecord: ExerciseHistoryRecord = {
       exerciseId,
+      exerciseName: exerciseName || existing.exerciseName,
       lastWeightKg: weightKg,
       lastReps: reps,
       bestWeightKg: Math.max(existing.bestWeightKg, weightKg),

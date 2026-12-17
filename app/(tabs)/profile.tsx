@@ -33,6 +33,8 @@ import { getRankByXP, getXPForNextLevel, RANKS } from '../../constants/ranks';
 import { Colors, Fonts, Spacing, Radius } from '../../constants/theme';
 import { WeeklyWeightModal } from '../../components/progress/WeeklyWeightModal';
 import { MacroCalculatorCard } from '../../components/progress/MacroCalculatorCard';
+import { StrengthEvolutionCard } from '../../components/progress/StrengthEvolutionCard';
+import { useLogbookStore } from '../../stores/logbookStore';
 import { HunterCardModal } from '../../components/profile/HunterCardModal';
 import { AchievementsModal } from '../../components/achievements/AchievementsModal';
 import { useAchievementStore } from '../../stores/achievementStore';
@@ -94,22 +96,25 @@ export default function ProfileScreen() {
   const [hunterViewTab, setHunterViewTab] = useState<'rpg' | 'biometrics'>('rpg');
   const [showWeightModal, setShowWeightModal] = useState(false);
   const { weightLogs, loadProgress, isWeeklyCheckinDue, logWeight } = useProgressStore();
+  const { initialize: initLogbook } = useLogbookStore();
 
   useEffect(() => {
     if (user?.uid) {
       loadProgress(user.uid);
+      initLogbook(user.uid);
     }
-  }, [user?.uid, loadProgress]);
+  }, [user?.uid, loadProgress, initLogbook]);
 
   useFocusEffect(
     useCallback(() => {
       initEnergy();
       if (user?.uid) {
         loadProgress(user.uid);
+        initLogbook(user.uid);
         initBossStore(user.uid);
         initShadowArmy(user.uid);
       }
-    }, [initEnergy, loadProgress, initBossStore, initShadowArmy, user?.uid])
+    }, [initEnergy, loadProgress, initLogbook, initBossStore, initShadowArmy, user?.uid])
   );
 
   const currentWeight = user?.weight || (weightLogs[0]?.weight ?? 70);
@@ -959,7 +964,10 @@ export default function ProfileScreen() {
               </View>
             </View>
 
-            {/* ================= 4. CALCULADORA TÁCTICA DE MACROS Y CALORÍAS ================= */}
+            {/* ================= 4. EVOLUCIÓN DE FUERZA Y VOLUMEN ================= */}
+            <StrengthEvolutionCard uid={user.uid} />
+
+            {/* ================= 5. CALCULADORA TÁCTICA DE MACROS Y CALORÍAS ================= */}
             <MacroCalculatorCard
               weight={currentWeight}
               height={user.height || 175}
