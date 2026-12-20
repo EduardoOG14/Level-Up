@@ -197,7 +197,7 @@ export default function HomeScreen() {
   const [showDailyChestModal, setShowDailyChestModal] = useState(false);
   const [isDailyChestClaimedToday, setIsDailyChestClaimedToday] = useState(false);
   const [showTodayPlanModal, setShowTodayPlanModal] = useState(false);
-  const [todayCircuitAutoStart, setTodayCircuitAutoStart] = useState(true);
+  const [todayCircuitAutoStart, setTodayCircuitAutoStart] = useState(false);
   const [activeQuestCircuit, setActiveQuestCircuit] = useState<{ questId: string; data: CustomCircuitData } | null>(null);
   const [cortexTip, setCortexTip] = useState<string>(
     'Controla la cadencia excéntrica en cada repetición para mejorar fuerza y control articular'
@@ -989,7 +989,7 @@ export default function HomeScreen() {
           isCompletedToday={streakStatus?.isRoutineCompleted ?? false}
           completedTitle={streakStatus?.completedRoutineTitle}
           onStartTodayWorkout={() => {
-            setTodayCircuitAutoStart(true);
+            setTodayCircuitAutoStart(false);
             setShowTodayPlanModal(true);
           }}
           onPreviewWorkout={() => {
@@ -1018,7 +1018,7 @@ export default function HomeScreen() {
           }}
           onPressRoutine={() => {
             if (currentActivePlan) {
-              setTodayCircuitAutoStart(true);
+              setTodayCircuitAutoStart(false);
               setShowTodayPlanModal(true);
             } else {
               router.push('/(tabs)/workouts');
@@ -1470,7 +1470,7 @@ export default function HomeScreen() {
       <PlanCircuitModal
         visible={showAdaptedCircuitModal}
         customCircuit={smartwatchCircuitData}
-        autoStart={true}
+        autoStart={false}
         skipInternalCircuitLog={true}
         onClose={() => setShowAdaptedCircuitModal(false)}
         onCompleteDay={handleCompleteAdaptedCircuit}

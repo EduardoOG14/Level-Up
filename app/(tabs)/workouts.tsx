@@ -148,7 +148,7 @@ export default function WorkoutsScreen() {
   }, [tab]);
   const [selectedPlanCategory, setSelectedPlanCategory] = useState<PlanType | 'all'>('all');
   const [catalogExpanded, setCatalogExpanded] = useState(false);
-  const [circuitAutoStart, setCircuitAutoStart] = useState(true);
+  const [circuitAutoStart, setCircuitAutoStart] = useState(false);
   const [showAlarmModal, setShowAlarmModal] = useState(false);
   const [showAllDays, setShowAllDays] = useState(false);
   const [showCircuitModal, setShowCircuitModal] = useState(false);
@@ -577,8 +577,8 @@ export default function WorkoutsScreen() {
 
   const handleSelectPlanAndStart = async (plan: TrainingPlan) => {
     await setActivePlan(plan.id, true);
-    setCircuitAutoStart(true);
-    handleOpenCircuit(1, true);
+    setCircuitAutoStart(false);
+    handleOpenCircuit(1, true, false);
   };
 
   const handleRecalibrate = async (focus: RecalibrationFocus) => {
@@ -684,7 +684,7 @@ export default function WorkoutsScreen() {
     ? completedDayNumbers.includes(nextPendingDay.dayNumber)
     : false;
 
-  const handleOpenCircuit = (dayNum?: number, forceStart?: boolean, autoStart = true) => {
+  const handleOpenCircuit = (dayNum?: number, forceStart?: boolean, autoStart = false) => {
     const targetDay = dayNum ?? (nextPendingDay?.dayNumber || 1);
     const isDayAlreadyDone = completedDayNumbers.includes(targetDay);
     const isRoutineDoneToday = usePlanStore.getState().isTodayRoutineCompleted();
@@ -1115,7 +1115,7 @@ export default function WorkoutsScreen() {
                     <View style={styles.nextDayActionsRow}>
                       <TouchableOpacity
                         style={styles.startCircuitBtn}
-                        onPress={() => handleOpenCircuit(nextPendingDay.dayNumber, false, true)}
+                        onPress={() => handleOpenCircuit(nextPendingDay.dayNumber, false, false)}
                         activeOpacity={0.8}
                       >
                         <Ionicons name="play" size={15} color={Colors.text.inverse} />
@@ -1937,7 +1937,7 @@ export default function WorkoutsScreen() {
       <PlanCircuitModal
         visible={showDungeonModal}
         customCircuit={dungeonCircuit}
-        autoStart={true}
+        autoStart={false}
         skipInternalCircuitLog={true}
         onClose={() => setShowDungeonModal(false)}
         onCompleteDay={handleCompleteDungeonCircuit}

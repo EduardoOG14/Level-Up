@@ -808,8 +808,10 @@ function PlanCircuitContent({
                     >
                       {ex.name}
                     </Text>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                      <Text style={styles.circuitExReps}>{ex.repsLabel} • Descanso: {ex.restTimeSeconds || 20}s</Text>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                      <Text style={styles.circuitExReps}>
+                        {ex.sets ? `${ex.sets} series · ` : ''}{ex.repsLabel} · Descanso: {ex.restTimeSeconds || 20}s
+                      </Text>
                       {(ex as any).adaptedForJointSafety && (
                         <View style={styles.kneePill}>
                           <Text style={styles.kneePillText}>Seguro</Text>
@@ -852,8 +854,8 @@ function PlanCircuitContent({
               <Ionicons name="play" size={20} color={Colors.text.inverse} />
               <Text style={styles.mainStartBtnText}>
                 {completedExercises.length === 0
-                  ? 'INICIAR CIRCUITO'
-                  : `CONTINUAR CIRCUITO (${completedExercises.length}/${circuit.length})`}
+                  ? 'Iniciar rutina'
+                  : `Continuar rutina (${completedExercises.length}/${circuit.length})`}
               </Text>
             </TouchableOpacity>
           </View>
