@@ -57,14 +57,14 @@ export function RaidClearShareModal({
   const handleShare = async () => {
     Haptics.medium();
     const shareText =
-      `⚔️ ¡MAZMORRA CONQUISTADA EN LEVEL UP! 🏆\n\n` +
-      `${isBossRaid ? '👑 Monarca Derrotado' : '⚡ Protocolo Superado'}: ${bossName} (${rankBadge})\n` +
-      `👤 Cazador: ${hunterName} • Nivel ${hunterLevel}\n` +
-      `⚡ Recompensa: +${xpEarned} XP\n` +
-      `🔥 Racha Implacable: ${streakDays} Días\n` +
-      `⏱️ Tiempo de Asalto: ${totalTimeMinutes} min\n` +
-      `📅 Fecha: ${now}\n\n` +
-      `¡Entrena con el Sistema de Cazadores Level Up! Descarga la app y sube de rango.`;
+      `Mazmorra conquistada en Level Up\n\n` +
+      `${isBossRaid ? 'Monarca derrotado' : 'Protocolo superado'}: ${bossName} (${rankBadge})\n` +
+      `Usuario: ${hunterName} • Nivel ${hunterLevel}\n` +
+      `Recompensa: +${xpEarned} XP\n` +
+      `Racha: ${streakDays} días\n` +
+      `Duración: ${totalTimeMinutes} min\n` +
+      `Fecha: ${now}\n\n` +
+      `Entrena con Level Up y sube de rango.`;
 
     try {
       await Share.share({
@@ -88,8 +88,8 @@ export function RaidClearShareModal({
           {/* Header */}
           <View style={styles.header}>
             <View style={styles.badgeClear}>
-              <Ionicons name="shield-checkmark" size={14} color="#10B981" />
-              <Text style={styles.badgeClearText}>RAID CLEAR • PROTOCOLO CONCLUIDO</Text>
+              <Ionicons name="shield-checkmark" size={14} color={Colors.accent.green} />
+              <Text style={styles.badgeClearText}>Protocolo concluido</Text>
             </View>
             <TouchableOpacity
               onPress={onClose}
@@ -147,9 +147,9 @@ export function RaidClearShareModal({
             </View>
 
             <View style={styles.statBox}>
-              <Text style={styles.statLabel}>RACHA</Text>
-              <Text style={[styles.statValue, { color: '#EF4444' }]}>🔥 {streakDays}d</Text>
-              <Text style={styles.statSub}>Pacto Intacto</Text>
+              <Text style={styles.statLabel}>Racha</Text>
+              <Text style={[styles.statValue, { color: Colors.accent.red }]}>{streakDays} d</Text>
+              <Text style={styles.statSub}>Pacto intacto</Text>
             </View>
           </View>
 
@@ -199,10 +199,9 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(16, 185, 129, 0.3)',
   },
   badgeClearText: {
-    color: '#10B981',
-    fontSize: 11,
-    fontFamily: Fonts.extrabold,
-    letterSpacing: 0.4,
+    color: Colors.accent.green,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   closeBtn: {
     width: 38,
@@ -245,16 +244,14 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   bossRankTagText: {
-    color: '#FFFFFF',
-    fontSize: 11,
-    fontFamily: Fonts.extrabold,
-    letterSpacing: 0.5,
+    color: Colors.text.primary,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   bossName: {
-    color: '#F8FAFC',
+    color: Colors.text.primary,
     fontSize: 18,
-    fontFamily: Fonts.extrabold,
-    letterSpacing: 0.3,
+    fontFamily: Fonts.semibold,
   },
   bossTitle: {
     color: '#94A3B8',
@@ -272,10 +269,9 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
   },
   conqueredBannerText: {
-    color: '#10B981',
-    fontSize: 11,
-    fontFamily: Fonts.extrabold,
-    letterSpacing: 0.6,
+    color: Colors.accent.green,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   statsGrid: {
     width: '100%',
@@ -294,14 +290,14 @@ const styles = StyleSheet.create({
   },
   statLabel: {
     color: Colors.text.muted,
-    fontSize: 11,
-    fontFamily: Fonts.bold,
-    letterSpacing: 0.3,
+    fontSize: 12,
+    fontFamily: Fonts.medium,
   },
   statValue: {
-    color: '#F8FAFC',
+    color: Colors.text.primary,
     fontSize: 14,
-    fontFamily: Fonts.extrabold,
+    fontFamily: Fonts.semibold,
+    fontVariant: ['tabular-nums'],
     marginTop: 2,
   },
   statSub: {
@@ -318,16 +314,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    paddingVertical: 14,
+    paddingVertical: 12,
     borderRadius: Radius.full,
-    shadowColor: Colors.brand.primary,
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 3,
   },
   shareBtnText: {
     color: Colors.text.inverse,
-    fontSize: 13,
-    fontFamily: Fonts.extrabold,
+    fontSize: 14,
+    fontFamily: Fonts.semibold,
   },
 });

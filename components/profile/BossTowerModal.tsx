@@ -73,12 +73,12 @@ export function BossTowerModal({ visible, onClose, onNavigateToWorkouts }: BossT
   const handleShareTowerProgress = async () => {
     Haptics.medium();
     const message =
-      `🏛️ LA TORRE DE JEFES • REGISTRO DE CAZADOR 🏛️\n\n` +
-      `👑 Pisos Conquistados: ${conqueredCount} de ${totalFloors}\n` +
-      `⚔️ Piso Actual en Asalto: Escalón ${Math.min(totalFloors, conqueredCount + 1)} (${activeBoss.name})\n` +
-      `⚡ XP de Mazmorras: +${totalXPEarned.toLocaleString()} XP\n` +
-      `💥 Daño Total al Abismo: ${totalHPDrained.toLocaleString()} HP drenado\n\n` +
-      `"Solo los que superan el dolor de cada escalón alcanzan la cúspide." Entrena en FitRise CORTEX.`;
+      `La Torre de Jefes • Registro\n\n` +
+      `Pisos conquistados: ${conqueredCount} de ${totalFloors}\n` +
+      `Piso actual: Escalón ${Math.min(totalFloors, conqueredCount + 1)} (${activeBoss.name})\n` +
+      `XP de mazmorras: +${totalXPEarned.toLocaleString()} XP\n` +
+      `Daño total: ${totalHPDrained.toLocaleString()} HP\n\n` +
+      `Entrena en Level Up.`;
 
     try {
       await Share.share({ message });
@@ -97,10 +97,10 @@ export function BossTowerModal({ visible, onClose, onNavigateToWorkouts }: BossT
           <View style={styles.headerTitleContainer}>
             <View style={styles.headerBadge}>
               <Ionicons name="shield" size={13} color={Colors.brand.primary} />
-              <Text style={styles.headerBadgeText}>SISTEMA CORTEX • MAZMORRA ASCENDENTE</Text>
+              <Text style={styles.headerBadgeText}>Sistema CORTEX · Mazmorra ascendente</Text>
             </View>
-            <Text style={styles.titleMain}>LA TORRE DE JEFES</Text>
-            <Text style={styles.titleSub}>Registro Biomecánico de Monarcas Conquistados</Text>
+            <Text style={styles.titleMain}>La Torre de Jefes</Text>
+            <Text style={styles.titleSub}>Registro biomecánico de monarcas conquistados</Text>
           </View>
           <View style={styles.headerActions}>
             <TouchableOpacity onPress={handleShareTowerProgress} style={styles.iconBtn} activeOpacity={0.7}>
@@ -117,17 +117,17 @@ export function BossTowerModal({ visible, onClose, onNavigateToWorkouts }: BossT
           <View style={styles.statsRow}>
             <View style={styles.statBox}>
               <Text style={styles.statValGold}>{conqueredCount} / {totalFloors}</Text>
-              <Text style={styles.statLbl}>PISOS CONQUISTADOS</Text>
+              <Text style={styles.statLbl}>Pisos conquistados</Text>
             </View>
             <View style={styles.statDivider} />
             <View style={styles.statBox}>
               <Text style={styles.statValCyan}>+{totalXPEarned.toLocaleString()}</Text>
-              <Text style={styles.statLbl}>XP ACUMULADA</Text>
+              <Text style={styles.statLbl}>XP acumulada</Text>
             </View>
             <View style={styles.statDivider} />
             <View style={styles.statBox}>
               <Text style={styles.statValPurple}>{totalHPDrained.toLocaleString()}</Text>
-              <Text style={styles.statLbl}>HP ANIQUILADO</Text>
+              <Text style={styles.statLbl}>HP completado</Text>
             </View>
           </View>
 
@@ -145,7 +145,7 @@ export function BossTowerModal({ visible, onClose, onNavigateToWorkouts }: BossT
               Ascensión: {Math.round((conqueredCount / totalFloors) * 100)}% de la Torre Sombría
             </Text>
             <Text style={styles.currentFloorBadge}>
-              {conqueredCount >= totalFloors ? '👑 TORRE CONQUISTADA' : `Piso en Asalto: ${activeBoss.name.split(',')[0]}`}
+              {conqueredCount >= totalFloors ? 'Torre conquistada' : `Piso actual: ${activeBoss.name.split(',')[0]}`}
             </Text>
           </View>
         </View>
@@ -175,7 +175,7 @@ export function BossTowerModal({ visible, onClose, onNavigateToWorkouts }: BossT
               activeOpacity={0.7}
             >
               <Text style={[styles.filterPillText, filter === 'conquered' && styles.filterPillTextActiveGold]}>
-                👑 Vencidos ({conqueredCount})
+                Vencidos ({conqueredCount})
               </Text>
             </TouchableOpacity>
 
@@ -216,12 +216,12 @@ export function BossTowerModal({ visible, onClose, onNavigateToWorkouts }: BossT
         >
           {displayedBosses.length === 0 ? (
             <View style={styles.emptyContainer}>
-              <Text style={styles.emptyEmoji}>🛡️</Text>
-              <Text style={styles.emptyTitle}>Sin Monarcas en esta categoría</Text>
+              <Ionicons name="shield-outline" size={32} color={Colors.text.muted} />
+              <Text style={styles.emptyTitle}>Sin monarcas en esta categoría</Text>
               <Text style={styles.emptySub}>
                 {filter === 'conquered'
-                  ? 'Aún no has derrotado a ningún Monarca en los fines de semana de asalto. ¡Inicia tu primera batalla en la Puerta Roja!'
-                  : 'Has conquistado todos los pisos disponibles en la Torre de Jefes. ¡Modo Cazador Absoluto!'}
+                  ? 'Aún no has derrotado a ningún monarca en los fines de semana de asalto. Inicia tu primera batalla en la pestaña Entrenar.'
+                  : 'Has conquistado todos los pisos disponibles en la Torre de Jefes.'}
               </Text>
             </View>
           ) : (
@@ -389,7 +389,7 @@ function BossFloorCard({
           </View>
           <View style={styles.victoryStatsRow}>
             <Text style={styles.victorySubText}>
-              ⚔️ Blindaje Drenado: {record.totalHP.toLocaleString()} HP • Nivel Cazador: {record.userLevelAtDefeat || 1}
+              Daño drenado: {record.totalHP.toLocaleString()} HP • Nivel: {record.userLevelAtDefeat || 1}
             </Text>
           </View>
         </View>
@@ -444,7 +444,7 @@ function BossFloorCard({
                   </Text>
                   {exercise.muscles && exercise.muscles.length > 0 && (
                     <Text style={styles.exerciseMusclesText}>
-                      🎯 {exercise.muscles.join(', ')}
+                      {exercise.muscles.join(', ')}
                     </Text>
                   )}
                 </View>
@@ -512,15 +512,13 @@ const styles = StyleSheet.create({
   },
   headerBadgeText: {
     color: Colors.brand.primary,
-    fontSize: 9.5,
-    fontWeight: 'bold',
-    letterSpacing: 0.8,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   titleMain: {
-    color: '#FFFFFF',
+    color: Colors.text.primary,
     fontSize: 22,
-    fontWeight: '900',
-    letterSpacing: 0.4,
+    fontFamily: Fonts.semibold,
   },
   titleSub: {
     color: Colors.text.secondary,
@@ -595,10 +593,9 @@ const styles = StyleSheet.create({
   },
   statLbl: {
     color: Colors.text.secondary,
-    fontSize: 9,
-    fontWeight: '600',
-    marginTop: 2,
-    letterSpacing: 0.5,
+    fontSize: 12,
+    fontFamily: Fonts.medium,
+    marginTop: 4,
   },
   towerProgressBarTrack: {
     width: '100%',
@@ -745,23 +742,21 @@ const styles = StyleSheet.create({
     borderRadius: Radius.full,
   },
   floorNumberText: {
-    fontSize: 11,
-    fontWeight: 'bold',
-    letterSpacing: 0.8,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   rankTierPill: {
     backgroundColor: Colors.bg.elevated,
-    paddingVertical: 3,
-    paddingHorizontal: 7,
+    paddingVertical: 4,
+    paddingHorizontal: 8,
     borderRadius: Radius.full,
     borderWidth: 1,
     borderColor: Colors.border,
   },
   rankTierPillText: {
     color: Colors.text.light,
-    fontSize: 9,
-    fontWeight: 'bold',
-    letterSpacing: 0.5,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   statusBadgeRow: {},
   conqueredBadge: {
@@ -829,11 +824,11 @@ const styles = StyleSheet.create({
   },
   artworkKanjiWatermark: {
     position: 'absolute',
-    right: 10,
-    top: 5,
-    fontSize: 54,
-    fontWeight: '900',
-    color: 'rgba(255, 255, 255, 0.08)',
+    right: 12,
+    top: 4,
+    fontSize: 48,
+    fontFamily: Fonts.semibold,
+    color: 'rgba(255, 255, 255, 0.06)',
   },
   artworkContent: {
     flexDirection: 'row',
@@ -856,18 +851,12 @@ const styles = StyleSheet.create({
   },
   bossName: {
     fontSize: 16,
-    fontWeight: 'bold',
-    textShadowColor: 'rgba(0, 0, 0, 0.8)',
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 4,
+    fontFamily: Fonts.semibold,
   },
   bossTitle: {
-    fontSize: 11,
-    fontWeight: '600',
+    fontSize: 12,
+    fontFamily: Fonts.medium,
     marginTop: 2,
-    textShadowColor: 'rgba(0, 0, 0, 0.8)',
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 3,
   },
   artworkFooter: {
     flexDirection: 'row',
@@ -1038,9 +1027,8 @@ const styles = StyleSheet.create({
   },
   actionBtnCurrentText: {
     color: Colors.text.inverse,
-    fontSize: 12.5,
-    fontFamily: Fonts.bold,
-    letterSpacing: 0.4,
+    fontSize: 13,
+    fontFamily: Fonts.semibold,
   },
   lockedNoticeBox: {
     flexDirection: 'row',

@@ -123,9 +123,8 @@ const styles = StyleSheet.create({
   },
   focusPillText: {
     color: Colors.text.muted,
-    fontSize: 11,
-    fontFamily: Fonts.extrabold,
-    letterSpacing: 0.4,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   focusPillTextActive: {
     color: Colors.brand.success,

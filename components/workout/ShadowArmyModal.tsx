@@ -40,9 +40,9 @@ export function ShadowArmyModal({ visible, onClose, uid }: ShadowArmyModalProps)
                 <Ionicons name="skull" size={18} color="#C084FC" />
               </View>
               <View>
-                <Text style={styles.headerTitle}>EJÉRCITO DE SOMBRAS</Text>
+                <Text style={styles.headerTitle}>Ejército de sombras</Text>
                 <Text style={styles.headerSub}>
-                  {soldiers.length} Monarcas y Bestias Extraídas
+                  {soldiers.length} Monarcas y bestias extraídas
                 </Text>
               </View>
             </View>
@@ -55,11 +55,11 @@ export function ShadowArmyModal({ visible, onClose, uid }: ShadowArmyModalProps)
           {equippedSoldier ? (
             <View style={styles.equippedCard}>
               <View style={styles.equippedHeader}>
-                <Ionicons name="shield-checkmark" size={13} color="#C084FC" />
-                <Text style={styles.equippedBadgeText}>SOMBRA COMANDANTE ACTIVA</Text>
+                <Ionicons name="shield-checkmark" size={13} color={Colors.brand.secondary} />
+                <Text style={styles.equippedBadgeText}>Sombra comandante activa</Text>
               </View>
               <View style={styles.equippedBody}>
-                <Text style={styles.equippedEmoji}>{equippedSoldier.emoji}</Text>
+                <Ionicons name="skull-outline" size={24} color={Colors.brand.secondary} />
                 <View style={{ flex: 1 }}>
                   <Text style={styles.equippedName}>{equippedSoldier.shadowTitle}</Text>
                   <Text style={styles.equippedBuff}>{equippedSoldier.buffDescription}</Text>
@@ -86,8 +86,8 @@ export function ShadowArmyModal({ visible, onClose, uid }: ShadowArmyModalProps)
           <ScrollView contentContainerStyle={styles.listContent} showsVerticalScrollIndicator={false}>
             {soldiers.length === 0 ? (
               <View style={styles.emptyBox}>
-                <Text style={styles.emptyEmoji}>🌑</Text>
-                <Text style={styles.emptyTitle}>Ninguna Sombra en tus Filas</Text>
+                <Ionicons name="moon-outline" size={32} color={Colors.text.muted} />
+                <Text style={styles.emptyTitle}>Ninguna sombra en tus filas</Text>
                 <Text style={styles.emptyDesc}>
                   Derrota a los Monarcas Semanales en la Torre de Jefes para usar «Surge» y extraer sus sombras con buffs pasivos permanentes.
                 </Text>
@@ -113,7 +113,7 @@ export function ShadowArmyModal({ visible, onClose, uid }: ShadowArmyModalProps)
                         />
                       ) : (
                         <View style={styles.soldierAvatarPlaceholder}>
-                          <Text style={{ fontSize: 22 }}>{soldier.emoji}</Text>
+                          <Ionicons name="skull-outline" size={22} color={Colors.brand.secondary} />
                         </View>
                       )}
 
@@ -125,7 +125,7 @@ export function ShadowArmyModal({ visible, onClose, uid }: ShadowArmyModalProps)
                           </View>
                         </View>
                         <Text style={styles.soldierOriginalName}>Origen: {soldier.name}</Text>
-                        <Text style={styles.soldierBuffText}>✨ {soldier.buffDescription}</Text>
+                        <Text style={styles.soldierBuffText}>{soldier.buffDescription}</Text>
                       </View>
                     </View>
 
@@ -202,10 +202,9 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(192, 132, 252, 0.3)',
   },
   headerTitle: {
-    color: '#F8FAFC',
-    fontSize: 15,
-    fontFamily: Fonts.extrabold,
-    letterSpacing: 0.8,
+    color: Colors.text.primary,
+    fontSize: 16,
+    fontFamily: Fonts.semibold,
   },
   headerSub: {
     color: '#C084FC',
@@ -234,23 +233,22 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   equippedBadgeText: {
-    color: '#C084FC',
-    fontSize: 9.5,
-    fontWeight: '900',
-    letterSpacing: 0.5,
+    color: Colors.brand.secondary,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   equippedBody: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 12,
   },
   equippedEmoji: {
-    fontSize: 26,
+    fontSize: 24,
   },
   equippedName: {
-    color: '#F8FAFC',
-    fontSize: 13,
-    fontWeight: '800',
+    color: Colors.text.primary,
+    fontSize: 14,
+    fontFamily: Fonts.semibold,
   },
   equippedBuff: {
     color: Colors.brand.primary,
@@ -303,10 +301,10 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   emptyTitle: {
-    color: '#F8FAFC',
+    color: Colors.text.primary,
     fontSize: 16,
-    fontWeight: '800',
-    marginBottom: 6,
+    fontFamily: Fonts.semibold,
+    marginBottom: 8,
   },
   emptyDesc: {
     color: Colors.text.muted,
@@ -350,21 +348,21 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   soldierName: {
-    color: '#F8FAFC',
-    fontSize: 13,
-    fontWeight: '800',
+    color: Colors.text.primary,
+    fontSize: 14,
+    fontFamily: Fonts.semibold,
     flex: 1,
   },
   gradeBadge: {
     backgroundColor: 'rgba(192, 132, 252, 0.2)',
-    paddingHorizontal: 6,
+    paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 4,
   },
   gradeBadgeText: {
-    color: '#C084FC',
-    fontSize: 8.5,
-    fontWeight: '900',
+    color: Colors.brand.secondary,
+    fontSize: 10,
+    fontFamily: Fonts.semibold,
   },
   soldierOriginalName: {
     color: Colors.text.muted,
@@ -409,9 +407,8 @@ const styles = StyleSheet.create({
   },
   equipBtnText: {
     color: Colors.text.inverse,
-    fontSize: 10,
-    fontFamily: Fonts.extrabold,
-    letterSpacing: 0.5,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   equipBtnTextActive: {
     color: '#10B981',

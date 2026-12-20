@@ -3,13 +3,13 @@ import { Platform } from 'react-native';
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Fonts } from '../../constants/theme';
+import { Colors, Fonts } from '../../constants/theme';
 
 export default function TabsLayout() {
   const insets = useSafeAreaInsets();
   const isIOS = Platform.OS === 'ios';
-  const bottomPadding = isIOS ? 28 : Math.max(insets.bottom, 10);
-  const barHeight = isIOS ? 88 : (64 + Math.max(insets.bottom, 6));
+  const bottomPadding = isIOS ? 28 : Math.max(insets.bottom, 12);
+  const barHeight = isIOS ? 88 : (64 + Math.max(insets.bottom, 8));
 
   return (
     <Tabs
@@ -17,30 +17,24 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarHideOnKeyboard: true,
         tabBarStyle: {
-          backgroundColor: '#07090F',
-          borderTopColor: 'rgba(0, 229, 255, 0.22)',
+          backgroundColor: Colors.bg.primary,
+          borderTopColor: Colors.border,
           borderTopWidth: 1,
           height: barHeight,
           paddingBottom: bottomPadding,
           paddingTop: 8,
-          elevation: 12,
-          shadowColor: '#000000',
-          shadowOffset: { width: 0, height: -3 },
-          shadowOpacity: 0.45,
-          shadowRadius: 8,
         },
         tabBarItemStyle: {
-          paddingVertical: 2,
+          paddingVertical: 4,
           justifyContent: 'center',
           alignItems: 'center',
         },
-        tabBarActiveTintColor: '#00E5FF',
-        tabBarInactiveTintColor: '#94A3B8',
+        tabBarActiveTintColor: Colors.brand.primary,
+        tabBarInactiveTintColor: Colors.text.muted,
         tabBarLabelStyle: {
-          fontSize: 11,
-          fontFamily: Fonts.bold,
-          letterSpacing: 0.2,
-          marginTop: 2,
+          fontSize: 12,
+          fontFamily: Fonts.medium,
+          marginTop: 4,
         },
       }}
       backBehavior="history"

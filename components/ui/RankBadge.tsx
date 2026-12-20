@@ -9,24 +9,24 @@ interface RankBadgeProps {
   showLabel?: boolean;
 }
 
-const RANK_DATA: Record<string, { emoji: string; color: string; name: string }> = {
-  E: { emoji: '🪨', color: Colors.ranks.E, name: 'E-Rank' },
-  D: { emoji: '🥉', color: Colors.ranks.D, name: 'D-Rank' },
-  C: { emoji: '🥈', color: Colors.ranks.C, name: 'C-Rank' },
-  B: { emoji: '🥇', color: Colors.ranks.B, name: 'B-Rank' },
-  A: { emoji: '💎', color: Colors.ranks.A, name: 'A-Rank' },
-  S: { emoji: '🔥', color: Colors.ranks.S, name: 'S-Rank' },
-  SS: { emoji: '⚡', color: Colors.ranks.SS, name: 'SS-Rank' },
-  SSS: { emoji: '👑', color: Colors.ranks.SSS, name: 'SSS-Rank' },
+const RANK_DATA: Record<string, { code: string; color: string; name: string }> = {
+  E: { code: 'E', color: Colors.ranks.E, name: 'Rango E' },
+  D: { code: 'D', color: Colors.ranks.D, name: 'Rango D' },
+  C: { code: 'C', color: Colors.ranks.C, name: 'Rango C' },
+  B: { code: 'B', color: Colors.ranks.B, name: 'Rango B' },
+  A: { code: 'A', color: Colors.ranks.A, name: 'Rango A' },
+  S: { code: 'S', color: Colors.ranks.S, name: 'Rango S' },
+  SS: { code: 'SS', color: Colors.ranks.SS, name: 'Rango SS' },
+  SSS: { code: 'SSS', color: Colors.ranks.SSS, name: 'Rango SSS' },
 };
 
 export function RankBadge({ rankKey, size = 'md', showLabel = true }: RankBadgeProps) {
   const rank = RANK_DATA[rankKey] || RANK_DATA['E'];
 
   const sizeMap = {
-    sm: { container: 40, emoji: 18, fontSize: Fonts.sizes.xs },
-    md: { container: 56, emoji: 24, fontSize: Fonts.sizes.sm },
-    lg: { container: 80, emoji: 36, fontSize: Fonts.sizes.base },
+    sm: { container: 40, code: 14, fontSize: Fonts.sizes.xs },
+    md: { container: 56, code: 18, fontSize: Fonts.sizes.sm },
+    lg: { container: 80, code: 24, fontSize: Fonts.sizes.base },
   };
 
   const s = sizeMap[size];
@@ -40,10 +40,10 @@ export function RankBadge({ rankKey, size = 'md', showLabel = true }: RankBadgeP
           height: s.container,
           borderRadius: s.container / 2,
           borderColor: rank.color,
-          backgroundColor: rank.color + '22',
+          backgroundColor: rank.color + '18',
         }
       ]}>
-        <Text style={{ fontSize: s.emoji }}>{rank.emoji}</Text>
+        <Text style={[styles.codeText, { color: rank.color, fontSize: s.code }]}>{rank.code}</Text>
       </View>
       {showLabel && (
         <Text style={[styles.label, { color: rank.color, fontSize: s.fontSize }]}>
@@ -62,9 +62,13 @@ const styles = StyleSheet.create({
   badge: {
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 2,
+    borderWidth: 1.5,
+  },
+  codeText: {
+    fontFamily: Fonts.semibold,
+    fontVariant: ['tabular-nums'],
   },
   label: {
-    fontFamily: Fonts.bold,
+    fontFamily: Fonts.semibold,
   },
 });

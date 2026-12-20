@@ -39,32 +39,13 @@ export function DailyCompletionModal({
         useNativeDriver: true,
       }).start();
 
-      const pulseLoop = Animated.loop(
-        Animated.sequence([
-          Animated.timing(pulseAnim, {
-            toValue: 1.12,
-            duration: 1000,
-            easing: Easing.inOut(Easing.ease),
-            useNativeDriver: true,
-          }),
-          Animated.timing(pulseAnim, {
-            toValue: 1,
-            duration: 1000,
-            easing: Easing.inOut(Easing.ease),
-            useNativeDriver: true,
-          }),
-        ])
-      );
-      pulseLoop.start();
-
       const speech = isRoutineCompleted
-        ? '¡Felicidades, Cazador! Has completado todas las misiones y tu rutina del día. Tu racha de combate ha sido protegida y avanzada con éxito.'
-        : '¡Felicidades, Cazador! Has completado las cinco misiones de hoy con excelencia táctica. Recuerda completar también tu rutina de entrenamiento para blindar y avanzar tu racha.';
+        ? 'Felicidades. Has completado todas las misiones y tu rutina del día. Tu racha ha sido protegida y avanzada.'
+        : 'Felicidades. Has completado las cinco misiones de hoy. Recuerda completar también tu rutina de entrenamiento para asegurar tu racha.';
 
       CortexVoice.speak(speech);
 
       return () => {
-        pulseLoop.stop();
         CortexVoice.stop();
       };
     }
@@ -94,29 +75,22 @@ export function DailyCompletionModal({
           >
             <View style={styles.systemBadge}>
               <Ionicons name="sparkles" size={14} color={Colors.brand.gold} />
-              <Text style={styles.systemBadgeText}>NOTIFICACIÓN DEL SISTEMA • CORTEX</Text>
+              <Text style={styles.systemBadgeText}>Notificación del Sistema · CORTEX</Text>
             </View>
 
-            <Animated.View
-              style={[
-                styles.trophyWrapper,
-                {
-                  transform: [{ scale: pulseAnim }],
-                },
-              ]}
-            >
+            <View style={styles.trophyWrapper}>
               <View style={styles.trophyCircle}>
-                <Ionicons name="trophy" size={54} color={Colors.brand.gold} />
+                <Ionicons name="trophy" size={50} color={Colors.brand.gold} />
               </View>
-            </Animated.View>
+            </View>
 
-            <Text style={styles.title}>¡TODAS LAS MISIONES DE HOY CUMPLIDAS!</Text>
+            <Text style={styles.title}>Todas las misiones de hoy cumplidas</Text>
             <View style={styles.clearBadge}>
-              <Text style={styles.clearBadgeText}>PROTOCOLO DIARIO 100% CLEAR ⚡</Text>
+              <Text style={styles.clearBadgeText}>Protocolo diario 100% completado</Text>
             </View>
 
             <Text style={styles.description}>
-              ¡Excelente desempeño, Cazador! Has completado las 5 misiones de entrenamiento del día con disciplina implacable.
+              Excelente desempeño. Has completado las 5 misiones de entrenamiento del día.
             </Text>
 
             <View style={styles.rewardBox}>
@@ -158,8 +132,8 @@ export function DailyCompletionModal({
                     ]}
                   >
                     {isRoutineCompleted
-                      ? 'Racha de Combate Blindada 🔥'
-                      : 'Falta Rutina para Asegurar Racha ⏳'}
+                      ? 'Racha de entrenamiento asegurada'
+                      : 'Falta rutina para asegurar racha'}
                   </Text>
                 </View>
               </View>
@@ -170,8 +144,8 @@ export function DailyCompletionModal({
               onPress={onClose}
               activeOpacity={0.85}
             >
-              <Ionicons name="checkmark-done" size={22} color={Colors.text.inverse} />
-              <Text style={styles.claimBtnText}>¡Reclamar Recompensa y Continuar!</Text>
+              <Ionicons name="checkmark-done" size={20} color={Colors.text.inverse} />
+              <Text style={styles.claimBtnText}>Reclamar recompensa y continuar</Text>
             </TouchableOpacity>
           </Animated.View>
         </ScrollView>
@@ -199,13 +173,8 @@ const styles = StyleSheet.create({
     borderRadius: Radius.xl,
     padding: Spacing.xl,
     alignItems: 'center',
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: Colors.brand.gold,
-    shadowColor: Colors.brand.gold,
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.35,
-    shadowRadius: 18,
-    elevation: 12,
   },
   systemBadge: {
     flexDirection: 'row',
@@ -221,9 +190,8 @@ const styles = StyleSheet.create({
   },
   systemBadgeText: {
     color: Colors.brand.gold,
-    fontSize: 11,
-    fontFamily: Fonts.bold,
-    letterSpacing: 0.8,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   trophyWrapper: {
     marginVertical: Spacing.sm,
@@ -241,7 +209,7 @@ const styles = StyleSheet.create({
   title: {
     color: Colors.text.primary,
     fontSize: Fonts.sizes.xl,
-    fontFamily: Fonts.extrabold,
+    fontFamily: Fonts.semibold,
     textAlign: 'center',
     marginTop: Spacing.sm,
     lineHeight: 28,
@@ -257,9 +225,8 @@ const styles = StyleSheet.create({
   },
   clearBadgeText: {
     color: Colors.brand.primary,
-    fontSize: 11,
-    fontFamily: Fonts.bold,
-    letterSpacing: 0.8,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   description: {
     color: Colors.text.secondary,
@@ -294,9 +261,8 @@ const styles = StyleSheet.create({
   },
   rewardLabel: {
     color: Colors.text.muted,
-    fontSize: 11,
-    fontFamily: Fonts.bold,
-    letterSpacing: 0.5,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   rewardValue: {
     color: Colors.brand.gold,
@@ -318,16 +284,10 @@ const styles = StyleSheet.create({
     borderRadius: Radius.lg,
     paddingVertical: Spacing.md,
     gap: Spacing.sm,
-    shadowColor: Colors.brand.gold,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.35,
-    shadowRadius: 8,
-    elevation: 4,
   },
   claimBtnText: {
     color: Colors.text.inverse,
     fontSize: Fonts.sizes.base,
-    fontFamily: Fonts.bold,
-    letterSpacing: 0.5,
+    fontFamily: Fonts.semibold,
   },
 });

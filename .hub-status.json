@@ -45,13 +45,17 @@
     {
       "title": "Gráfica de evolución de fuerza/volumen (1RM Epley) y calculadora rápida de discos/calentamiento",
       "done": true
+    },
+    {
+      "title": "Refinamiento visual Unslop (Tactical Ink, íconos Ionicons, tipografía 400-600 y movimiento funcional)",
+      "done": true
     }
   ],
   "latest_highlights": [
-    "Gráfica interactiva de evolución de fuerza (1RM estimado), carga máxima y volumen desde Logbook en Perfil",
-    "Calculadora rápida de discos de barra olímpica/técnica y rampa de calentamiento (40/60/80%) integrada en descanso y Perfil",
-    "Normalización de fechas locales YYYY-MM-DD, colas asíncronas en stores y estabilidad AppState de temporizadores",
-    "Cobertura anatómica 100% de 1,324 ejercicios, alineación XP/Nivel y contraste WCAG AA+",
+    "Refinamiento completo de diseño Unslop (Tactical Ink) con tokens neutros, hairline borders y contraste limpio",
+    "Sustitución de glows neón, gradiente en cards, loops decorativos y emojis de UI por Ionicons consistentes",
+    "Normalización tipográfica (400-600, sentence case, tabular-nums) en todas las pantallas y modales",
+    "Gráfica de evolución de fuerza/volumen y calculadora rápida de discos/calentamiento verificadas con TS y bundle Android",
     "Release v2.0.1 (versionCode 25) compilado en GitHub Actions"
   ],
   "agents_involved": [

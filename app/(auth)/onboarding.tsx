@@ -19,24 +19,24 @@ import { useToastStore } from '../../stores/toastStore';
 import { Colors, Fonts, Spacing, Radius } from '../../constants/theme';
 import { renderAvatarContent, PRESET_AVATARS } from '../../components/ui/Avatar';
 
-const GOALS = [
-  { id: 'build_muscle', label: 'Ganar Músculo', emoji: '💪' },
-  { id: 'lose_weight', label: 'Perder Grasa', emoji: '🔥' },
-  { id: 'stay_active', label: 'Mantenerme Activo', emoji: '⚡' },
-  { id: 'flexibility', label: 'Flexibilidad & Movilidad', emoji: '🧘' },
+const GOALS: Array<{ id: string; label: string; icon: keyof typeof Ionicons.glyphMap }> = [
+  { id: 'build_muscle', label: 'Ganar músculo', icon: 'barbell-outline' },
+  { id: 'lose_weight', label: 'Perder grasa', icon: 'flame-outline' },
+  { id: 'stay_active', label: 'Mantenerme activo', icon: 'flash-outline' },
+  { id: 'flexibility', label: 'Flexibilidad y movilidad', icon: 'body-outline' },
 ];
 
-const FITNESS_LEVELS = [
-  { id: 'beginner', label: 'Principiante (E-Rank)', desc: '0-6 meses entrenando o retomando', emoji: '🌱' },
-  { id: 'intermediate', label: 'Intermedio (C-Rank)', desc: '6-24 meses entrenando con regularidad', emoji: '⚔️' },
-  { id: 'advanced', label: 'Avanzado (A-Rank)', desc: '2+ años de entrenamiento consistente', emoji: '👑' },
+const FITNESS_LEVELS: Array<{ id: string; label: string; desc: string; icon: keyof typeof Ionicons.glyphMap }> = [
+  { id: 'beginner', label: 'Principiante (Rango E)', desc: '0-6 meses entrenando o retomando', icon: 'leaf-outline' },
+  { id: 'intermediate', label: 'Intermedio (Rango C)', desc: '6-24 meses entrenando con regularidad', icon: 'trending-up-outline' },
+  { id: 'advanced', label: 'Avanzado (Rango A)', desc: '2+ años de entrenamiento consistente', icon: 'ribbon-outline' },
 ];
 
-const EQUIPMENT_OPTIONS = [
-  { id: 'none', label: 'Solo Peso Corporal', emoji: '🏠' },
-  { id: 'dumbbells', label: 'Mancuernas', emoji: '🏋️' },
-  { id: 'resistance_band', label: 'Bandas Elásticas', emoji: '🔗' },
-  { id: 'gym', label: 'Gimnasio Completo', emoji: '🏟️' },
+const EQUIPMENT_OPTIONS: Array<{ id: string; label: string; icon: keyof typeof Ionicons.glyphMap }> = [
+  { id: 'none', label: 'Solo peso corporal', icon: 'body-outline' },
+  { id: 'dumbbells', label: 'Mancuernas', icon: 'barbell-outline' },
+  { id: 'resistance_band', label: 'Bandas elásticas', icon: 'resize-outline' },
+  { id: 'gym', label: 'Gimnasio completo', icon: 'fitness-outline' },
 ];
 
 const parseLocaleFloat = (raw: string): number => {
@@ -242,7 +242,7 @@ export default function OnboardingScreen() {
             <View style={styles.stepBox}>
               <View style={styles.systemTagPill}>
                 <View style={styles.systemDot} />
-                <Text style={styles.systemTagText}>PASO 1 DE 4 • DESPERTAR</Text>
+                <Text style={styles.systemTagText}>Paso 1 de 4 · Inicio</Text>
               </View>
 
               <View style={styles.heroBadgeBox}>
@@ -271,11 +271,11 @@ export default function OnboardingScreen() {
                         onPress={() => setAvatar(`preset:${p.id}`)}
                         activeOpacity={0.75}
                       >
-                        <Text style={styles.presetEmoji}>{p.emoji}</Text>
+                        <Ionicons name="shield-half-outline" size={16} color={isSelected ? p.color : Colors.text.secondary} />
                         <Text
                           style={[
                             styles.presetText,
-                            isSelected && { color: p.color, fontFamily: Fonts.bold },
+                            isSelected && { color: p.color, fontFamily: Fonts.semibold },
                           ]}
                         >
                           {p.label}
@@ -292,7 +292,7 @@ export default function OnboardingScreen() {
               </Text>
 
               <View style={styles.nameInputContainer}>
-                <Text style={styles.inputLabel}>NOMBRE DE CAZADOR *</Text>
+                <Text style={styles.inputLabel}>Nombre de usuario</Text>
                 <TextInput
                   style={styles.nameTextInput}
                   placeholder="Ej. Sung Jin-Woo, Shadow, Alex..."
@@ -315,7 +315,7 @@ export default function OnboardingScreen() {
             <View style={styles.stepBox}>
               <View style={styles.systemTagPill}>
                 <View style={styles.systemDot} />
-                <Text style={styles.systemTagText}>PASO 2 DE 4 • CALIBRACIÓN</Text>
+                <Text style={styles.systemTagText}>Paso 2 de 4 · Calibración</Text>
               </View>
               <Text style={styles.stepTitle}>Objetivo y Nivel</Text>
               <Text style={styles.stepSubtitle}>
@@ -323,43 +323,57 @@ export default function OnboardingScreen() {
               </Text>
 
               <View style={styles.grid}>
-                {GOALS.map((g) => (
-                  <TouchableOpacity
-                    key={g.id}
-                    style={[styles.optionCard, goals.includes(g.id) && styles.optionSelected]}
-                    onPress={() => toggleGoal(g.id)}
-                    activeOpacity={0.75}
-                  >
-                    <Text style={styles.optionEmoji}>{g.emoji}</Text>
-                    <Text style={[styles.optionLabel, goals.includes(g.id) && styles.optionLabelSelected]}>
-                      {g.label}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
+                {GOALS.map((g) => {
+                  const selected = goals.includes(g.id);
+                  return (
+                    <TouchableOpacity
+                      key={g.id}
+                      style={[styles.optionCard, selected && styles.optionSelected]}
+                      onPress={() => toggleGoal(g.id)}
+                      activeOpacity={0.75}
+                    >
+                      <Ionicons
+                        name={g.icon}
+                        size={24}
+                        color={selected ? Colors.brand.primary : Colors.text.secondary}
+                      />
+                      <Text style={[styles.optionLabel, selected && styles.optionLabelSelected]}>
+                        {g.label}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
               </View>
 
-              <Text style={styles.subSectionLabel}>NIVEL DE EXPERIENCIA</Text>
-              {FITNESS_LEVELS.map((l) => (
-                <TouchableOpacity
-                  key={l.id}
-                  style={[styles.levelCard, fitnessLevel === l.id && styles.optionSelected]}
-                  onPress={() => setFitnessLevel(l.id as any)}
-                  activeOpacity={0.75}
-                >
-                  <Text style={styles.levelEmoji}>{l.emoji}</Text>
-                  <View style={{ flex: 1 }}>
-                    <Text style={[styles.levelLabel, fitnessLevel === l.id && styles.optionLabelSelected]}>
-                      {l.label}
-                    </Text>
-                    <Text style={styles.levelDesc}>{l.desc}</Text>
-                  </View>
-                  <Ionicons
-                    name={fitnessLevel === l.id ? 'checkmark-circle' : 'ellipse-outline'}
-                    size={20}
-                    color={fitnessLevel === l.id ? Colors.brand.primary : Colors.text.muted}
-                  />
-                </TouchableOpacity>
-              ))}
+              <Text style={styles.subSectionLabel}>Nivel de experiencia</Text>
+              {FITNESS_LEVELS.map((l) => {
+                const selected = fitnessLevel === l.id;
+                return (
+                  <TouchableOpacity
+                    key={l.id}
+                    style={[styles.levelCard, selected && styles.optionSelected]}
+                    onPress={() => setFitnessLevel(l.id as any)}
+                    activeOpacity={0.75}
+                  >
+                    <Ionicons
+                      name={l.icon}
+                      size={24}
+                      color={selected ? Colors.brand.primary : Colors.text.secondary}
+                    />
+                    <View style={{ flex: 1 }}>
+                      <Text style={[styles.levelLabel, selected && styles.optionLabelSelected]}>
+                        {l.label}
+                      </Text>
+                      <Text style={styles.levelDesc}>{l.desc}</Text>
+                    </View>
+                    <Ionicons
+                      name={selected ? 'checkmark-circle' : 'ellipse-outline'}
+                      size={20}
+                      color={selected ? Colors.brand.primary : Colors.text.muted}
+                    />
+                  </TouchableOpacity>
+                );
+              })}
             </View>
           )}
 
@@ -367,24 +381,31 @@ export default function OnboardingScreen() {
             <View style={styles.stepBox}>
               <View style={styles.systemTagPill}>
                 <View style={styles.systemDot} />
-                <Text style={styles.systemTagText}>PASO 3 DE 4 • ARSENAL</Text>
+                <Text style={styles.systemTagText}>Paso 3 de 4 · Arsenal</Text>
               </View>
               <Text style={styles.stepTitle}>Tu Equipamiento</Text>
               <Text style={styles.stepSubtitle}>CORTEX adaptará todos los ejercicios a lo que tienes disponible</Text>
               <View style={styles.grid}>
-                {EQUIPMENT_OPTIONS.map((e) => (
-                  <TouchableOpacity
-                    key={e.id}
-                    style={[styles.optionCard, equipment.includes(e.id) && styles.optionSelected]}
-                    onPress={() => toggleEquipment(e.id)}
-                    activeOpacity={0.75}
-                  >
-                    <Text style={styles.optionEmoji}>{e.emoji}</Text>
-                    <Text style={[styles.optionLabel, equipment.includes(e.id) && styles.optionLabelSelected]}>
-                      {e.label}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
+                {EQUIPMENT_OPTIONS.map((e) => {
+                  const selected = equipment.includes(e.id);
+                  return (
+                    <TouchableOpacity
+                      key={e.id}
+                      style={[styles.optionCard, selected && styles.optionSelected]}
+                      onPress={() => toggleEquipment(e.id)}
+                      activeOpacity={0.75}
+                    >
+                      <Ionicons
+                        name={e.icon}
+                        size={24}
+                        color={selected ? Colors.brand.primary : Colors.text.secondary}
+                      />
+                      <Text style={[styles.optionLabel, selected && styles.optionLabelSelected]}>
+                        {e.label}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
               </View>
 
               <TouchableOpacity
@@ -421,7 +442,7 @@ export default function OnboardingScreen() {
             <View style={styles.stepBox}>
               <View style={styles.systemTagPill}>
                 <View style={styles.systemDot} />
-                <Text style={styles.systemTagText}>PASO 4 DE 4 • BIOMETRÍA</Text>
+                <Text style={styles.systemTagText}>Paso 4 de 4 · Biometría</Text>
               </View>
               <Text style={styles.stepTitle}>Parámetros Físicos</Text>
               <Text style={styles.stepSubtitle}>Opcionales — permiten calcular hidratación y calorías diarias</Text>
@@ -478,7 +499,7 @@ export default function OnboardingScreen() {
         <View style={[styles.nav, { paddingBottom: Math.max(insets.bottom, 16) }]}>
           {step > 0 && (
             <TouchableOpacity style={styles.backBtn} onPress={() => setStep((s) => s - 1)}>
-              <Text style={styles.backText}>← Atrás</Text>
+              <Text style={styles.backText}>Atrás</Text>
             </TouchableOpacity>
           )}
           <TouchableOpacity
@@ -487,7 +508,7 @@ export default function OnboardingScreen() {
             disabled={loading}
           >
             <Text style={styles.nextText}>
-              {step < 3 ? 'Siguiente →' : loading ? 'Despertando...' : '¡Despertar Cazador! ⚡'}
+              {step < 3 ? 'Siguiente' : loading ? 'Guardando perfil...' : 'Completar perfil'}
             </Text>
           </TouchableOpacity>
         </View>
@@ -536,23 +557,18 @@ const styles = StyleSheet.create({
   },
   systemTagText: {
     color: Colors.brand.primary,
-    fontSize: 11,
-    fontFamily: Fonts.bold,
-    letterSpacing: 0.6,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   heroBadgeBox: {
     alignItems: 'center',
     marginVertical: 8,
   },
   avatarGlowWrapper: {
-    borderRadius: 50,
+    borderRadius: Radius.full,
     padding: 4,
-    borderWidth: 2,
-    borderColor: Colors.brand.primary,
-    shadowColor: Colors.brand.primary,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.35,
-    shadowRadius: 10,
+    borderWidth: 1.5,
+    borderColor: Colors.borderAccent,
   },
   presetsContainer: {
     marginVertical: 10,
@@ -601,10 +617,9 @@ const styles = StyleSheet.create({
   },
   subSectionLabel: {
     color: Colors.brand.primary,
-    fontSize: 11,
-    fontFamily: Fonts.bold,
-    letterSpacing: 0.7,
-    marginTop: 14,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
+    marginTop: 16,
     marginBottom: 8,
   },
   nameInputContainer: {
@@ -687,10 +702,9 @@ const styles = StyleSheet.create({
   inputGroup: { marginBottom: Spacing.base },
   inputLabel: {
     color: Colors.text.secondary,
-    fontSize: 11,
+    fontSize: 12,
     marginBottom: Spacing.xs,
-    fontFamily: Fonts.bold,
-    letterSpacing: 0.5,
+    fontFamily: Fonts.semibold,
   },
   input: {
     backgroundColor: Colors.bg.card,

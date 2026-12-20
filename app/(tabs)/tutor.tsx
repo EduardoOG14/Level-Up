@@ -25,10 +25,10 @@ interface Message {
 }
 
 const QUICK_ACTIONS = [
-  { label: '⚔️ Rutina de Combate', message: 'CORTEX, formula una sesión de entrenamiento de alta intensidad adaptada a mis atributos actuales.' },
-  { label: '🥗 Protocolo Nutricional', message: 'CORTEX, analiza mi perfil y dame las directivas clave de nutrición y proteína para hoy.' },
-  { label: '📊 Diagnóstico de Atributos', message: 'CORTEX, evalúa mis stats de Fuerza, Agilidad y Vitalidad. ¿Cuál es mi eslabón débil a corregir?' },
-  { label: '⚡ Recuperación Neural', message: 'Siento fatiga acumulada. Dame una estrategia de recuperación activa para no perder el ritmo.' },
+  { label: 'Rutina de combate', message: 'CORTEX, formula una sesión de entrenamiento adaptada a mis atributos actuales.' },
+  { label: 'Nutrición y proteína', message: 'CORTEX, analiza mi perfil y dame las directivas de nutrición y proteína para hoy.' },
+  { label: 'Diagnóstico de stats', message: 'CORTEX, evalúa mis stats de Fuerza, Agilidad y Vitalidad para detectar mi punto débil.' },
+  { label: 'Recuperación neural', message: 'Siento fatiga acumulada. Dame una estrategia de recuperación activa.' },
 ];
 
 export default function TutorScreen() {
@@ -38,7 +38,7 @@ export default function TutorScreen() {
     {
       id: '0',
       role: 'model',
-      content: `Enlace neural establecido, Cazador ${user?.name || ''}. 🧠⚡\n\nSoy **CORTEX**, tu Inteligencia Táctica de Alto Rendimiento. Estoy conectada a tu telemetría física, tus stats y tu registro de combate.\n\n¿Cuál es tu objetivo para la sesión de hoy?`,
+      content: `Enlace neural establecido, ${user?.name || 'Cazador'}.\n\nSoy CORTEX, tu guía de entrenamiento y nutrición. Estoy conectada a tu telemetría física, tus stats y tu historial.\n\n¿Cuál es tu objetivo para la sesión de hoy?`,
       timestamp: new Date(),
     },
   ]);
@@ -49,7 +49,7 @@ export default function TutorScreen() {
         m.id === '0'
           ? {
               ...m,
-              content: `Enlace neural establecido, Cazador ${user?.name || ''}. 🧠⚡\n\nSoy **CORTEX**, tu Inteligencia Táctica de Alto Rendimiento. Estoy conectada a tu telemetría física, tus stats y tu registro de combate.\n\n¿Cuál es tu objetivo para la sesión de hoy?`,
+              content: `Enlace neural establecido, ${user?.name || 'Cazador'}.\n\nSoy CORTEX, tu guía de entrenamiento y nutrición. Estoy conectada a tu telemetría física, tus stats y tu historial.\n\n¿Cuál es tu objetivo para la sesión de hoy?`,
             }
           : m
       )
@@ -65,33 +65,6 @@ export default function TutorScreen() {
   const { isPenaltyActive } = usePenaltyStore();
   const { dailyManaRemaining, isUnlimited, initialize: initEnergy } = useCortexEnergyStore();
   const [showKeyModal, setShowKeyModal] = useState(false);
-
-  // Pulso continuo del Sistema Solo Leveling
-  const pulseAnim = useRef(new Animated.Value(0)).current;
-
-  useEffect(() => {
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(pulseAnim, {
-          toValue: 1,
-          duration: 1500,
-          useNativeDriver: true,
-        }),
-        Animated.timing(pulseAnim, {
-          toValue: 0,
-          duration: 1500,
-          useNativeDriver: true,
-        }),
-      ])
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [pulseAnim]);
-
-  const liveScale = pulseAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [1, 1.25],
-  });
 
   useEffect(() => {
     initEnergy();
@@ -181,7 +154,7 @@ export default function TutorScreen() {
             id: (Date.now() + 1).toString(),
             role: 'model',
             content:
-              '🔑 **Clave de Enlace Neural No Configurada**\n\nNo hay una clave API de Google Gemini activa en este dispositivo.\n\nToca el botón superior **MANÁ** (o la barra inferior) para vincular tu propia clave gratuita de Google AI Studio en 1 minuto y activar CORTEX.',
+              'Clave de enlace neural no configurada.\n\nNo hay una clave API de Google Gemini activa en este dispositivo. Toca el botón superior de maná para vincular tu clave gratuita de Google AI Studio.',
             timestamp: new Date(),
           },
         ]);
@@ -193,7 +166,7 @@ export default function TutorScreen() {
             id: (Date.now() + 1).toString(),
             role: 'model',
             content:
-              '⚡ **Maná Neural Agotado por Hoy (0/5)**\n\nHas consumido tus 5 consultas gratuitas diarias de CORTEX. Se recargarán automáticamente a medianoche.\n\n👑 **¿Deseas consultas 100% ilimitadas y gratuitas?**\nToca el botón superior de Maná para vincular tu propia clave gratuita de Google Gemini (Google AI Studio) en 1 minuto.',
+              'Maná neural agotado por hoy (0/5).\n\nSe recargará automáticamente a medianoche. Si prefieres consultas ilimitadas sin coste, toca el botón superior para vincular tu propia clave de Google Gemini.',
             timestamp: new Date(),
           },
         ]);
@@ -205,7 +178,7 @@ export default function TutorScreen() {
             id: (Date.now() + 1).toString(),
             role: 'model',
             content:
-              '⚠️ **Error de Autenticación Neural**\n\nTu clave personal de Google Gemini no fue aceptada o ha expirado. Toca el botón superior para verificarla o actualizarla.',
+              'Error de autenticación neural.\n\nTu clave personal de Google Gemini no fue aceptada o ha expirado. Toca el botón superior para verificarla o actualizarla.',
             timestamp: new Date(),
           },
         ]);
@@ -216,7 +189,7 @@ export default function TutorScreen() {
           {
             id: (Date.now() + 1).toString(),
             role: 'model',
-            content: 'Interferencia en la señal cuántica con el núcleo de CORTEX. Verifica la conexión y retransmite la consulta. 📡',
+            content: 'No se pudo conectar con CORTEX en este momento. Verifica tu conexión e inténtalo de nuevo.',
             timestamp: new Date(),
           },
         ]);
@@ -231,19 +204,19 @@ export default function TutorScreen() {
 
   return (
     <SafeScreen style={styles.safe}>
-      {/* Header Estilo Figma MaxFit + CORTEX */}
+      {/* Header */}
       <View style={styles.header}>
-        <CortexAvatar size="md" showPulse={true} />
+        <CortexAvatar size="md" showPulse={false} />
         <View style={{ flex: 1, marginLeft: Spacing.sm }}>
           <View style={styles.titleRow}>
             <Text style={styles.cortexName}>CORTEX</Text>
             <View style={styles.tag}>
-              <Animated.View style={[styles.statusDot, { transform: [{ scale: liveScale }] }]} />
-              <Text style={styles.tagText}>ONLINE</Text>
+              <View style={styles.statusDot} />
+              <Text style={styles.tagText}>En línea</Text>
             </View>
           </View>
           <View style={styles.statusRow}>
-            <Text style={styles.statusText}>Enlace Neural Táctico</Text>
+            <Text style={styles.statusText}>Enlace neural táctico</Text>
           </View>
         </View>
 
@@ -254,12 +227,12 @@ export default function TutorScreen() {
           activeOpacity={0.75}
         >
           <Ionicons
-            name={isUnlimited ? 'key' : 'flash'}
-            size={12}
-            color={isUnlimited ? '#F59E0B' : Colors.brand.primary}
+            name={isUnlimited ? 'key-outline' : 'flash-outline'}
+            size={14}
+            color={isUnlimited ? Colors.brand.gold : Colors.brand.primary}
           />
           <Text style={isUnlimited ? styles.manaBadgeUnlimitedText : styles.manaBadgeStandardText}>
-            {isUnlimited ? 'ILIMITADO' : `${dailyManaRemaining}/5 MANÁ`}
+            {isUnlimited ? 'Ilimitado' : `${dailyManaRemaining}/5 maná`}
           </Text>
         </TouchableOpacity>
       </View>
@@ -351,7 +324,7 @@ export default function TutorScreen() {
             onPress={() => sendMessage(input)}
             disabled={!input.trim() || isLoading}
           >
-            <Text style={styles.sendIcon}>⚡</Text>
+            <Ionicons name="arrow-up" size={20} color={Colors.text.inverse} />
           </TouchableOpacity>
         </View>
       </KeyboardAvoidingView>
@@ -378,67 +351,64 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: 'rgba(245, 158, 11, 0.15)',
+    backgroundColor: Colors.bg.elevated,
     borderWidth: 1,
-    borderColor: 'rgba(245, 158, 11, 0.5)',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: Radius.full,
+    borderColor: Colors.border,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: Radius.sm,
   },
   manaBadgeUnlimitedText: {
-    color: '#F59E0B',
-    fontSize: 10,
-    fontFamily: Fonts.bold,
-    letterSpacing: 0.6,
+    color: Colors.brand.gold,
+    fontSize: 12,
+    fontFamily: Fonts.medium,
   },
   manaBadgeStandard: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: 'rgba(0, 229, 255, 0.12)',
+    backgroundColor: Colors.bg.elevated,
     borderWidth: 1,
-    borderColor: Colors.borderAccent,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: Radius.full,
+    borderColor: Colors.border,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: Radius.sm,
   },
   manaBadgeStandardText: {
     color: Colors.brand.primary,
-    fontSize: 10,
-    fontFamily: Fonts.bold,
-    letterSpacing: 0.6,
+    fontSize: 12,
+    fontFamily: Fonts.medium,
+    fontVariant: ['tabular-nums'],
   },
   titleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.xs,
+    gap: Spacing.sm,
   },
   cortexName: {
-    color: '#FFFFFF',
+    color: Colors.text.primary,
     fontSize: Fonts.sizes.lg,
-    fontFamily: Fonts.bold,
-    letterSpacing: 0.6,
+    fontFamily: Fonts.semibold,
   },
   tag: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: 'rgba(16, 185, 129, 0.15)',
+    backgroundColor: Colors.bg.elevated,
     paddingHorizontal: 8,
-    paddingVertical: 2.5,
-    borderRadius: Radius.full,
+    paddingVertical: 4,
+    borderRadius: Radius.sm,
     borderWidth: 1,
-    borderColor: 'rgba(16, 185, 129, 0.4)',
+    borderColor: Colors.border,
   },
   tagText: {
-    color: '#10B981',
-    fontSize: 9,
-    fontFamily: Fonts.bold,
-    letterSpacing: 0.5,
+    color: Colors.brand.success,
+    fontSize: 12,
+    fontFamily: Fonts.medium,
   },
-  statusRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 },
-  statusDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#10B981' },
-  statusText: { color: Colors.text.secondary, fontSize: 11, fontFamily: Fonts.medium },
+  statusRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 2 },
+  statusDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: Colors.brand.success },
+  statusText: { color: Colors.text.secondary, fontSize: 12, fontFamily: Fonts.regular },
   messageList: { flex: 1 },
   messageListContent: { padding: Spacing.base, gap: Spacing.md },
   bubble: { flexDirection: 'row', gap: Spacing.sm, alignItems: 'flex-end' },
@@ -449,25 +419,25 @@ const styles = StyleSheet.create({
   },
   bubbleContent: {
     maxWidth: '82%',
-    borderRadius: 20,
+    borderRadius: Radius.lg,
     padding: Spacing.md,
-    gap: 5,
+    gap: 4,
   },
   userContent: {
     backgroundColor: Colors.brand.primary,
     borderBottomRightRadius: 4,
   },
   cortexContent: {
-    backgroundColor: Colors.bg.deepCard,
+    backgroundColor: Colors.bg.card,
     borderBottomLeftRadius: 4,
     borderWidth: 1,
     borderColor: Colors.border,
   },
-  bubbleText: { color: '#FFFFFF', fontSize: 13.5, lineHeight: 21, fontFamily: Fonts.regular },
+  bubbleText: { color: Colors.text.primary, fontSize: 14, lineHeight: 20, fontFamily: Fonts.regular },
   userText: { color: Colors.text.inverse, fontFamily: Fonts.medium },
-  bubbleTime: { color: 'rgba(255,255,255,0.55)', fontSize: 10, fontFamily: Fonts.regular, alignSelf: 'flex-end' },
-  userTimeText: { color: 'rgba(4, 7, 17, 0.65)', fontFamily: Fonts.regular },
-  typingText: { color: Colors.brand.primary, fontSize: 11.5, fontFamily: Fonts.medium, fontStyle: 'italic', marginLeft: Spacing.xs },
+  bubbleTime: { color: Colors.text.muted, fontSize: 12, fontFamily: Fonts.regular, alignSelf: 'flex-end', fontVariant: ['tabular-nums'] },
+  userTimeText: { color: 'rgba(7, 8, 13, 0.7)', fontFamily: Fonts.regular, fontVariant: ['tabular-nums'] },
+  typingText: { color: Colors.brand.primary, fontSize: 12, fontFamily: Fonts.medium, marginLeft: Spacing.xs },
   depletedBanner: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -489,14 +459,15 @@ const styles = StyleSheet.create({
   },
   quickActions: { maxHeight: 44, marginBottom: Spacing.sm },
   quickBtn: {
-    backgroundColor: Colors.bg.deepCard,
-    borderRadius: Radius.full,
-    paddingHorizontal: Spacing.base,
-    paddingVertical: Spacing.xs + 2,
+    backgroundColor: Colors.bg.card,
+    borderRadius: Radius.sm,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.sm,
     borderWidth: 1,
-    borderColor: Colors.borderAccent,
+    borderColor: Colors.border,
+    justifyContent: 'center',
   },
-  quickBtnText: { color: Colors.brand.primary, fontSize: 11.5, fontFamily: Fonts.bold },
+  quickBtnText: { color: Colors.text.primary, fontSize: 12, fontFamily: Fonts.medium },
   inputArea: {
     flexDirection: 'row',
     alignItems: 'flex-end',
@@ -504,28 +475,27 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
     borderTopWidth: 1,
     borderTopColor: Colors.border,
-    backgroundColor: Colors.bg.deepCard,
+    backgroundColor: Colors.bg.secondary,
   },
   textInput: {
     flex: 1,
     backgroundColor: Colors.bg.card,
-    borderRadius: 20,
+    borderRadius: Radius.md,
     paddingHorizontal: Spacing.base,
     paddingVertical: Spacing.md,
-    color: '#FFFFFF',
+    color: Colors.text.primary,
     fontSize: Fonts.sizes.sm,
     maxHeight: 100,
     borderWidth: 1,
     borderColor: Colors.border,
   },
   sendBtn: {
-    width: 46,
-    height: 46,
-    borderRadius: Radius.full,
+    width: 44,
+    height: 44,
+    borderRadius: Radius.md,
     backgroundColor: Colors.brand.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
   sendBtnDisabled: { opacity: 0.4 },
-  sendIcon: { fontSize: 20 },
 });

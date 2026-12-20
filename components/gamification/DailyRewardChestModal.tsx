@@ -79,27 +79,8 @@ export function DailyRewardChestModal({
       useNativeDriver: true,
     }).start();
 
-    const pulse = Animated.loop(
-      Animated.sequence([
-        Animated.timing(glowAnim, {
-          toValue: 1,
-          duration: 1200,
-          easing: Easing.inOut(Easing.ease),
-          useNativeDriver: true,
-        }),
-        Animated.timing(glowAnim, {
-          toValue: 0.4,
-          duration: 1200,
-          easing: Easing.inOut(Easing.ease),
-          useNativeDriver: true,
-        }),
-      ])
-    );
-    pulse.start();
-
     return () => {
       isMounted = false;
-      pulse.stop();
     };
   }, [visible, user?.uid]);
 
@@ -175,12 +156,16 @@ export function DailyRewardChestModal({
               activeOpacity={0.85}
               style={styles.chestTouch}
             >
-              <Text style={styles.chestEmoji}>{isOpened ? '💎' : '🎁'}</Text>
+              <Ionicons
+                name={isOpened ? 'diamond-outline' : 'gift-outline'}
+                size={52}
+                color={isOpened ? Colors.brand.primary : Colors.brand.gold}
+              />
             </TouchableOpacity>
           </View>
 
           <Text style={styles.title}>
-            {isOpened ? '¡Suministro Reclamado Hoy!' : 'Cofre Diario del Cazador'}
+            {isOpened ? 'Suministro reclamado hoy' : 'Cofre diario'}
           </Text>
           <Text style={styles.subtitle}>
             {isOpened
@@ -195,7 +180,7 @@ export function DailyRewardChestModal({
                 <Text style={styles.shieldTitle}>Progreso de Escudo Protector</Text>
               </View>
               <Text style={styles.shieldOwnedBadge}>
-                🛡️ {isLoadingStatus ? '...' : `${shieldProgress.shields}/3 activos`}
+                {isLoadingStatus ? '...' : `${shieldProgress.shields}/3 activos`}
               </Text>
             </View>
 
@@ -213,7 +198,7 @@ export function DailyRewardChestModal({
 
             <Text style={[styles.shieldSubText, shieldAwardedNow && { color: Colors.brand.success }]}>
               {shieldAwardedNow
-                ? '🛡️ ¡Escudo Protector desbloqueado! Salvará tu racha automáticamente si fallas 1 día.'
+                ? 'Escudo protector desbloqueado. Salvará tu racha automáticamente si fallas 1 día.'
                 : `${shieldProgress.claims}/${shieldProgress.goal} cofres diarios para forjar +1 Escudo Protector`}
             </Text>
           </View>
@@ -265,13 +250,9 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.bg.deepCard,
     borderRadius: Radius.xl,
     padding: Spacing.xl,
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: Colors.brand.gold,
     alignItems: 'center',
-    shadowColor: Colors.brand.gold,
-    shadowOpacity: 0.24,
-    shadowRadius: 20,
-    elevation: 10,
   },
   headerRow: {
     width: '100%',
@@ -290,9 +271,8 @@ const styles = StyleSheet.create({
   },
   systemTagText: {
     color: Colors.brand.gold,
-    fontSize: 11,
-    fontFamily: Fonts.extrabold,
-    letterSpacing: 0.5,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   closeBtn: {
     minWidth: 40,
@@ -325,7 +305,7 @@ const styles = StyleSheet.create({
   title: {
     color: Colors.text.primary,
     fontSize: 18,
-    fontFamily: Fonts.extrabold,
+    fontFamily: Fonts.semibold,
     textAlign: 'center',
   },
   subtitle: {
@@ -360,13 +340,14 @@ const styles = StyleSheet.create({
   },
   shieldTitle: {
     color: Colors.brand.gold,
-    fontSize: 11.5,
-    fontFamily: Fonts.extrabold,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   shieldOwnedBadge: {
     color: Colors.text.primary,
-    fontSize: 11,
-    fontFamily: Fonts.bold,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
+    fontVariant: ['tabular-nums'],
   },
   shieldTrack: {
     height: 7,
@@ -401,9 +382,8 @@ const styles = StyleSheet.create({
   },
   adviceHeaderLabel: {
     color: Colors.brand.primary,
-    fontSize: 11,
-    fontFamily: Fonts.extrabold,
-    letterSpacing: 0.4,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   adviceText: {
     color: Colors.text.secondary,
@@ -419,17 +399,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    paddingVertical: 14,
+    paddingVertical: 12,
     borderRadius: Radius.lg,
-    shadowColor: Colors.brand.gold,
-    shadowOpacity: 0.3,
-    shadowRadius: 10,
-    elevation: 4,
   },
   actionBtnOpenText: {
     color: Colors.text.inverse,
     fontSize: 14,
-    fontFamily: Fonts.extrabold,
+    fontFamily: Fonts.semibold,
   },
   actionBtnDone: {
     width: '100%',
@@ -439,12 +415,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    paddingVertical: 14,
+    paddingVertical: 12,
     borderRadius: Radius.lg,
   },
   actionBtnDoneText: {
     color: Colors.text.inverse,
     fontSize: 14,
-    fontFamily: Fonts.extrabold,
+    fontFamily: Fonts.semibold,
   },
 });

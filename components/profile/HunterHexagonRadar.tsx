@@ -13,12 +13,12 @@ interface HexagonRadarProps {
 export function HunterHexagonRadar({ stats, hunterLevel, combatPower }: HexagonRadarProps) {
   // Atributos de Solo Leveling: Fuerza, Agilidad, Vitalidad, Mente/Disciplina, Percepción, Resistencia
   const attributes = [
-    { label: 'FUERZA', val: stats.strength || 10, max: 100, color: '#EF4444', icon: 'barbell' },
-    { label: 'AGILIDAD', val: stats.agility || 10, max: 100, color: '#00E5FF', icon: 'flash' },
-    { label: 'VITALIDAD', val: stats.vitality || 10, max: 100, color: '#10B981', icon: 'heart' },
-    { label: 'DISCIPLINA', val: stats.discipline || 10, max: 100, color: '#8B5CF6', icon: 'shield' },
-    { label: 'PERCEPCIÓN', val: Math.max(10, stats.mind || 10), max: 100, color: '#F59E0B', icon: 'eye' },
-    { label: 'PODER SOMBRÍO', val: Math.round(((stats.strength + stats.discipline) / 2) + hunterLevel * 2), max: 100, color: '#CBD5E1', icon: 'skull' },
+    { label: 'Fuerza', val: stats.strength || 10, max: 100, color: '#E5484D', icon: 'barbell' },
+    { label: 'Agilidad', val: stats.agility || 10, max: 100, color: '#00E5FF', icon: 'flash' },
+    { label: 'Vitalidad', val: stats.vitality || 10, max: 100, color: '#4CC38A', icon: 'heart' },
+    { label: 'Disciplina', val: stats.discipline || 10, max: 100, color: '#8B5CF6', icon: 'shield' },
+    { label: 'Percepción', val: Math.max(10, stats.mind || 10), max: 100, color: '#E0B14C', icon: 'eye' },
+    { label: 'Poder sombrío', val: Math.round(((stats.strength + stats.discipline) / 2) + hunterLevel * 2), max: 100, color: '#A3A9B8', icon: 'skull' },
   ];
 
   return (
@@ -26,14 +26,14 @@ export function HunterHexagonRadar({ stats, hunterLevel, combatPower }: HexagonR
       <View style={styles.headerRow}>
         <View style={styles.badgeRow}>
           <Ionicons name="hardware-chip-outline" size={14} color={Colors.brand.primary} />
-          <Text style={styles.badgeText}>TELEMETRÍA HEXAGONAL</Text>
+          <Text style={styles.badgeText}>Telemetría hexagonal</Text>
         </View>
         <Text style={styles.combatPowerText}>Poder: {combatPower.toLocaleString()}</Text>
       </View>
 
       {/* Grid Hexagonal de Atributos */}
       <View style={styles.grid}>
-        {attributes.map((attr, idx) => {
+        {attributes.map((attr) => {
           const percent = Math.min(100, Math.round((attr.val / attr.max) * 100));
 
           return (
@@ -51,9 +51,6 @@ export function HunterHexagonRadar({ stats, hunterLevel, combatPower }: HexagonR
                     {
                       width: `${percent}%`,
                       backgroundColor: attr.color,
-                      shadowColor: attr.color,
-                      shadowOpacity: 0.6,
-                      shadowRadius: 6,
                     },
                   ]}
                 />
@@ -65,9 +62,9 @@ export function HunterHexagonRadar({ stats, hunterLevel, combatPower }: HexagonR
 
       <View style={styles.footerRow}>
         <View style={styles.classPill}>
-          <Text style={styles.classPillText}>CLASE: CAZADOR DE ÉLITE MULTIDISCIPLINAR</Text>
+          <Text style={styles.classPillText}>Clase: Cazador multidisciplinar</Text>
         </View>
-        <Text style={styles.footerNote}>Nivel {hunterLevel} • Rango Activo</Text>
+        <Text style={styles.footerNote}>Nivel {hunterLevel} • Rango activo</Text>
       </View>
     </View>
   );
@@ -91,18 +88,18 @@ const styles = StyleSheet.create({
   badgeRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 8,
   },
   badgeText: {
-    color: '#FFFFFF',
-    fontSize: 11,
-    fontFamily: Fonts.extrabold,
-    letterSpacing: 0.6,
+    color: Colors.text.primary,
+    fontSize: 13,
+    fontFamily: Fonts.semibold,
   },
   combatPowerText: {
     color: Colors.brand.primary,
-    fontSize: 11.5,
-    fontFamily: Fonts.extrabold,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
+    fontVariant: ['tabular-nums'],
   },
   grid: {
     flexDirection: 'row',
@@ -116,64 +113,63 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.bg.card,
     borderWidth: 1,
     borderRadius: Radius.md,
-    padding: 9,
+    padding: 12,
   },
   hexItemHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 6,
+    marginBottom: 8,
   },
   hexLabel: {
-    fontSize: 9.5,
-    fontFamily: Fonts.extrabold,
-    letterSpacing: 0.5,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
     flex: 1,
     marginLeft: 4,
   },
   hexValue: {
-    color: '#FFFFFF',
-    fontSize: 11,
-    fontFamily: Fonts.extrabold,
+    color: Colors.text.primary,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
+    fontVariant: ['tabular-nums'],
   },
   barTrack: {
     height: 4,
     backgroundColor: Colors.bg.elevated,
-    borderRadius: 2,
+    borderRadius: 4,
     overflow: 'hidden',
   },
   barFill: {
     height: '100%',
-    borderRadius: 2,
+    borderRadius: 4,
   },
   footerRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 6,
+    gap: 8,
     marginTop: 8,
     paddingTop: 8,
     borderTopWidth: 1,
     borderTopColor: Colors.borderSubtle,
   },
   classPill: {
-    backgroundColor: 'rgba(0, 229, 255, 0.12)',
-    paddingHorizontal: 9,
-    paddingVertical: 3.5,
+    backgroundColor: 'rgba(0, 229, 255, 0.1)',
+    paddingHorizontal: 12,
+    paddingVertical: 4,
     borderRadius: Radius.full,
     borderWidth: 1,
     borderColor: Colors.borderAccent,
   },
   classPillText: {
     color: Colors.brand.primary,
-    fontSize: 9,
-    fontFamily: Fonts.extrabold,
-    letterSpacing: 0.4,
+    fontSize: 12,
+    fontFamily: Fonts.medium,
   },
   footerNote: {
     color: Colors.text.muted,
-    fontSize: 10,
-    fontFamily: Fonts.semibold,
+    fontSize: 12,
+    fontFamily: Fonts.medium,
   },
 });

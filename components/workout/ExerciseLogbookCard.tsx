@@ -220,9 +220,8 @@ const styles = StyleSheet.create({
   },
   titleBadgeText: {
     color: Colors.brand.primary,
-    fontSize: 11,
-    fontFamily: Fonts.extrabold,
-    letterSpacing: 0.4,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   lastSessionPill: {
     backgroundColor: 'rgba(255, 255, 255, 0.05)',
@@ -249,10 +248,9 @@ const styles = StyleSheet.create({
   },
   inputLabel: {
     color: Colors.text.muted,
-    fontSize: 11,
-    fontFamily: Fonts.bold,
-    marginBottom: 3,
-    letterSpacing: 0.3,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
+    marginBottom: 4,
   },
   stepperBox: {
     flexDirection: 'row',
@@ -272,14 +270,15 @@ const styles = StyleSheet.create({
   },
   stepBtnText: {
     color: Colors.brand.primary,
-    fontSize: 15,
-    fontFamily: Fonts.extrabold,
+    fontSize: 16,
+    fontFamily: Fonts.semibold,
   },
   textInput: {
     flex: 1,
     color: Colors.text.primary,
-    fontSize: 13,
-    fontFamily: Fonts.extrabold,
+    fontSize: 14,
+    fontFamily: Fonts.semibold,
+    fontVariant: ['tabular-nums'],
     textAlign: 'center',
     padding: 0,
   },
@@ -300,9 +299,8 @@ const styles = StyleSheet.create({
   },
   saveBtnText: {
     color: Colors.text.inverse,
-    fontSize: 11,
-    fontFamily: Fonts.extrabold,
-    letterSpacing: 0.4,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   saveBtnTextSuccess: {
     color: '#10B981',

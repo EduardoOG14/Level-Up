@@ -27,41 +27,7 @@ export function UpdateModal() {
     downloadLatestApk,
   } = useUpdateStore();
 
-  // Animación de pulso continuo (Solo Leveling HUD)
-  const pulseAnim = useRef(new Animated.Value(0)).current;
-
-  useEffect(() => {
-    if (!isModalVisible) return;
-
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(pulseAnim, {
-          toValue: 1,
-          duration: 1400,
-          useNativeDriver: false,
-        }),
-        Animated.timing(pulseAnim, {
-          toValue: 0,
-          duration: 1400,
-          useNativeDriver: false,
-        }),
-      ])
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [isModalVisible, pulseAnim]);
-
   if (!isModalVisible || !updateInfo) return null;
-
-  const borderPulse = pulseAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: ['rgba(0, 229, 255, 0.45)', 'rgba(0, 229, 255, 0.95)'],
-  });
-
-  const glowScale = pulseAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [1, 1.15],
-  });
 
   return (
     <Modal
@@ -71,24 +37,24 @@ export function UpdateModal() {
       onRequestClose={dismissModal}
     >
       <View style={styles.overlay}>
-        <Animated.View style={[styles.modalBox, { borderColor: borderPulse }]}>
-          {/* Header del Sistema Solo Leveling */}
+        <View style={[styles.modalBox, { borderColor: Colors.borderAccent }]}>
+          {/* Header del Sistema */}
           <View style={styles.header}>
             <View style={styles.titleRow}>
-              <Animated.View style={[styles.iconSquircle, { transform: [{ scale: glowScale }] }]}>
+              <View style={styles.iconSquircle}>
                 <Ionicons
                   name={isInstalling ? 'checkmark-circle' : 'cloud-download'}
                   size={20}
-                  color={isInstalling ? '#10B981' : Colors.brand.primary}
+                  color={isInstalling ? Colors.accent.green : Colors.brand.primary}
                 />
-              </Animated.View>
+              </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.systemTag}>
                   {isInstalling
-                    ? 'Sistema: Instalador Activo'
+                    ? 'Sistema: Instalador activo'
                     : isDownloading
-                    ? 'Sistema: Descargando Parche'
-                    : 'Sistema: Actualización Disponible'}
+                    ? 'Sistema: Descargando actualización'
+                    : 'Sistema: Actualización disponible'}
                 </Text>
                 <Text style={styles.systemSub}>Actualización directa en la app</Text>
               </View>
@@ -253,7 +219,7 @@ export function UpdateModal() {
               </>
             )}
           </View>
-        </Animated.View>
+        </View>
       </View>
     </Modal>
   );
@@ -272,14 +238,9 @@ const styles = StyleSheet.create({
     maxWidth: 390,
     backgroundColor: Colors.bg.deepCard,
     borderRadius: Radius.xl,
-    borderWidth: 1.5,
+    borderWidth: 1,
     padding: 20,
-    gap: 14,
-    shadowColor: Colors.brand.primary,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.28,
-    shadowRadius: 15,
-    elevation: 12,
+    gap: 16,
   },
   header: {
     gap: 4,
@@ -302,15 +263,13 @@ const styles = StyleSheet.create({
   systemTag: {
     color: Colors.brand.primary,
     fontSize: 13,
-    fontWeight: '800',
-    letterSpacing: 0.2,
+    fontFamily: Fonts.semibold,
   },
   systemSub: {
     color: Colors.text.muted,
-    fontSize: 9.5,
-    fontWeight: '700',
+    fontSize: 12,
+    fontFamily: Fonts.medium,
     marginTop: 2,
-    letterSpacing: 0.5,
   },
   versionCompareCard: {
     flexDirection: 'row',
@@ -336,14 +295,14 @@ const styles = StyleSheet.create({
   },
   versionBoxLabel: {
     color: Colors.text.muted,
-    fontSize: 9.5,
-    fontWeight: 'bold',
-    letterSpacing: 0.5,
+    fontSize: 12,
+    fontFamily: Fonts.medium,
   },
   versionBoxVal: {
-    color: '#CBD5E1',
-    fontSize: 15,
-    fontWeight: '900',
+    color: Colors.text.primary,
+    fontSize: 16,
+    fontFamily: Fonts.semibold,
+    fontVariant: ['tabular-nums'],
   },
   arrowBox: {
     paddingHorizontal: 4,
@@ -390,14 +349,14 @@ const styles = StyleSheet.create({
   },
   progressStatusText: {
     color: Colors.brand.primary,
-    fontSize: 10.5,
-    fontWeight: 'bold',
-    letterSpacing: 0.5,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   progressPercentText: {
     color: Colors.brand.primary,
-    fontSize: 13,
-    fontWeight: '900',
+    fontSize: 14,
+    fontFamily: Fonts.semibold,
+    fontVariant: ['tabular-nums'],
   },
   progressTrack: {
     height: 8,
@@ -481,21 +440,16 @@ const styles = StyleSheet.create({
     gap: 8,
     backgroundColor: Colors.brand.primary,
     minHeight: 48,
-    paddingVertical: 14,
+    paddingVertical: 12,
     borderRadius: Radius.full,
-    shadowColor: Colors.brand.primary,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.35,
-    shadowRadius: 10,
-    elevation: 4,
   },
   downloadBtnActive: {
     backgroundColor: Colors.brand.secondary,
   },
   downloadBtnText: {
     color: Colors.text.inverse,
-    fontSize: 13,
-    fontFamily: Fonts.extrabold,
+    fontSize: 14,
+    fontFamily: Fonts.semibold,
   },
   secondaryBtn: {
     alignItems: 'center',

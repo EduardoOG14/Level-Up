@@ -48,30 +48,11 @@ export function PlanCompletedModal({
         useNativeDriver: true,
       }).start();
 
-      const pulseLoop = Animated.loop(
-        Animated.sequence([
-          Animated.timing(pulseAnim, {
-            toValue: 1.15,
-            duration: 1000,
-            easing: Easing.inOut(Easing.ease),
-            useNativeDriver: true,
-          }),
-          Animated.timing(pulseAnim, {
-            toValue: 1,
-            duration: 1000,
-            easing: Easing.inOut(Easing.ease),
-            useNativeDriver: true,
-          }),
-        ])
-      );
-      pulseLoop.start();
-
       CortexVoice.speak(
-        `¡Enhorabuena, Cazador! Has completado con éxito la totalidad del programa ${plan.title}. Tu condición física y disciplina han evolucionado. El Sistema te recomienda seleccionar tu siguiente plan de entrenamiento.`
+        `Enhorabuena. Has completado con éxito la totalidad del programa ${plan.title}. Tu condición física y disciplina han evolucionado. El Sistema te recomienda seleccionar tu siguiente plan de entrenamiento.`
       );
 
       return () => {
-        pulseLoop.stop();
         CortexVoice.stop();
       };
     }
@@ -102,31 +83,23 @@ export function PlanCompletedModal({
             },
           ]}
         >
-          {/* Badge Superior CORTEX */}
           <View style={styles.systemBadge}>
-            <Ionicons name="sparkles" size={14} color="#F59E0B" />
-            <Text style={styles.systemBadgeText}>NOTIFICACIÓN DEL SISTEMA • CORTEX</Text>
+            <Ionicons name="sparkles" size={14} color={Colors.accent.gold} />
+            <Text style={styles.systemBadgeText}>Notificación del Sistema · CORTEX</Text>
           </View>
 
-          {/* Trofeo de Graduación con Pulso */}
-          <Animated.View
-            style={[
-              styles.trophyWrapper,
-              {
-                transform: [{ scale: pulseAnim }],
-              },
-            ]}
-          >
+          {/* Trofeo de Graduación */}
+          <View style={styles.trophyWrapper}>
             <View style={styles.trophyCircle}>
-              <Ionicons name="trophy" size={50} color="#F59E0B" />
+              <Ionicons name="trophy" size={46} color={Colors.accent.gold} />
             </View>
-          </Animated.View>
+          </View>
 
           {/* Título y Estado */}
-          <Text style={styles.title}>¡PROGRAMA CONQUISTADO AL 100%!</Text>
+          <Text style={styles.title}>Programa completado al 100%</Text>
           <View style={styles.planNameBadge}>
             <Text style={styles.planNameBadgeText}>
-              {plan.emoji} {plan.title.toUpperCase()}
+              {plan.title}
             </Text>
           </View>
 
@@ -234,14 +207,9 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.bg.deepCard,
     borderRadius: Radius.xl,
     padding: Spacing.lg,
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: Colors.borderAccent,
     alignItems: 'center',
-    shadowColor: Colors.brand.primary,
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.25,
-    shadowRadius: 20,
-    elevation: 12,
   },
   systemBadge: {
     flexDirection: 'row',
@@ -256,10 +224,9 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.md,
   },
   systemBadgeText: {
-    color: '#F59E0B',
-    fontSize: 11,
-    fontFamily: Fonts.extrabold,
-    letterSpacing: 1,
+    color: Colors.accent.gold,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   trophyWrapper: {
     marginVertical: Spacing.xs,
@@ -275,12 +242,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   title: {
-    color: '#F8FAFC',
+    color: Colors.text.primary,
     fontSize: 18,
-    fontFamily: Fonts.extrabold,
+    fontFamily: Fonts.semibold,
     textAlign: 'center',
     marginTop: Spacing.sm,
-    letterSpacing: 0.8,
   },
   planNameBadge: {
     backgroundColor: 'rgba(0, 229, 255, 0.14)',
@@ -295,8 +261,7 @@ const styles = StyleSheet.create({
   planNameBadgeText: {
     color: Colors.brand.primary,
     fontSize: 12,
-    fontFamily: Fonts.bold,
-    letterSpacing: 0.5,
+    fontFamily: Fonts.semibold,
   },
   description: {
     color: '#94A3B8',
@@ -331,14 +296,14 @@ const styles = StyleSheet.create({
   },
   rewardLabel: {
     color: Colors.text.muted,
-    fontSize: 11,
-    fontFamily: Fonts.bold,
-    letterSpacing: 0.5,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   rewardValue: {
-    color: '#F59E0B',
-    fontSize: 13,
-    fontFamily: Fonts.extrabold,
+    color: Colors.accent.gold,
+    fontSize: 14,
+    fontFamily: Fonts.semibold,
+    fontVariant: ['tabular-nums'],
   },
   divider: {
     height: 1,
@@ -361,10 +326,9 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   recommendationHeaderText: {
-    color: '#10B981',
-    fontSize: 11,
-    fontFamily: Fonts.extrabold,
-    letterSpacing: 0.6,
+    color: Colors.accent.green,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   recommendationPlanTitle: {
     color: '#F8FAFC',
@@ -389,8 +353,8 @@ const styles = StyleSheet.create({
   },
   startNextPlanBtnText: {
     color: Colors.text.inverse,
-    fontSize: 12,
-    fontFamily: Fonts.extrabold,
+    fontSize: 13,
+    fontFamily: Fonts.semibold,
   },
   actionsRow: {
     width: '100%',

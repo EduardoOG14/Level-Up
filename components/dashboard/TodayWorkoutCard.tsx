@@ -1,7 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Colors, Fonts, Spacing, Radius } from '../../constants/theme';
 import { TrainingPlan, PlanDay } from '../../constants/plans';
 
@@ -75,36 +74,31 @@ export function TodayWorkoutCard({
 
         <View style={styles.planInfoBox}>
           <Text style={styles.planNameTagDark} numberOfLines={1}>
-            {activePlan.emoji} {activePlan.title}
+            {activePlan.title}
           </Text>
           <Text style={styles.dayFocusTitle} numberOfLines={1}>
-            {completedTitle || currentDayInfo?.title || 'Entrenamiento Táctico'}
+            {completedTitle || currentDayInfo?.title || 'Entrenamiento'}
           </Text>
           <Text style={styles.dayFocusSubDark} numberOfLines={1}>
-            {currentDayInfo?.focus || 'Fuerza, técnica y potencia neuromuscular'}
+            {currentDayInfo?.focus || 'Fuerza, técnica y control'}
           </Text>
         </View>
 
         <View style={styles.completedBanner}>
-          <Ionicons name="checkmark-circle" size={16} color="#10B981" />
-          <Text style={styles.completedBannerText}>Completado hoy con honores</Text>
+          <Ionicons name="checkmark-circle" size={16} color={Colors.brand.success} />
+          <Text style={styles.completedBannerText}>Completado hoy</Text>
         </View>
       </View>
     );
   }
 
   return (
-    <LinearGradient
-      colors={['#0B1628', '#0E1F38']}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
-      style={[styles.cardContainer, styles.cardContainerFeatured]}
-    >
-      {/* Header Holográfico de la Directiva del Sistema */}
+    <View style={[styles.cardContainer, styles.cardContainerFeatured]}>
+      {/* Cabecera de sesión */}
       <View style={styles.cardHeaderRow}>
         <View style={styles.systemBadgeFeatured}>
           <View style={styles.systemDotCyan} />
-          <Text style={styles.systemBadgeTextCyan}>MISIÓN ACTIVA DE HOY</Text>
+          <Text style={styles.systemBadgeTextCyan}>Misión de hoy</Text>
         </View>
         <View style={styles.dayBadgeFeatured}>
           <Text style={styles.dayBadgeTextFeatured}>
@@ -113,33 +107,33 @@ export function TodayWorkoutCard({
         </View>
       </View>
 
-      {/* Título y Enfoque del Día */}
+      {/* Título y enfoque del día */}
       <View style={styles.planInfoBox}>
         <Text style={styles.planNameTagFeatured} numberOfLines={1}>
-          {activePlan.emoji} {activePlan.title}
+          {activePlan.title}
         </Text>
         <Text style={styles.dayFocusTitleFeatured} numberOfLines={2}>
-          {currentDayInfo?.title || 'Entrenamiento Táctico'}
+          {currentDayInfo?.title || 'Entrenamiento del día'}
         </Text>
         <Text style={styles.dayFocusSubFeatured} numberOfLines={1}>
-          {currentDayInfo?.focus || 'Fuerza, técnica y potencia neuromuscular'}
+          {currentDayInfo?.focus || 'Fuerza, técnica y control'}
         </Text>
       </View>
 
       {/* Métricas rápidas */}
       <View style={styles.metricsRowFeatured}>
         <View style={styles.metricItem}>
-          <Ionicons name="time-outline" size={14} color={Colors.brand.primary} />
+          <Ionicons name="time-outline" size={16} color={Colors.text.secondary} />
           <Text style={styles.metricTextFeatured}>{currentDayInfo?.duration || 20} min</Text>
         </View>
         <View style={styles.metricDividerFeatured} />
         <View style={styles.metricItem}>
-          <Ionicons name="barbell-outline" size={14} color={Colors.brand.primary} />
+          <Ionicons name="barbell-outline" size={16} color={Colors.text.secondary} />
           <Text style={styles.metricTextFeatured}>{currentDayInfo?.exercisesCount || 4} ejercicios</Text>
         </View>
         <View style={styles.metricDividerFeatured} />
         <View style={styles.metricItem}>
-          <Ionicons name="flash" size={14} color={Colors.brand.gold} />
+          <Ionicons name="flash-outline" size={16} color={Colors.brand.gold} />
           <Text style={styles.metricTextFeatured}>+{currentDayInfo?.xpReward || 100} XP</Text>
         </View>
       </View>
@@ -150,8 +144,8 @@ export function TodayWorkoutCard({
         onPress={onStartTodayWorkout}
         activeOpacity={0.88}
       >
-        <Ionicons name="play" size={17} color={Colors.text.inverse} />
-        <Text style={styles.startWorkoutBtnTextFeatured}>INICIAR RUTINA DE HOY</Text>
+        <Ionicons name="play" size={16} color={Colors.text.inverse} />
+        <Text style={styles.startWorkoutBtnTextFeatured}>Iniciar rutina de hoy</Text>
       </TouchableOpacity>
 
       {onPreviewWorkout && (
@@ -160,64 +154,60 @@ export function TodayWorkoutCard({
           onPress={onPreviewWorkout}
           activeOpacity={0.75}
         >
-          <Ionicons name="list-outline" size={13} color={Colors.brand.primary} />
+          <Ionicons name="list-outline" size={16} color={Colors.text.secondary} />
           <Text style={styles.previewLinkText}>Ver ejercicios del circuito</Text>
         </TouchableOpacity>
       )}
-    </LinearGradient>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   cardContainer: {
-    borderRadius: Radius.xl,
+    borderRadius: Radius.lg,
     padding: Spacing.lg,
     marginBottom: Spacing.xs,
   },
   cardEmpty: {
-    backgroundColor: Colors.bg.deepCard,
+    backgroundColor: Colors.bg.card,
     borderWidth: 1,
     borderColor: Colors.border,
   },
   cardContainerFeatured: {
-    borderWidth: 1.5,
-    borderColor: Colors.brand.primary,
-    shadowColor: Colors.brand.primary,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.28,
-    shadowRadius: 16,
-    elevation: 8,
+    backgroundColor: Colors.bg.card,
+    borderWidth: 1,
+    borderColor: Colors.borderAccent,
   },
   cardContainerDone: {
-    backgroundColor: Colors.bg.deepCard,
+    backgroundColor: Colors.bg.card,
     borderWidth: 1,
-    borderColor: 'rgba(16, 185, 129, 0.4)',
+    borderColor: Colors.border,
   },
   cardHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 10,
+    marginBottom: 12,
   },
   systemBadgeDark: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    backgroundColor: 'rgba(0, 229, 255, 0.12)',
-    paddingHorizontal: 10,
+    gap: 8,
+    backgroundColor: Colors.bg.elevated,
+    paddingHorizontal: 12,
     paddingVertical: 4,
-    borderRadius: Radius.full,
+    borderRadius: Radius.sm,
     borderWidth: 1,
-    borderColor: Colors.borderAccent,
+    borderColor: Colors.border,
   },
   systemBadgeFeatured: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    backgroundColor: 'rgba(0, 229, 255, 0.14)',
-    paddingHorizontal: 10,
+    gap: 8,
+    backgroundColor: 'rgba(0, 229, 255, 0.10)',
+    paddingHorizontal: 12,
     paddingVertical: 4,
-    borderRadius: Radius.full,
+    borderRadius: Radius.sm,
     borderWidth: 1,
     borderColor: Colors.borderAccent,
   },
@@ -233,71 +223,72 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.brand.primary,
   },
   systemDotGreen: {
-    backgroundColor: '#10B981',
+    backgroundColor: Colors.brand.success,
   },
   systemBadgeTextCyan: {
     color: Colors.brand.primary,
-    fontSize: 10.5,
-    fontFamily: Fonts.bold,
-    letterSpacing: 0.5,
+    fontSize: 12,
+    fontFamily: Fonts.medium,
   },
   systemBadgeTextGreen: {
-    color: '#10B981',
+    color: Colors.brand.success,
   },
   dayBadgeDark: {
     backgroundColor: Colors.bg.elevated,
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     paddingVertical: 4,
-    borderRadius: Radius.full,
+    borderRadius: Radius.sm,
   },
   dayBadgeTextDark: {
     color: Colors.text.secondary,
-    fontSize: 11,
-    fontFamily: Fonts.semibold,
+    fontSize: 12,
+    fontFamily: Fonts.medium,
+    fontVariant: ['tabular-nums'],
   },
   dayBadgeFeatured: {
-    backgroundColor: Colors.bg.card,
-    paddingHorizontal: 10,
+    backgroundColor: Colors.bg.elevated,
+    paddingHorizontal: 12,
     paddingVertical: 4,
-    borderRadius: Radius.full,
+    borderRadius: Radius.sm,
     borderWidth: 1,
     borderColor: Colors.border,
   },
   dayBadgeTextFeatured: {
-    color: Colors.text.light,
-    fontSize: 11,
-    fontFamily: Fonts.bold,
+    color: Colors.text.secondary,
+    fontSize: 12,
+    fontFamily: Fonts.medium,
+    fontVariant: ['tabular-nums'],
   },
   planInfoBox: {
     marginVertical: 4,
   },
   planNameTagDark: {
     color: Colors.text.secondary,
-    fontSize: 12,
-    fontFamily: Fonts.medium,
-    marginBottom: 2,
+    fontSize: 13,
+    fontFamily: Fonts.regular,
+    marginBottom: 4,
   },
   planNameTagFeatured: {
     color: Colors.brand.primary,
-    fontSize: 12,
-    fontFamily: Fonts.semibold,
+    fontSize: 13,
+    fontFamily: Fonts.medium,
     marginBottom: 4,
   },
   dayFocusTitle: {
-    color: '#FFFFFF',
+    color: Colors.text.primary,
     fontSize: 18,
-    fontFamily: Fonts.bold,
+    fontFamily: Fonts.semibold,
   },
   dayFocusTitleFeatured: {
-    color: '#FFFFFF',
+    color: Colors.text.primary,
     fontSize: 22,
-    fontFamily: Fonts.bold,
-    lineHeight: 27,
+    fontFamily: Fonts.semibold,
+    lineHeight: 28,
   },
   dayFocusSubDark: {
     color: Colors.text.muted,
-    fontSize: 12,
-    marginTop: 2,
+    fontSize: 13,
+    marginTop: 4,
   },
   dayFocusSubFeatured: {
     color: Colors.text.secondary,
@@ -310,15 +301,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     marginTop: 12,
-    marginBottom: 14,
-    paddingTop: 10,
+    marginBottom: 16,
+    paddingTop: 12,
     borderTopWidth: 1,
     borderTopColor: Colors.borderSubtle,
   },
   metricItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
+    gap: 8,
   },
   metricDividerFeatured: {
     width: 1,
@@ -326,9 +317,10 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.border,
   },
   metricTextFeatured: {
-    color: Colors.text.light,
-    fontSize: 12,
-    fontFamily: Fonts.semibold,
+    color: Colors.text.primary,
+    fontSize: 13,
+    fontFamily: Fonts.medium,
+    fontVariant: ['tabular-nums'],
   },
   startWorkoutBtnFeatured: {
     backgroundColor: Colors.brand.primary,
@@ -336,67 +328,63 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    paddingVertical: 15,
-    borderRadius: Radius.full,
-    shadowColor: Colors.brand.primary,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.35,
-    shadowRadius: 10,
-    elevation: 5,
+    minHeight: 48,
+    paddingVertical: 12,
+    borderRadius: Radius.md,
   },
   startWorkoutBtnTextFeatured: {
     color: Colors.text.inverse,
-    fontSize: 14.5,
-    fontFamily: Fonts.bold,
-    letterSpacing: 0.5,
+    fontSize: 15,
+    fontFamily: Fonts.semibold,
   },
   previewLinkBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 5,
-    paddingTop: 10,
-    paddingBottom: 2,
+    gap: 8,
+    minHeight: 40,
+    paddingTop: 12,
+    paddingBottom: 4,
   },
   previewLinkText: {
-    color: Colors.brand.primary,
-    fontSize: 12,
-    fontFamily: Fonts.semibold,
+    color: Colors.text.secondary,
+    fontSize: 13,
+    fontFamily: Fonts.medium,
   },
   completedBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
-    paddingVertical: 10,
-    marginTop: 10,
-    borderRadius: Radius.full,
-    backgroundColor: 'rgba(16, 185, 129, 0.12)',
+    gap: 8,
+    paddingVertical: 12,
+    marginTop: 12,
+    borderRadius: Radius.md,
+    backgroundColor: 'rgba(76, 195, 138, 0.12)',
     borderWidth: 1,
-    borderColor: 'rgba(16, 185, 129, 0.28)',
+    borderColor: 'rgba(76, 195, 138, 0.25)',
   },
   completedBannerText: {
-    color: '#10B981',
-    fontSize: 12,
-    fontFamily: Fonts.bold,
+    color: Colors.brand.success,
+    fontSize: 13,
+    fontFamily: Fonts.medium,
   },
   noPlanTitle: {
-    color: '#FFFFFF',
+    color: Colors.text.primary,
     fontSize: 18,
-    fontFamily: Fonts.bold,
+    fontFamily: Fonts.semibold,
     marginTop: 4,
   },
   noPlanDesc: {
     color: Colors.text.secondary,
     fontSize: 13,
-    lineHeight: 19,
+    lineHeight: 20,
     marginTop: 4,
-    marginBottom: 14,
+    marginBottom: 16,
   },
   noPlanSub: {
     color: Colors.text.muted,
-    fontSize: 11,
-    fontFamily: Fonts.medium,
+    fontSize: 12,
+    fontFamily: Fonts.regular,
   },
   selectPlanBtn: {
     backgroundColor: Colors.brand.primary,
@@ -404,12 +392,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    paddingVertical: 13,
-    borderRadius: Radius.full,
+    minHeight: 44,
+    paddingVertical: 12,
+    borderRadius: Radius.md,
   },
   selectPlanBtnText: {
     color: Colors.text.inverse,
-    fontSize: 13.5,
-    fontFamily: Fonts.bold,
+    fontSize: 14,
+    fontFamily: Fonts.semibold,
   },
 });

@@ -34,16 +34,16 @@ const styles = StyleSheet.create({
   deep: {
     backgroundColor: Colors.bg.deepCard,
     borderWidth: 1,
-    borderColor: Colors.borderAccent,
+    borderColor: Colors.border,
   },
   outlined: {
-    backgroundColor: Colors.bg.deepCard,
+    backgroundColor: Colors.bg.card,
     borderWidth: 1,
-    borderColor: Colors.brand.primary,
+    borderColor: Colors.borderAccent,
   },
   violet: {
-    backgroundColor: Colors.bg.deepCard,
+    backgroundColor: Colors.bg.card,
     borderWidth: 1,
-    borderColor: Colors.borderViolet,
+    borderColor: Colors.border,
   },
 });

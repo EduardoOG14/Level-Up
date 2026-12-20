@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { Colors, Fonts, Spacing } from '../../constants/theme';
 
 interface StatBarProps {
@@ -7,16 +8,17 @@ interface StatBarProps {
   value: number;
   maxValue?: number;
   color: string;
-  emoji: string;
+  emoji?: string;
+  icon?: keyof typeof Ionicons.glyphMap;
 }
 
-export function StatBar({ label, value, maxValue = 100, color, emoji }: StatBarProps) {
+export function StatBar({ label, value, maxValue = 100, color, icon = 'stats-chart-outline' }: StatBarProps) {
   const progress = Math.min(value / maxValue, 1);
 
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.emoji}>{emoji}</Text>
+        <Ionicons name={icon} size={14} color={color} />
         <Text style={styles.label}>{label}</Text>
         <Text style={[styles.value, { color }]}>{value}</Text>
       </View>
@@ -48,16 +50,17 @@ const styles = StyleSheet.create({
   },
   value: {
     fontSize: Fonts.sizes.sm,
-    fontFamily: Fonts.bold,
+    fontFamily: Fonts.semibold,
+    fontVariant: ['tabular-nums'],
   },
   track: {
     height: 6,
     backgroundColor: Colors.bg.elevated,
-    borderRadius: 3,
+    borderRadius: 4,
     overflow: 'hidden',
   },
   fill: {
     height: '100%',
-    borderRadius: 3,
+    borderRadius: 4,
   },
 });

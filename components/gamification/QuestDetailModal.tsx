@@ -195,7 +195,7 @@ function QuestDetailContent({
     Haptics.triumph();
     SoundEffects.playChime();
     if (isVoiceEnabled) {
-      speakRobot('¡Iniciamos el ritmo! Sigue la cadencia.');
+      speakRobot('Iniciamos el ritmo. Sigue la cadencia.');
     }
   };
 
@@ -217,7 +217,7 @@ function QuestDetailContent({
         setActiveSpokenStep(null);
         tourActiveRef.current = false;
         setIsBriefing(false);
-        speakRobot('¡Técnica explicada! Prepárate para entrenar.', () => {
+        speakRobot('Técnica explicada. Prepárate para entrenar.', () => {
           startPreWorkoutCountdown();
         });
         return;
@@ -272,7 +272,7 @@ function QuestDetailContent({
     } else if (rep === target - 2) {
       speakRobot(`${rep}. Dos más.`);
     } else if (rep === target - 1) {
-      speakRobot('¡Última repetición!');
+      speakRobot('Última repetición.');
     } else {
       speakRobot(`${rep}`);
     }
@@ -308,50 +308,6 @@ function QuestDetailContent({
       }
       tourActiveRef.current = false;
       CortexVoice.stop();
-    };
-  }, []);
-
-  useEffect(() => {
-    // Láser de escaneo holográfico continuo y majestuoso (3500ms para mayor calma visual)
-    const scanner = Animated.loop(
-      Animated.sequence([
-        Animated.timing(scanAnim, {
-          toValue: 1,
-          duration: 3500,
-          easing: Easing.inOut(Easing.ease),
-          useNativeDriver: true,
-        }),
-        Animated.timing(scanAnim, {
-          toValue: 0,
-          duration: 3500,
-          easing: Easing.inOut(Easing.ease),
-          useNativeDriver: true,
-        }),
-      ])
-    );
-
-    // Pulso de los nodos biomecánicos
-    const pulse = Animated.loop(
-      Animated.sequence([
-        Animated.timing(pulseAnim, {
-          toValue: 1,
-          duration: 1500,
-          useNativeDriver: true,
-        }),
-        Animated.timing(pulseAnim, {
-          toValue: 0.35,
-          duration: 1500,
-          useNativeDriver: true,
-        }),
-      ])
-    );
-
-    scanner.start();
-    pulse.start();
-
-    return () => {
-      scanner.stop();
-      pulse.stop();
     };
   }, []);
 
@@ -395,7 +351,7 @@ function QuestDetailContent({
             setCadencePhase('down');
             setSecondsLeft(guide.cadence.down);
             SoundEffects.playLevelUp();
-            speakRobot(`¡Objetivo completado! ${targetReps} repeticiones logradas. Misión cumplida, Cazador.`);
+            speakRobot(`Objetivo completado. ${targetReps} repeticiones logradas.`);
           } else {
             cadencePhaseRef.current = 'down';
             secondsLeftRef.current = guide.cadence.down;
@@ -479,7 +435,7 @@ function QuestDetailContent({
     if (next >= targetReps) {
       setIsCadenceActive(false);
       SoundEffects.playLevelUp();
-      speakRobot(`¡Objetivo completado! ${targetReps} repeticiones logradas.`);
+      speakRobot(`Objetivo completado. ${targetReps} repeticiones logradas.`);
     } else {
       announceRep(next, targetReps);
     }
@@ -535,32 +491,20 @@ function QuestDetailContent({
           {/* Hologram Grid Overlay */}
           <View style={styles.gridOverlay} />
 
-          {/* Animated Scanning Laser Line */}
-          <Animated.View
-            style={[
-              styles.scanLaser,
-              {
-                transform: [{ translateY: scanTranslateY }],
-              },
-            ]}
-          >
-            <View style={styles.laserCore} />
-          </Animated.View>
-
           {/* Top Status Badges */}
           <View style={styles.holoTopBar}>
             <View style={styles.holoPill}>
-              <Animated.View style={[styles.statusDot, { opacity: pulseAnim }]} />
-              <Text style={styles.holoPillText}>BIOMECÁNICA HD • 1,324 EJERCICIOS</Text>
+              <View style={styles.statusDot} />
+              <Text style={styles.holoPillText}>Biomecánica · 1,324 ejercicios</Text>
             </View>
             <View style={[styles.modelPill, (isSpeaking || isBriefing) && styles.modelPillSpeaking]}>
               <Ionicons
                 name={isBriefing ? 'book-outline' : isSpeaking ? 'radio' : 'hardware-chip-outline'}
                 size={12}
-                color={(isSpeaking || isBriefing) ? '#10B981' : Colors.brand.accent}
+                color={(isSpeaking || isBriefing) ? Colors.accent.green : Colors.brand.accent}
               />
-              <Text style={[styles.modelPillText, (isSpeaking || isBriefing) && { color: '#10B981' }]}>
-                {isBriefing ? 'LEYENDO GUÍA TÁCTICA' : isSpeaking ? 'VOZ TRANSMITIENDO' : 'VOZ ANDROIDE v2.4'}
+              <Text style={[styles.modelPillText, (isSpeaking || isBriefing) && { color: Colors.accent.green }]}>
+                {isBriefing ? 'Leyendo guía' : isSpeaking ? 'Voz transmitiendo' : 'Guía de voz'}
               </Text>
             </View>
           </View>
@@ -605,9 +549,9 @@ function QuestDetailContent({
           <View style={styles.cadenceHeader}>
             <View style={{ flex: 1 }}>
               <View style={styles.cadenceBadgeRow}>
-                <Text style={styles.cadenceTitle}>ENTRENADOR DE RITMO Y TEMPO</Text>
+                <Text style={styles.cadenceTitle}>Entrenador de ritmo y tempo</Text>
                 <View style={styles.tempoSpeedBadge}>
-                  <Text style={styles.tempoSpeedBadgeText}>RITMO LENTO ⏱️</Text>
+                  <Text style={styles.tempoSpeedBadgeText}>Ritmo lento</Text>
                 </View>
               </View>
               <Text style={styles.cadenceSubtitle}>
@@ -668,10 +612,10 @@ function QuestDetailContent({
             <View style={styles.countdownBox}>
               <View style={styles.countdownHeaderRow}>
                 <View style={styles.countdownSystemBadge}>
-                  <Animated.View style={[styles.statusDot, { opacity: pulseAnim }]} />
-                  <Text style={styles.countdownSystemText}>SISTEMA: PREPARACIÓN</Text>
+                  <View style={styles.statusDot} />
+                  <Text style={styles.countdownSystemText}>Sistema: Preparación</Text>
                 </View>
-                <Text style={styles.countdownCadenceHint}>OBJETIVO: {targetReps} REPS</Text>
+                <Text style={styles.countdownCadenceHint}>Objetivo: {targetReps} reps</Text>
               </View>
 
               <View style={styles.countdownCircleWrapper}>
@@ -704,10 +648,10 @@ function QuestDetailContent({
 
               <Text style={styles.countdownPostureAdvice}>
                 {preCountdown === 3
-                  ? 'COLÓCATE EN POSICIÓN'
+                  ? 'Colócate en posición'
                   : preCountdown === 2
-                  ? 'AJUSTA TU POSTURA Y AGARRE'
-                  : '¡TODO LISTO! INICIAMOS'}
+                  ? 'Ajusta tu postura y agarre'
+                  : 'Todo listo. Iniciamos'}
               </Text>
               <Text style={styles.countdownSubtext}>
                 Iniciando ritmo en {preCountdown} segundo{preCountdown === 1 ? '' : 's'}...
@@ -872,9 +816,9 @@ function QuestDetailContent({
               <Text style={styles.sectionTitle}>Guía de Ejecución Táctica</Text>
               {isBriefing && (
                 <View style={styles.briefingActiveBadge}>
-                  <Animated.View style={[styles.statusDot, { opacity: pulseAnim }]} />
+                  <View style={styles.statusDot} />
                   <Text style={styles.briefingActiveText}>
-                    PASO {(activeSpokenStep ?? 0) + 1}/{steps.length}
+                    Paso {(activeSpokenStep ?? 0) + 1}/{steps.length}
                   </Text>
                 </View>
               )}
@@ -994,9 +938,8 @@ const styles = StyleSheet.create({
   },
   topSubtitle: {
     color: Colors.brand.primary,
-    fontSize: 11,
-    fontFamily: Fonts.bold,
-    letterSpacing: 1.2,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   topTitle: {
     color: Colors.text.primary,
@@ -1038,12 +981,11 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(245, 158, 11, 0.3)',
   },
   orthoBannerTitle: {
-    fontSize: 11,
-    fontWeight: 'bold',
-    letterSpacing: 0.8,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   orthoBannerDesc: {
-    color: '#94A3B8',
+    color: Colors.text.secondary,
     fontSize: 12,
     lineHeight: 16,
     marginTop: 2,
@@ -1052,15 +994,10 @@ const styles = StyleSheet.create({
     borderRadius: Radius.xl,
     overflow: 'hidden',
     backgroundColor: Colors.bg.deepCard,
-    height: 315,
+    height: 312,
     position: 'relative',
     borderWidth: 1,
     borderColor: Colors.borderAccent,
-    shadowColor: Colors.brand.primary,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.25,
-    shadowRadius: 10,
-    elevation: 6,
   },
   robotImage: {
     width: '100%',
@@ -1082,12 +1019,8 @@ const styles = StyleSheet.create({
     height: 3,
   },
   laserCore: {
-    height: 3,
+    height: 2,
     backgroundColor: Colors.brand.primary,
-    shadowColor: Colors.brand.primary,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.9,
-    shadowRadius: 8,
   },
   holoTopBar: {
     position: 'absolute',
@@ -1118,10 +1051,9 @@ const styles = StyleSheet.create({
     backgroundColor: '#10B981',
   },
   holoPillText: {
-    color: '#E0F2FE',
-    fontSize: 10,
-    fontWeight: 'bold',
-    letterSpacing: 0.8,
+    color: Colors.text.primary,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   modelPill: {
     flexDirection: 'row',
@@ -1214,8 +1146,7 @@ const styles = StyleSheet.create({
   cadenceTitle: {
     color: Colors.text.primary,
     fontSize: Fonts.sizes.sm,
-    fontFamily: Fonts.bold,
-    letterSpacing: 0.5,
+    fontFamily: Fonts.semibold,
   },
   tempoSpeedBadge: {
     backgroundColor: 'rgba(16, 185, 129, 0.15)',
@@ -1321,15 +1252,14 @@ const styles = StyleSheet.create({
   },
   countdownSystemText: {
     color: Colors.brand.primary,
-    fontSize: 10,
-    fontWeight: 'bold',
-    letterSpacing: 1,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   countdownCadenceHint: {
     color: Colors.text.muted,
-    fontSize: 11,
-    fontWeight: 'bold',
-    letterSpacing: 0.5,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
+    fontVariant: ['tabular-nums'],
   },
   countdownCircleWrapper: {
     marginVertical: Spacing.md,
@@ -1337,45 +1267,38 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   countdownOuterRing: {
-    width: 110,
-    height: 110,
-    borderRadius: 55,
-    borderWidth: 3,
+    width: 112,
+    height: 112,
+    borderRadius: 56,
+    borderWidth: 2,
     borderColor: Colors.brand.primary,
-    backgroundColor: 'rgba(0, 229, 255, 0.1)',
+    backgroundColor: 'rgba(0, 229, 255, 0.08)',
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: Colors.brand.primary,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.5,
-    shadowRadius: 16,
   },
   countdownRingCyan: {
     borderColor: Colors.brand.primary,
-    shadowColor: Colors.brand.primary,
-    backgroundColor: 'rgba(0, 229, 255, 0.1)',
+    backgroundColor: 'rgba(0, 229, 255, 0.08)',
   },
   countdownRingViolet: {
     borderColor: Colors.brand.secondary,
-    shadowColor: Colors.brand.secondary,
-    backgroundColor: 'rgba(139, 92, 246, 0.12)',
+    backgroundColor: 'rgba(139, 92, 246, 0.1)',
   },
   countdownRingEmerald: {
-    borderColor: '#10B981',
-    shadowColor: '#10B981',
+    borderColor: Colors.accent.green,
     backgroundColor: 'rgba(16, 185, 129, 0.08)',
   },
   countdownBigNumber: {
-    fontSize: 58,
-    fontFamily: Fonts.extrabold,
+    fontSize: 56,
+    fontFamily: Fonts.semibold,
+    fontVariant: ['tabular-nums'],
     textAlign: 'center',
     includeFontPadding: false,
   },
   countdownPostureAdvice: {
     color: Colors.text.primary,
     fontSize: 14,
-    fontWeight: 'bold',
-    letterSpacing: 1,
+    fontFamily: Fonts.semibold,
     textAlign: 'center',
     marginTop: Spacing.xs,
   },
@@ -1392,14 +1315,13 @@ const styles = StyleSheet.create({
     gap: 6,
     backgroundColor: Colors.brand.primary,
     paddingHorizontal: Spacing.md,
-    paddingVertical: 9,
+    paddingVertical: 8,
     borderRadius: Radius.full,
   },
   countdownSkipBtnText: {
     color: Colors.text.inverse,
     fontSize: 12,
-    fontWeight: 'bold',
-    letterSpacing: 0.5,
+    fontFamily: Fonts.semibold,
   },
   phaseStepBox: {
     flex: 1,
@@ -1707,8 +1629,7 @@ const styles = StyleSheet.create({
   cortexName: {
     color: Colors.brand.accent,
     fontSize: Fonts.sizes.sm,
-    fontWeight: 'bold',
-    letterSpacing: 1,
+    fontFamily: Fonts.semibold,
   },
   cortexRole: {
     color: Colors.text.muted,
@@ -1731,22 +1652,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 50,
+    minHeight: 48,
     backgroundColor: Colors.brand.primary,
     borderRadius: Radius.lg,
     paddingVertical: Spacing.base,
     gap: Spacing.sm,
-    shadowColor: Colors.brand.primary,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.4,
-    shadowRadius: 8,
-    elevation: 4,
   },
   completeBtnText: {
     color: Colors.text.inverse,
     fontSize: Fonts.sizes.base,
-    fontFamily: Fonts.bold,
-    letterSpacing: 0.5,
+    fontFamily: Fonts.semibold,
   },
   completedBtn: {
     flexDirection: 'row',

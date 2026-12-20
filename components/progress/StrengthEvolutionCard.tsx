@@ -630,14 +630,14 @@ const styles = StyleSheet.create({
   },
   kpiLabel: {
     color: Colors.text.muted,
-    fontSize: 9.5,
-    fontFamily: Fonts.bold,
-    letterSpacing: 0.4,
+    fontSize: 12,
+    fontFamily: Fonts.medium,
   },
   kpiValue: {
     color: Colors.text.primary,
-    fontSize: 13.5,
-    fontFamily: Fonts.extrabold,
+    fontSize: 14,
+    fontFamily: Fonts.semibold,
+    fontVariant: ['tabular-nums'],
     marginTop: 2,
   },
   chartStage: {

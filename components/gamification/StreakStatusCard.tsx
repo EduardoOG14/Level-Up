@@ -38,9 +38,13 @@ export function StreakStatusCard({
       {/* Header con Estado de Racha */}
       <View style={styles.headerRow}>
         <View style={[styles.streakBadge, isRestDay && !isFullDay && styles.streakBadgeRestDay]}>
-          <Text style={styles.streakFlame}>{isRestDay && !isFullDay ? '🛡️' : '🔥'}</Text>
+          <Ionicons
+            name={isRestDay && !isFullDay ? 'shield-checkmark-outline' : 'flame-outline'}
+            size={16}
+            color={isRestDay && !isFullDay ? Colors.brand.success : Colors.brand.primary}
+          />
           <Text style={[styles.streakNumber, isRestDay && !isFullDay && styles.streakNumberRestDay]}>{streak}</Text>
-          <Text style={[styles.streakUnit, isRestDay && !isFullDay && styles.streakUnitRestDay]}>{streak === 1 ? 'DÍA' : 'DÍAS'}</Text>
+          <Text style={[styles.streakUnit, isRestDay && !isFullDay && styles.streakUnitRestDay]}>{streak === 1 ? 'día' : 'días'}</Text>
         </View>
 
         <View style={styles.headerTexts}>
@@ -48,26 +52,26 @@ export function StreakStatusCard({
             <View style={[styles.statusDot, isFullDay ? styles.statusDotGreen : isPenaltyActive ? styles.statusDotDanger : styles.statusDotCyan]} />
             <Text style={[styles.systemTag, isRestDay && !isFullDay && { color: Colors.brand.primary }]}>
               {isFullDay
-                ? 'RACHA BLINDADA Y AVANZADA'
+                ? 'Racha blindada y avanzada'
                 : isPenaltyActive
-                ? '⚠️ ZONA DE CASTIGO ACTIVA'
+                ? 'Zona de castigo activa'
                 : isRestDay
-                ? '🛡️ DESCANSO TÁCTICO • RACHA PROTEGIDA'
-                : 'PACTO DE RACHA DIARIO'}
+                ? 'Descanso programado • Racha protegida'
+                : 'Pacto de racha diario'}
             </Text>
           </View>
           <Text style={styles.hintText}>
             {isFullDay
               ? 'Has cumplido el 100% de las misiones y la rutina de hoy.'
               : isRestDay
-              ? 'Hoy es tu día de recuperación programado. Tu racha está protegida y no se cortará. Entrenar hoy sumará como bonus.'
-              : 'La racha se mantiene SÓLO si completas las misiones y tu rutina.'}
+              ? 'Hoy es tu día de recuperación programado. Tu racha está protegida y entrenar sumará como bonus.'
+              : 'La racha avanza solo al completar las misiones y tu rutina del día.'}
           </Text>
         </View>
 
         <View style={[styles.criteriaPill, isFullDay ? styles.criteriaPillGreen : isRestDay ? styles.criteriaPillCyan : styles.criteriaPillNeutral]}>
           <Text style={[styles.criteriaPillText, isFullDay ? styles.criteriaPillTextGreen : isRestDay ? styles.criteriaPillTextCyan : styles.criteriaPillTextNeutral]}>
-            {isFullDay ? '2/2' : isRestDay ? 'SEGURO 🛡️' : `${completedCriteriaCount}/2`}
+            {isFullDay ? '2/2' : isRestDay ? 'Seguro' : `${completedCriteriaCount}/2`}
           </Text>
         </View>
       </View>
@@ -99,7 +103,7 @@ export function StreakStatusCard({
           </View>
           <View style={[styles.statusBadge, areQuestsCompleted ? styles.statusBadgeGreen : styles.statusBadgeNeutral]}>
             <Text style={[styles.statusBadgeText, areQuestsCompleted ? styles.statusBadgeTextGreen : styles.statusBadgeTextNeutral]}>
-              {areQuestsCompleted ? '✓ LISTO' : `${questsCompletedCount}/${totalQuests}`}
+              {areQuestsCompleted ? 'Listo' : `${questsCompletedCount}/${totalQuests}`}
             </Text>
           </View>
         </TouchableOpacity>
@@ -130,7 +134,7 @@ export function StreakStatusCard({
           </View>
           <View style={[styles.statusBadge, isRoutineCompleted ? styles.statusBadgeGreen : styles.statusBadgeNeutral]}>
             <Text style={[styles.statusBadgeText, isRoutineCompleted ? styles.statusBadgeTextGreen : styles.statusBadgeTextNeutral]}>
-              {isRoutineCompleted ? '✓ LISTO' : 'PENDIENTE'}
+              {isRoutineCompleted ? 'Listo' : 'Pendiente'}
             </Text>
           </View>
         </TouchableOpacity>
@@ -153,23 +157,23 @@ export function StreakStatusCard({
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: Colors.bg.deepCard,
-    borderRadius: Radius.xl,
+    backgroundColor: Colors.bg.card,
+    borderRadius: Radius.lg,
     padding: Spacing.base,
     borderWidth: 1,
     marginBottom: Spacing.xs,
   },
   cardComplete: {
-    borderColor: 'rgba(16, 185, 129, 0.45)',
-    backgroundColor: 'rgba(16, 185, 129, 0.05)',
+    borderColor: 'rgba(76, 195, 138, 0.30)',
+    backgroundColor: Colors.bg.card,
   },
   cardPenalty: {
-    borderColor: 'rgba(239, 68, 68, 0.5)',
-    backgroundColor: 'rgba(239, 68, 68, 0.06)',
+    borderColor: 'rgba(229, 72, 77, 0.35)',
+    backgroundColor: Colors.bg.card,
   },
   cardRestDay: {
     borderColor: Colors.borderAccent,
-    backgroundColor: 'rgba(0, 229, 255, 0.05)',
+    backgroundColor: Colors.bg.card,
   },
   cardPending: {
     borderColor: Colors.border,
@@ -183,38 +187,35 @@ const styles = StyleSheet.create({
   streakBadge: {
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(0, 229, 255, 0.12)',
+    backgroundColor: Colors.bg.elevated,
     borderWidth: 1,
-    borderColor: Colors.borderAccent,
+    borderColor: Colors.border,
     borderRadius: Radius.md,
     paddingHorizontal: 8,
-    paddingVertical: 5,
-    minWidth: 50,
+    paddingVertical: 8,
+    minWidth: 52,
+    gap: 2,
   },
   streakBadgeRestDay: {
-    backgroundColor: 'rgba(16, 185, 129, 0.12)',
-    borderColor: 'rgba(16, 185, 129, 0.45)',
-  },
-  streakFlame: {
-    fontSize: 14,
+    borderColor: 'rgba(76, 195, 138, 0.30)',
   },
   streakNumber: {
-    color: Colors.brand.primary,
+    color: Colors.text.primary,
     fontSize: 16,
-    fontFamily: Fonts.bold,
+    fontFamily: Fonts.semibold,
     lineHeight: 18,
+    fontVariant: ['tabular-nums'],
   },
   streakNumberRestDay: {
-    color: '#10B981',
+    color: Colors.brand.success,
   },
   streakUnit: {
-    color: Colors.brand.primary,
-    fontSize: 8,
-    fontFamily: Fonts.bold,
-    letterSpacing: 0.5,
+    color: Colors.text.muted,
+    fontSize: 11,
+    fontFamily: Fonts.medium,
   },
   streakUnitRestDay: {
-    color: '#10B981',
+    color: Colors.brand.success,
   },
   headerTexts: {
     flex: 1,
@@ -222,8 +223,8 @@ const styles = StyleSheet.create({
   systemTagRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    marginBottom: 2,
+    gap: 8,
+    marginBottom: 4,
   },
   statusDot: {
     width: 6,
@@ -231,49 +232,49 @@ const styles = StyleSheet.create({
     borderRadius: 3,
   },
   statusDotGreen: {
-    backgroundColor: '#10B981',
+    backgroundColor: Colors.brand.success,
   },
   statusDotDanger: {
-    backgroundColor: '#EF4444',
+    backgroundColor: Colors.brand.danger,
   },
   statusDotCyan: {
     backgroundColor: Colors.brand.primary,
   },
   systemTag: {
-    color: Colors.text.secondary,
-    fontSize: 10.5,
-    fontFamily: Fonts.bold,
-    letterSpacing: 0.5,
+    color: Colors.text.primary,
+    fontSize: 13,
+    fontFamily: Fonts.medium,
   },
   hintText: {
     color: Colors.text.muted,
-    fontSize: 11.5,
+    fontSize: 12,
     lineHeight: 16,
   },
   criteriaPill: {
-    paddingHorizontal: 10,
+    paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: Radius.full,
+    borderRadius: Radius.sm,
     borderWidth: 1,
   },
   criteriaPillGreen: {
-    backgroundColor: 'rgba(16, 185, 129, 0.15)',
-    borderColor: '#10B981',
+    backgroundColor: 'rgba(76, 195, 138, 0.14)',
+    borderColor: 'rgba(76, 195, 138, 0.30)',
   },
   criteriaPillCyan: {
-    backgroundColor: 'rgba(0, 229, 255, 0.15)',
-    borderColor: Colors.brand.primary,
+    backgroundColor: 'rgba(0, 229, 255, 0.12)',
+    borderColor: Colors.borderAccent,
   },
   criteriaPillNeutral: {
-    backgroundColor: Colors.bg.card,
+    backgroundColor: Colors.bg.elevated,
     borderColor: Colors.border,
   },
   criteriaPillText: {
     fontSize: 12,
-    fontFamily: Fonts.bold,
+    fontFamily: Fonts.medium,
+    fontVariant: ['tabular-nums'],
   },
   criteriaPillTextGreen: {
-    color: '#10B981',
+    color: Colors.brand.success,
   },
   criteriaPillTextCyan: {
     color: Colors.brand.primary,
@@ -287,16 +288,16 @@ const styles = StyleSheet.create({
   checkItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.bg.card,
+    backgroundColor: Colors.bg.elevated,
     borderRadius: Radius.md,
-    padding: 11,
-    gap: 10,
+    padding: 12,
+    gap: 12,
     borderWidth: 1,
     borderColor: Colors.borderSubtle,
   },
   checkItemDone: {
-    backgroundColor: 'rgba(16, 185, 129, 0.06)',
-    borderColor: 'rgba(16, 185, 129, 0.28)',
+    backgroundColor: 'rgba(76, 195, 138, 0.08)',
+    borderColor: 'rgba(76, 195, 138, 0.25)',
   },
   checkBox: {
     width: 24,
@@ -308,38 +309,39 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   checkBoxDone: {
-    backgroundColor: '#10B981',
-    borderColor: '#10B981',
+    backgroundColor: Colors.brand.success,
+    borderColor: Colors.brand.success,
   },
   checkLabel: {
-    color: '#FFFFFF',
-    fontSize: 12.5,
-    fontFamily: Fonts.bold,
+    color: Colors.text.primary,
+    fontSize: 13,
+    fontFamily: Fonts.medium,
   },
   checkLabelDone: {
-    color: '#10B981',
+    color: Colors.brand.success,
   },
   checkSub: {
     color: Colors.text.muted,
-    fontSize: 10.5,
+    fontSize: 12,
   },
   statusBadge: {
-    paddingHorizontal: 9,
+    paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: Radius.full,
+    borderRadius: Radius.sm,
   },
   statusBadgeGreen: {
-    backgroundColor: 'rgba(16, 185, 129, 0.15)',
+    backgroundColor: 'rgba(76, 195, 138, 0.14)',
   },
   statusBadgeNeutral: {
-    backgroundColor: Colors.bg.elevated,
+    backgroundColor: Colors.bg.card,
   },
   statusBadgeText: {
-    fontSize: 10,
-    fontFamily: Fonts.bold,
+    fontSize: 12,
+    fontFamily: Fonts.medium,
+    fontVariant: ['tabular-nums'],
   },
   statusBadgeTextGreen: {
-    color: '#10B981',
+    color: Colors.brand.success,
   },
   statusBadgeTextNeutral: {
     color: Colors.text.secondary,
@@ -347,16 +349,15 @@ const styles = StyleSheet.create({
   shieldRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    marginTop: 10,
+    gap: 8,
+    marginTop: 12,
     paddingTop: 8,
     borderTopWidth: 1,
     borderTopColor: Colors.borderSubtle,
   },
   shieldText: {
-    color: Colors.brand.primary,
-    fontSize: 10.5,
-    fontFamily: Fonts.semibold,
-    letterSpacing: 0.2,
+    color: Colors.text.secondary,
+    fontSize: 12,
+    fontFamily: Fonts.regular,
   },
 });

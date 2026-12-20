@@ -40,8 +40,17 @@ const categoryColors: Record<string, string> = {
   mental: Colors.brand.gold,
 };
 
+const categoryIcons: Record<string, keyof typeof Ionicons.glyphMap> = {
+  exercise: 'barbell-outline',
+  nutrition: 'nutrition-outline',
+  hydration: 'water-outline',
+  sleep: 'moon-outline',
+  mental: 'bulb-outline',
+};
+
 export function QuestCard({ quest, onComplete, onPress }: QuestCardProps) {
   const color = categoryColors[quest.category] || Colors.brand.primary;
+  const iconName = categoryIcons[quest.category] || 'flash-outline';
 
   return (
     <TouchableOpacity
@@ -49,8 +58,8 @@ export function QuestCard({ quest, onComplete, onPress }: QuestCardProps) {
       onPress={() => onPress?.(quest)}
       activeOpacity={0.75}
     >
-      <View style={[styles.iconContainer, { backgroundColor: color + '22' }]}>
-        <Text style={styles.icon}>{quest.icon}</Text>
+      <View style={[styles.iconContainer, { backgroundColor: Colors.bg.elevated }]}>
+        <Ionicons name={iconName} size={18} color={color} />
       </View>
 
       <View style={styles.content}>
@@ -86,7 +95,9 @@ export function QuestCard({ quest, onComplete, onPress }: QuestCardProps) {
         disabled={quest.completed}
         activeOpacity={0.7}
       >
-        <Text style={styles.checkIcon}>{quest.completed ? '✓' : ''}</Text>
+        {quest.completed ? (
+          <Ionicons name="checkmark" size={16} color={Colors.text.inverse} />
+        ) : null}
       </TouchableOpacity>
     </TouchableOpacity>
   );
@@ -109,14 +120,11 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(16, 185, 129, 0.35)',
   },
   iconContainer: {
-    width: 44,
-    height: 44,
-    borderRadius: Radius.md,
+    width: 40,
+    height: 40,
+    borderRadius: Radius.sm,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  icon: {
-    fontSize: 22,
   },
   content: {
     flex: 1,
@@ -124,8 +132,8 @@ const styles = StyleSheet.create({
   title: {
     color: Colors.text.primary,
     fontSize: Fonts.sizes.base,
-    fontFamily: Fonts.semibold,
-    marginBottom: 2,
+    fontFamily: Fonts.medium,
+    marginBottom: 4,
   },
   completedText: {
     textDecorationLine: 'line-through',
@@ -146,39 +154,36 @@ const styles = StyleSheet.create({
   xp: {
     color: Colors.brand.accent,
     fontSize: Fonts.sizes.xs,
-    fontFamily: Fonts.bold,
+    fontFamily: Fonts.medium,
+    fontVariant: ['tabular-nums'],
   },
   statBoost: {
-    color: Colors.brand.primary,
+    color: Colors.text.secondary,
     fontSize: Fonts.sizes.xs,
-    fontFamily: Fonts.medium,
+    fontFamily: Fonts.regular,
     textTransform: 'capitalize',
+    fontVariant: ['tabular-nums'],
   },
   videoBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 3,
-    backgroundColor: 'rgba(0, 229, 255, 0.14)',
-    paddingHorizontal: 7,
-    paddingVertical: 2,
-    borderRadius: Radius.full,
+    gap: 4,
+    backgroundColor: Colors.bg.elevated,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: Radius.sm,
   },
   videoBadgeText: {
     color: Colors.brand.accent,
-    fontSize: 11,
-    fontFamily: Fonts.semibold,
+    fontSize: 12,
+    fontFamily: Fonts.medium,
   },
   checkBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    borderWidth: 2,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  checkIcon: {
-    color: Colors.text.inverse,
-    fontSize: 16,
-    fontFamily: Fonts.bold,
   },
 });

@@ -123,7 +123,7 @@ export function MacroCalculatorCard({
           activeOpacity={0.8}
         >
           <Text style={[styles.genderBtnText, selectedGender === 'male' && styles.genderBtnTextActive]}>
-            ♂️ Hombre
+            Hombre
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
@@ -132,7 +132,7 @@ export function MacroCalculatorCard({
           activeOpacity={0.8}
         >
           <Text style={[styles.genderBtnText, selectedGender === 'female' && styles.genderBtnTextActive]}>
-            ♀️ Mujer
+            Mujer
           </Text>
         </TouchableOpacity>
 
@@ -152,7 +152,7 @@ export function MacroCalculatorCard({
           activeOpacity={0.8}
         >
           <Text style={[styles.goalBtnText, selectedGoal === 'lose_fat' && styles.goalBtnTextActive]}>
-            🔻 Pérdida Grasa
+            Definición
           </Text>
         </TouchableOpacity>
 
@@ -162,7 +162,7 @@ export function MacroCalculatorCard({
           activeOpacity={0.8}
         >
           <Text style={[styles.goalBtnText, selectedGoal === 'recomp' && styles.goalBtnTextActive]}>
-            ⚖️ Recomposición
+            Recomposición
           </Text>
         </TouchableOpacity>
 
@@ -172,7 +172,7 @@ export function MacroCalculatorCard({
           activeOpacity={0.8}
         >
           <Text style={[styles.goalBtnText, selectedGoal === 'build_muscle' && styles.goalBtnTextActive]}>
-            🔺 Masa Muscular
+            Volumen
           </Text>
         </TouchableOpacity>
       </View>
@@ -180,7 +180,7 @@ export function MacroCalculatorCard({
       {/* Indicador de Calorías Diarias */}
       <View style={styles.caloriesBanner}>
         <View>
-          <Text style={styles.caloriesLabel}>OBJETIVO DIARIO</Text>
+          <Text style={styles.caloriesLabel}>Objetivo diario</Text>
           <Text style={styles.caloriesValue}>{targetCalories.toLocaleString()} kcal</Text>
         </View>
         <View style={styles.deficitPill}>
@@ -300,18 +300,18 @@ const styles = StyleSheet.create({
   },
   titleBadgeText: {
     color: Colors.brand.primary,
-    fontSize: 9,
-    fontWeight: 'bold',
-    letterSpacing: 0.8,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   bmrSub: {
     color: Colors.text.muted,
-    fontSize: 11,
+    fontSize: 12,
+    fontVariant: ['tabular-nums'],
   },
   cardTitle: {
     color: Colors.text.primary,
     fontSize: Fonts.sizes.base,
-    fontWeight: 'bold',
+    fontFamily: Fonts.semibold,
     marginTop: Spacing.xs,
     marginBottom: 4,
   },
@@ -405,14 +405,14 @@ const styles = StyleSheet.create({
   },
   caloriesLabel: {
     color: Colors.text.muted,
-    fontSize: 10,
-    fontWeight: 'bold',
-    letterSpacing: 0.8,
+    fontSize: 12,
+    fontFamily: Fonts.medium,
   },
   caloriesValue: {
-    color: '#FFFFFF',
+    color: Colors.text.primary,
     fontSize: 22,
-    fontWeight: 'bold',
+    fontFamily: Fonts.semibold,
+    fontVariant: ['tabular-nums'],
   },
   deficitPill: {
     backgroundColor: 'rgba(255, 255, 255, 0.08)',
@@ -496,14 +496,14 @@ const styles = StyleSheet.create({
   },
   hydrationLabel: {
     color: Colors.text.muted,
-    fontSize: 9,
-    fontWeight: 'bold',
-    letterSpacing: 0.6,
+    fontSize: 12,
+    fontFamily: Fonts.medium,
   },
   hydrationValue: {
-    color: '#FFFFFF',
+    color: Colors.text.primary,
     fontSize: 14,
-    fontWeight: 'bold',
+    fontFamily: Fonts.semibold,
+    fontVariant: ['tabular-nums'],
     marginTop: 4,
   },
   directiveBox: {

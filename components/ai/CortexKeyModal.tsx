@@ -96,7 +96,7 @@ export function CortexKeyModal({ visible, onClose }: CortexKeyModalProps) {
       Haptics.triumph();
       onClose();
       showSystemToast({
-        title: 'Modo Ilimitado Activo 👑',
+        title: 'Modo ilimitado activo',
         subtitle: 'Tu clave personal de Google Gemini ha sido vinculada correctamente.',
         tone: 'emerald',
       });
@@ -151,8 +151,8 @@ export function CortexKeyModal({ visible, onClose }: CortexKeyModalProps) {
             <View style={[styles.statusCard, isUnlimited ? styles.statusCardUnlimited : styles.statusCardStandard]}>
               <View style={styles.statusHeaderRow}>
                 <View style={[styles.statusDot, { backgroundColor: isUnlimited ? '#10B981' : Colors.brand.primary }]} />
-                <Text style={[styles.statusTitle, { color: isUnlimited ? '#10B981' : Colors.brand.primary }]}>
-                  {isUnlimited ? '👑 MODO ILIMITADO ACTIVO' : '⚡ MODO ESTÁNDAR ACTIVO'}
+                <Text style={[styles.statusTitle, { color: isUnlimited ? Colors.accent.green : Colors.brand.primary }]}>
+                  {isUnlimited ? 'Modo ilimitado activo' : 'Modo estándar activo'}
                 </Text>
               </View>
 
@@ -338,8 +338,7 @@ const styles = StyleSheet.create({
   },
   statusTitle: {
     fontSize: 12,
-    fontWeight: 'bold',
-    letterSpacing: 0.5,
+    fontFamily: Fonts.semibold,
   },
   statusDesc: {
     color: Colors.text.secondary,
@@ -354,12 +353,13 @@ const styles = StyleSheet.create({
   manaLabel: {
     color: Colors.text.primary,
     fontSize: 12,
-    fontWeight: '600',
+    fontFamily: Fonts.semibold,
   },
   manaValue: {
     color: Colors.brand.primary,
     fontSize: 12,
-    fontWeight: 'bold',
+    fontFamily: Fonts.semibold,
+    fontVariant: ['tabular-nums'],
   },
   manaTrack: {
     height: 6,
@@ -404,8 +404,8 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     color: Colors.text.primary,
-    fontSize: 13,
-    fontWeight: 'bold',
+    fontSize: 14,
+    fontFamily: Fonts.semibold,
   },
   sectionDesc: {
     color: Colors.text.secondary,
@@ -416,19 +416,19 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: Colors.brand.primary,
-    padding: 13,
+    padding: 12,
     borderRadius: Radius.full,
-    gap: 10,
+    gap: 12,
     marginTop: 4,
   },
   stepBtnPrimaryTitle: {
     color: Colors.text.inverse,
-    fontSize: 13,
-    fontWeight: 'bold',
+    fontSize: 14,
+    fontFamily: Fonts.semibold,
   },
   stepBtnPrimarySub: {
     color: Colors.bg.deepCard,
-    fontSize: 10.5,
+    fontSize: 12,
   },
   stepBtnSecondary: {
     flexDirection: 'row',
@@ -437,14 +437,14 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 229, 255, 0.1)',
     borderWidth: 1,
     borderColor: Colors.borderAccent,
-    padding: 11,
+    padding: 12,
     borderRadius: Radius.full,
     gap: 8,
   },
   stepBtnSecondaryText: {
     color: Colors.brand.primary,
     fontSize: 12,
-    fontWeight: '700',
+    fontFamily: Fonts.semibold,
   },
   inputContainer: {
     gap: 6,

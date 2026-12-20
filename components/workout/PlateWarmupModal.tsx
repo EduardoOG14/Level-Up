@@ -413,9 +413,8 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     color: Colors.brand.primary,
-    fontSize: 10,
-    fontFamily: Fonts.bold,
-    letterSpacing: 0.7,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   title: {
     color: Colors.text.primary,
@@ -453,10 +452,9 @@ const styles = StyleSheet.create({
   },
   controlLabel: {
     color: Colors.text.muted,
-    fontSize: 10,
-    fontFamily: Fonts.bold,
-    marginBottom: 5,
-    letterSpacing: 0.4,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
+    marginBottom: 4,
   },
   stepperBox: {
     flexDirection: 'row',
@@ -489,15 +487,17 @@ const styles = StyleSheet.create({
     flex: 1,
     color: Colors.text.primary,
     fontSize: 16,
-    fontFamily: Fonts.extrabold,
+    fontFamily: Fonts.semibold,
+    fontVariant: ['tabular-nums'],
     textAlign: 'center',
     padding: 0,
   },
   repsText: {
     flex: 1,
     color: Colors.text.primary,
-    fontSize: 15,
-    fontFamily: Fonts.extrabold,
+    fontSize: 16,
+    fontFamily: Fonts.semibold,
+    fontVariant: ['tabular-nums'],
     textAlign: 'center',
   },
   quickRow: {
@@ -640,8 +640,9 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(0,0,0,0.28)',
   },
   plateSliceText: {
-    fontSize: 8.5,
-    fontFamily: Fonts.extrabold,
+    fontSize: 10,
+    fontFamily: Fonts.semibold,
+    fontVariant: ['tabular-nums'],
   },
   sleeveTip: {
     flex: 1,
@@ -739,9 +740,8 @@ const styles = StyleSheet.create({
   },
   oneRmLabel: {
     color: Colors.text.secondary,
-    fontSize: 10.5,
-    fontFamily: Fonts.bold,
-    letterSpacing: 0.4,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   oneRmSub: {
     color: Colors.text.muted,
@@ -758,9 +758,10 @@ const styles = StyleSheet.create({
     borderRadius: Radius.full,
   },
   oneRmValue: {
-    color: '#F59E0B',
-    fontSize: 15,
-    fontFamily: Fonts.extrabold,
+    color: Colors.accent.gold,
+    fontSize: 16,
+    fontFamily: Fonts.semibold,
+    fontVariant: ['tabular-nums'],
   },
   zonesRow: {
     flexDirection: 'row',
@@ -786,8 +787,9 @@ const styles = StyleSheet.create({
   },
   zoneWeight: {
     color: Colors.text.primary,
-    fontSize: 12.5,
-    fontFamily: Fonts.extrabold,
+    fontSize: 13,
+    fontFamily: Fonts.semibold,
+    fontVariant: ['tabular-nums'],
     marginTop: 2,
   },
   applyBtn: {
@@ -802,8 +804,7 @@ const styles = StyleSheet.create({
   },
   applyBtnText: {
     color: Colors.text.inverse,
-    fontSize: 13,
-    fontFamily: Fonts.bold,
-    letterSpacing: 0.4,
+    fontSize: 14,
+    fontFamily: Fonts.semibold,
   },
 });

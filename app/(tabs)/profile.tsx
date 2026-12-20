@@ -51,20 +51,20 @@ import { useShadowArmyStore } from '../../stores/shadowArmyStore';
 export { PRESET_AVATARS, renderAvatarContent };
 
 const GOALS_MAP: Record<string, string> = {
-  lose_weight: '⚖️ Perder peso',
-  build_muscle: '💪 Ganar músculo',
-  improve_endurance: '🏃 Resistencia',
-  stay_active: '⚡ Estilo Activo',
-  flexibility: '🧘 Flexibilidad',
-  mental_health: '🧠 Foco Mental',
+  lose_weight: 'Perder peso',
+  build_muscle: 'Ganar músculo',
+  improve_endurance: 'Resistencia',
+  stay_active: 'Estilo activo',
+  flexibility: 'Flexibilidad',
+  mental_health: 'Foco mental',
 };
 
 const EQUIPMENT_MAP: Record<string, string> = {
-  none: '🏠 Peso Corporal',
-  dumbbells: '🏋️ Mancuernas',
-  resistance_band: '🔗 Bandas',
-  gym: '🏟️ Gimnasio',
-  barbell: '🏋️‍♂️ Barra Olímpica',
+  none: 'Peso corporal',
+  dumbbells: 'Mancuernas',
+  resistance_band: 'Bandas',
+  gym: 'Gimnasio',
+  barbell: 'Barra olímpica',
 };
 
 export default function ProfileScreen() {
@@ -130,31 +130,13 @@ export default function ProfileScreen() {
   const isKneeProtected = isUserKneeSensitive(user);
   const equippedShadow = getEquippedShadow();
 
-  const pulseAnim = useRef(new Animated.Value(0)).current;
-
   useEffect(() => {
     initEnergy();
     if (user?.uid) {
       initBossStore(user.uid);
       initShadowArmy(user.uid);
     }
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(pulseAnim, {
-          toValue: 1,
-          duration: 1800,
-          useNativeDriver: false,
-        }),
-        Animated.timing(pulseAnim, {
-          toValue: 0,
-          duration: 1800,
-          useNativeDriver: false,
-        }),
-      ])
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [initEnergy, initBossStore, initShadowArmy, pulseAnim, user?.uid]);
+  }, [initEnergy, initBossStore, initShadowArmy, user?.uid]);
   const router = useRouter();
 
   if (!user) {
@@ -262,16 +244,6 @@ export default function ProfileScreen() {
 
   const rankAuraColor = rank.color || Colors.text.muted;
 
-  const auraPulse = pulseAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [rankAuraColor + '33', rankAuraColor + 'DD'],
-  });
-
-  const auraScale = pulseAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [1.0, 1.05],
-  });
-
   // Vitals del Cazador (Solo Leveling)
   const maxHP = (user.stats?.vitality || 10) * 100 + user.level * 50;
   const currentHP = maxHP;
@@ -291,9 +263,9 @@ export default function ProfileScreen() {
         {/* Header Superior del Sistema */}
         <View style={styles.header}>
           <View style={styles.headerSystemBadgeRow}>
-            <Animated.View style={[styles.headerLiveDot, { transform: [{ scale: auraScale }] }]} />
+            <View style={styles.headerLiveDot} />
             <Text style={styles.headerSystemTag}>Estado del Cazador</Text>
-            <Text style={styles.headerRankSubTag}>NIVEL {user.level}</Text>
+            <Text style={styles.headerRankSubTag}>Nivel {user.level}</Text>
           </View>
           <View style={styles.headerActionsRow}>
             <TouchableOpacity
@@ -321,9 +293,9 @@ export default function ProfileScreen() {
           </View>
         </View>
 
-        {/* 1. HERO CARD DEL CAZADOR CON AURA ANIMADA */}
+        {/* 1. HERO CARD DEL CAZADOR */}
         <View style={styles.heroCard}>
-          <Animated.View style={[styles.avatarAuraRing, { borderColor: auraPulse, transform: [{ scale: auraScale }] }]}>
+          <View style={[styles.avatarAuraRing, { borderColor: rankAuraColor + '55' }]}>
             <TouchableOpacity
               style={styles.avatarTouchable}
               onPress={handleOpenEditProfile}
@@ -334,7 +306,7 @@ export default function ProfileScreen() {
                 <Ionicons name="camera" size={13} color={Colors.text.inverse} />
               </View>
             </TouchableOpacity>
-          </Animated.View>
+          </View>
 
           <TouchableOpacity
             style={styles.userNameContainer}
@@ -358,7 +330,7 @@ export default function ProfileScreen() {
           {xpInfo && (
             <View style={styles.heroXpBox}>
               <View style={styles.heroXpHeaderRow}>
-                <Text style={styles.heroXpLabel}>PROGRESO NIVEL {user.level}</Text>
+                <Text style={styles.heroXpLabel}>Progreso nivel {user.level}</Text>
                 <Text style={styles.heroXpValue}>
                   {xpInfo.current} / {xpInfo.required} XP ({Math.min(100, Math.max(0, Math.round(xpInfo.progress * 100)))}%)
                 </Text>
@@ -380,7 +352,7 @@ export default function ProfileScreen() {
               <Text style={styles.titleAutoText}>Asignado por CORTEX</Text>
             </View>
             <View style={styles.titleMainRow}>
-              <Text style={styles.titleEmoji}>{currentTitle.badgeEmoji}</Text>
+              <Ionicons name="ribbon-outline" size={20} color={currentTitle.color || Colors.brand.primary} />
               <View style={{ flex: 1 }}>
                 <Text style={[styles.titleName, { color: currentTitle.color }]}>
                   {currentTitle.name}
@@ -452,12 +424,12 @@ export default function ProfileScreen() {
                 </View>
                 <View style={{ flex: 1 }}>
                   <View style={styles.hunterCardTagRow}>
-                    <Text style={styles.hunterCardTitle}>FICHA DE CAZADOR</Text>
+                    <Text style={styles.hunterCardTitle}>Ficha de cazador</Text>
                     <View style={styles.hunterCardRankTag}>
-                      <Text style={styles.hunterCardRankTagText}>RANGO {rank.key}</Text>
+                      <Text style={styles.hunterCardRankTagText}>Rango {rank.key}</Text>
                     </View>
                   </View>
-                  <Text style={styles.hunterCardSubtitle}>Licencia oficial, telemetría biométrica y QR ›</Text>
+                  <Text style={styles.hunterCardSubtitle}>Licencia oficial y estadísticas</Text>
                 </View>
                 <Ionicons name="chevron-forward" size={18} color={Colors.brand.primary} />
               </TouchableOpacity>
@@ -532,14 +504,14 @@ export default function ProfileScreen() {
                   <Text style={styles.bossTowerTitle}>La Torre de Jefes</Text>
                   <View style={styles.bossTowerFloorTag}>
                     <Text style={styles.bossTowerFloorTagText}>
-                      {defeatedBossIds.length}/22 PISOS
+                      {defeatedBossIds.length}/22 pisos
                     </Text>
                   </View>
                 </View>
                 <Text style={styles.bossTowerSubtitle}>
                   {defeatedBossIds.length >= 22
-                    ? '👑 Cúspide Conquistada • Monarcas Sometidos'
-                    : `Objetivo Actual: Escalón ${defeatedBossIds.length + 1} (${getActiveBoss().name.split(',')[0]})`}
+                    ? 'Cúspide conquistada • Monarcas sometidos'
+                    : `Objetivo actual: Escalón ${defeatedBossIds.length + 1} (${getActiveBoss().name.split(',')[0]})`}
                 </Text>
               </View>
             </View>
@@ -559,9 +531,9 @@ export default function ProfileScreen() {
           </View>
           <View style={styles.bossTowerFooterRow}>
             <Text style={styles.bossTowerFooterText}>
-              💥 Registro de Rutinas y Fechas de Conquista
+              Registro de rutinas y fechas de conquista
             </Text>
-            <Text style={styles.bossTowerActionText}>VER SALÓN DE MONARCAS ›</Text>
+            <Text style={styles.bossTowerActionText}>Ver Salón de Monarcas</Text>
           </View>
         </TouchableOpacity>
 
@@ -582,8 +554,8 @@ export default function ProfileScreen() {
               <Text style={styles.statusWindowTitle}>Ventana de Estado</Text>
             </View>
             <View style={styles.combatPowerBadge}>
-              <Ionicons name="flash" size={11} color="#F59E0B" />
-              <Text style={styles.combatPowerText}>PODER: {combatPower.toLocaleString()}</Text>
+              <Ionicons name="flash-outline" size={12} color={Colors.accent.gold} />
+              <Text style={styles.combatPowerText}>Poder: {combatPower.toLocaleString()}</Text>
             </View>
           </View>
 
@@ -675,7 +647,7 @@ export default function ProfileScreen() {
               style={styles.calibrarBtn}
               activeOpacity={0.8}
             >
-              <Text style={styles.calibrarBtnText}>⚙️ Ajustes</Text>
+              <Text style={styles.calibrarBtnText}>Ajustes</Text>
             </TouchableOpacity>
           </View>
 
@@ -727,15 +699,15 @@ export default function ProfileScreen() {
                   <View style={[styles.questsTitleIconBox, { backgroundColor: 'rgba(139, 92, 246, 0.18)' }]}>
                     <Ionicons name="skull" size={17} color={Colors.brand.secondary} />
                   </View>
-                  <Text style={styles.cyberCardTitle}>Comandante de Sombra</Text>
+                  <Text style={styles.cyberCardTitle}>Comandante de sombra</Text>
                 </View>
-                <Text style={styles.shadowManageLink}>Ejército ({soldiers.length}) ›</Text>
+                <Text style={styles.shadowManageLink}>Ejército ({soldiers.length})</Text>
               </View>
 
               {equippedShadow ? (
                 <View style={styles.shadowEquippedRow}>
                   <View style={styles.shadowEmojiOrb}>
-                    <Text style={styles.shadowEmojiText}>{equippedShadow.emoji}</Text>
+                    <Ionicons name="skull-outline" size={20} color={Colors.brand.secondary} />
                   </View>
                   <View style={{ flex: 1 }}>
                     <View style={styles.shadowNameRow}>
@@ -745,7 +717,7 @@ export default function ProfileScreen() {
                       </View>
                     </View>
                     <Text style={styles.shadowTitleSub}>{equippedShadow.shadowTitle}</Text>
-                    <Text style={styles.shadowBuffText}>⚡ {equippedShadow.buffDescription}</Text>
+                    <Text style={styles.shadowBuffText}>{equippedShadow.buffDescription}</Text>
                   </View>
                 </View>
               ) : (
@@ -818,7 +790,7 @@ export default function ProfileScreen() {
                 <Text style={styles.kneeStatusBannerText}>
                   Rodillas Seguras: {isKneeProtected ? 'Activo (sin impacto)' : 'Estándar'}
                 </Text>
-                <Text style={styles.kneeStatusLink}>Ajustes ›</Text>
+                <Text style={styles.kneeStatusLink}>Ajustes</Text>
               </TouchableOpacity>
             </View>
 
@@ -998,7 +970,7 @@ export default function ProfileScreen() {
                         isCurrentRank && [styles.rankItemActive, { borderColor: r.color, backgroundColor: r.color + '12' }],
                       ]}
                     >
-                      <Text style={styles.rankItemEmoji}>{r.emoji}</Text>
+                      <Ionicons name="shield-outline" size={18} color={r.color} />
                       <View style={styles.rankItemInfo}>
                         <Text style={[styles.rankItemName, { color: r.color }]}>
                           {r.name} ({r.label})
@@ -1009,12 +981,12 @@ export default function ProfileScreen() {
                       </View>
                       {isPastRank && (
                         <View style={styles.conqueredPill}>
-                          <Text style={styles.conqueredText}>✓ Conquistado</Text>
+                          <Text style={styles.conqueredText}>Conquistado</Text>
                         </View>
                       )}
                       {isCurrentRank && (
-                        <View style={[styles.currentRankPill, { borderColor: r.color, backgroundColor: r.color + '25' }]}>
-                          <Text style={[styles.currentRankText, { color: r.color }]}>RANGO ACTUAL</Text>
+                        <View style={[styles.currentRankPill, { borderColor: r.color, backgroundColor: r.color + '20' }]}>
+                          <Text style={[styles.currentRankText, { color: r.color }]}>Rango actual</Text>
                         </View>
                       )}
                     </View>
@@ -1210,7 +1182,7 @@ export default function ProfileScreen() {
                 </View>
 
                 {/* Avatares Tácticos CORTEX */}
-                <Text style={styles.inputSectionLabel}>🎭 Avatares Tácticos CORTEX</Text>
+                <Text style={styles.inputSectionLabel}>Avatares tácticos CORTEX</Text>
                 <View style={styles.presetGrid}>
                   {PRESET_AVATARS.map((p) => {
                     const isSelected = editAvatar === `preset:${p.id}`;
@@ -1220,13 +1192,13 @@ export default function ProfileScreen() {
                         style={[
                           styles.presetChip,
                           { borderColor: isSelected ? p.color : Colors.border },
-                          isSelected && { backgroundColor: p.color + '25' },
+                          isSelected && { backgroundColor: p.color + '20' },
                         ]}
                         onPress={() => setEditAvatar(`preset:${p.id}`)}
                         activeOpacity={0.8}
                       >
-                        <Text style={styles.presetChipEmoji}>{p.emoji}</Text>
-                        <Text style={[styles.presetChipLabel, isSelected && { color: p.color, fontFamily: Fonts.bold }]}>
+                        <Ionicons name="shield-half-outline" size={16} color={isSelected ? p.color : Colors.text.secondary} />
+                        <Text style={[styles.presetChipLabel, isSelected && { color: p.color, fontFamily: Fonts.semibold }]}>
                           {p.label}
                         </Text>
                       </TouchableOpacity>
@@ -1235,7 +1207,7 @@ export default function ProfileScreen() {
                 </View>
 
                 {/* Input de Nombre */}
-                <Text style={[styles.inputSectionLabel, { marginTop: 18 }]}>👤 Nombre de Guerrero</Text>
+                <Text style={[styles.inputSectionLabel, { marginTop: 16 }]}>Nombre de usuario</Text>
                 <View style={styles.inputWrapper}>
                   <Ionicons name="person-outline" size={18} color={Colors.text.muted} style={{ marginRight: 8 }} />
                   <TextInput
@@ -1260,7 +1232,7 @@ export default function ProfileScreen() {
                   {isSavingProfile ? (
                     <ActivityIndicator size="small" color={Colors.text.inverse} />
                   ) : (
-                    <Text style={styles.saveEqBtnText}>GUARDAR CAMBIOS</Text>
+                    <Text style={styles.saveEqBtnText}>Guardar cambios</Text>
                   )}
                 </TouchableOpacity>
               </View>
@@ -1381,14 +1353,13 @@ const styles = StyleSheet.create({
   },
   heroXpLabel: {
     color: Colors.brand.primary,
-    fontSize: 10,
-    fontFamily: Fonts.bold,
-    letterSpacing: 0.6,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   heroXpValue: {
     color: Colors.text.secondary,
-    fontSize: 10.5,
-    fontFamily: Fonts.semibold,
+    fontSize: 12,
+    fontFamily: Fonts.medium,
     fontVariant: ['tabular-nums'],
   },
   heroXpTrack: {
@@ -1591,14 +1562,14 @@ const styles = StyleSheet.create({
   },
   weightMetricLabel: {
     color: Colors.text.muted,
-    fontSize: 9.5,
-    fontFamily: Fonts.bold,
-    letterSpacing: 0.5,
+    fontSize: 12,
+    fontFamily: Fonts.medium,
   },
   weightMetricValue: {
-    color: '#FFFFFF',
-    fontSize: 17,
-    fontFamily: Fonts.bold,
+    color: Colors.text.primary,
+    fontSize: 18,
+    fontFamily: Fonts.semibold,
+    fontVariant: ['tabular-nums'],
   },
   weightMetricUnit: {
     color: Colors.brand.primary,
@@ -1792,10 +1763,9 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   hunterCardTitle: {
-    color: '#FFFFFF',
-    fontSize: 13.5,
-    fontFamily: Fonts.bold,
-    letterSpacing: 0.4,
+    color: Colors.text.primary,
+    fontSize: 14,
+    fontFamily: Fonts.semibold,
   },
   hunterCardRankTag: {
     backgroundColor: 'rgba(0, 229, 255, 0.16)',
@@ -2007,15 +1977,15 @@ const styles = StyleSheet.create({
   },
   bioMetricLabel: {
     color: Colors.text.muted,
-    fontSize: 9.5,
-    fontFamily: Fonts.bold,
-    letterSpacing: 0.5,
-    marginBottom: 2,
+    fontSize: 12,
+    fontFamily: Fonts.medium,
+    marginBottom: 4,
   },
   bioMetricVal: {
-    color: '#FFFFFF',
+    color: Colors.text.primary,
     fontSize: 16,
-    fontFamily: Fonts.bold,
+    fontFamily: Fonts.semibold,
+    fontVariant: ['tabular-nums'],
   },
   bioMetricDivider: {
     width: 1,
@@ -2160,19 +2130,19 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   statCodeText: {
-    fontSize: 10,
-    fontFamily: Fonts.bold,
-    letterSpacing: 0.5,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   statNameText: {
     color: Colors.text.light,
     fontSize: 12,
-    fontFamily: Fonts.bold,
+    fontFamily: Fonts.semibold,
     flex: 1,
   },
   statValueText: {
-    fontSize: 14.5,
-    fontFamily: Fonts.extrabold,
+    fontSize: 16,
+    fontFamily: Fonts.semibold,
+    fontVariant: ['tabular-nums'],
   },
   statDescText: {
     color: Colors.text.muted,
@@ -2653,11 +2623,7 @@ const styles = StyleSheet.create({
     marginVertical: 12,
   },
   avatarPreviewGlow: {
-    shadowColor: Colors.brand.primary,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.45,
-    shadowRadius: 10,
-    elevation: 8,
+    borderRadius: Radius.full,
   },
   avatarPreviewHint: {
     color: Colors.text.muted,

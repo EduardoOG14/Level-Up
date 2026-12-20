@@ -45,7 +45,7 @@ export function WeeklyWeightModal({
 
       // Locución motivacional humana de CORTEX
       CortexVoice.speak(
-        'Saludos Cazador. Ha transcurrido una semana de combate. Es momento de calibrar tu peso corporal. Recuerda que la constancia forja al guerrero. ¡Mantén el enfoque!'
+        'Saludos Cazador. Ha transcurrido una semana de entrenamiento. Es momento de calibrar tu peso corporal. La constancia forja el progreso. Mantén el enfoque.'
       );
     }
     return () => {
@@ -98,7 +98,7 @@ export function WeeklyWeightModal({
           <View style={styles.badgeRow}>
             <View style={styles.badgePill}>
               <Ionicons name="scale-outline" size={14} color={Colors.brand.accent} />
-              <Text style={styles.badgeText}>CALIBRACIÓN SEMANAL</Text>
+              <Text style={styles.badgeText}>Calibración semanal</Text>
             </View>
             <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
               <Ionicons name="close" size={20} color={Colors.text.muted} />
@@ -198,7 +198,7 @@ export function WeeklyWeightModal({
               activeOpacity={0.85}
             >
               <Ionicons name="checkmark-sharp" size={18} color={Colors.text.inverse} />
-              <Text style={styles.saveBtnText}>CALIBRAR PESO</Text>
+              <Text style={styles.saveBtnText}>Guardar peso</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -243,9 +243,8 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     color: Colors.brand.accent,
-    fontSize: 9,
-    fontWeight: 'bold',
-    letterSpacing: 0.8,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   closeBtn: {
     padding: 4,

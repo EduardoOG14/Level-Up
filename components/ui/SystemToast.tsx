@@ -110,8 +110,7 @@ export function SystemToast({ inModal = false, modalActive = true }: SystemToast
         style={[
           styles.toastCard,
           {
-            borderColor: toneCfg.color,
-            shadowColor: toneCfg.color,
+            borderColor: Colors.border,
           },
         ]}
       >
@@ -149,21 +148,17 @@ const styles = StyleSheet.create({
     maxWidth: 420,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    backgroundColor: Colors.bg.deepCard,
+    gap: 12,
+    backgroundColor: Colors.bg.elevated,
     borderRadius: Radius.lg,
-    borderWidth: 1.2,
-    paddingHorizontal: 14,
-    paddingVertical: 11,
-    elevation: 10,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.28,
-    shadowRadius: 14,
+    borderWidth: 1,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
   },
   iconBox: {
     width: 32,
     height: 32,
-    borderRadius: 10,
+    borderRadius: Radius.sm,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -172,18 +167,17 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   tagText: {
-    fontSize: 11,
-    fontFamily: Fonts.bold,
-    letterSpacing: 0.6,
+    fontSize: 12,
+    fontFamily: Fonts.medium,
   },
   titleText: {
     color: Colors.text.primary,
-    fontSize: 13,
-    fontFamily: Fonts.bold,
+    fontSize: 14,
+    fontFamily: Fonts.semibold,
   },
   subtitleText: {
     color: Colors.text.secondary,
-    fontSize: 11.5,
-    fontFamily: Fonts.medium,
+    fontSize: 12,
+    fontFamily: Fonts.regular,
   },
 });

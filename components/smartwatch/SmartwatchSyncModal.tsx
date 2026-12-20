@@ -54,34 +54,9 @@ export function SmartwatchSyncModal({
   );
   const [activeTab, setActiveTab] = useState<'metrics' | 'diagnostics' | 'congrats'>('metrics');
 
-  const pulseAnim = useRef(new Animated.Value(1)).current;
   const syncSpinAnim = useRef(new Animated.Value(0)).current;
 
-  // Latido del corazón (solo activo cuando el modal está visible)
-  useEffect(() => {
-    if (!visible) return;
-    const heartbeat = Animated.loop(
-      Animated.sequence([
-        Animated.timing(pulseAnim, {
-          toValue: 1.25,
-          duration: 300,
-          easing: Easing.inOut(Easing.ease),
-          useNativeDriver: true,
-        }),
-        Animated.timing(pulseAnim, {
-          toValue: 1,
-          duration: 300,
-          easing: Easing.inOut(Easing.ease),
-          useNativeDriver: true,
-        }),
-        Animated.delay(400),
-      ])
-    );
-    heartbeat.start();
-    return () => heartbeat.stop();
-  }, [visible, pulseAnim]);
-
-  // Animación de sincronización
+  // Animación de sincronización (solo activa durante sincronización)
   useEffect(() => {
     if (!visible) return;
     if (isSyncing) {
@@ -311,7 +286,7 @@ export function SmartwatchSyncModal({
                   activeOpacity={0.8}
                 >
                   <Text style={[styles.tabNavBtnText, activeTab === 'metrics' && styles.tabNavBtnTextActive]}>
-                    📊 Telemetría
+                    Telemetría
                   </Text>
                 </TouchableOpacity>
 
@@ -321,7 +296,7 @@ export function SmartwatchSyncModal({
                   activeOpacity={0.8}
                 >
                   <Text style={[styles.tabNavBtnText, activeTab === 'diagnostics' && styles.tabNavBtnTextActive]}>
-                    🎯 Rutina Asignada
+                    Rutina asignada
                   </Text>
                 </TouchableOpacity>
 
@@ -331,7 +306,7 @@ export function SmartwatchSyncModal({
                   activeOpacity={0.8}
                 >
                   <Text style={[styles.tabNavBtnText, activeTab === 'congrats' && styles.tabNavBtnTextActive]}>
-                    🏆 Felicitaciones ({congratulations.length})
+                    Logros ({congratulations.length})
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -344,11 +319,11 @@ export function SmartwatchSyncModal({
                     {/* Pasos */}
                     <View style={styles.metricCard}>
                       <View style={styles.metricHeaderRow}>
-                        <Text style={styles.metricEmoji}>👟</Text>
+                        <Ionicons name="footsteps-outline" size={18} color={Colors.brand.primary} />
                         <Text style={styles.metricBadge}>{stepProgress}% meta</Text>
                       </View>
                       <Text style={styles.metricBigNumber}>{metrics.steps.toLocaleString()}</Text>
-                      <Text style={styles.metricLabel}>Pasos Hoy ({metrics.stepGoal.toLocaleString()} meta)</Text>
+                      <Text style={styles.metricLabel}>Pasos hoy ({metrics.stepGoal.toLocaleString()} meta)</Text>
                       <View style={styles.metricMiniTrack}>
                         <View style={[styles.metricMiniFill, { width: `${stepProgress}%`, backgroundColor: Colors.brand.primary }]} />
                       </View>
@@ -357,31 +332,29 @@ export function SmartwatchSyncModal({
                     {/* Frecuencia Cardíaca */}
                     <View style={styles.metricCard}>
                       <View style={styles.metricHeaderRow}>
-                        <Animated.View style={{ transform: [{ scale: pulseAnim }] }}>
-                          <Ionicons name="heart" size={20} color="#EF4444" />
-                        </Animated.View>
-                        <Text style={[styles.metricBadge, { color: '#EF4444' }]}>En reposo {metrics.restingHeartRate}</Text>
+                        <Ionicons name="heart" size={18} color={Colors.accent.red} />
+                        <Text style={[styles.metricBadge, { color: Colors.accent.red }]}>En reposo {metrics.restingHeartRate}</Text>
                       </View>
                       <Text style={styles.metricBigNumber}>{metrics.currentHeartRate} <Text style={{ fontSize: 13 }}>BPM</Text></Text>
                       <Text style={styles.metricLabel}>Pico hoy: {metrics.maxHeartRateToday} BPM</Text>
-                      <Text style={styles.metricSubInfo}>Zona Anabólica Óptima</Text>
+                      <Text style={styles.metricSubInfo}>Zona óptima</Text>
                     </View>
 
                     {/* Calorías Activas */}
                     <View style={styles.metricCard}>
                       <View style={styles.metricHeaderRow}>
-                        <Text style={styles.metricEmoji}>🔥</Text>
+                        <Ionicons name="flame-outline" size={18} color={Colors.accent.gold} />
                         <Text style={styles.metricBadge}>{metrics.activeCalories}/{metrics.calorieGoal}</Text>
                       </View>
                       <Text style={styles.metricBigNumber}>{metrics.activeCalories} <Text style={{ fontSize: 13 }}>kcal</Text></Text>
-                      <Text style={styles.metricLabel}>Gasto Energético Activo</Text>
+                      <Text style={styles.metricLabel}>Gasto energético activo</Text>
                       <View style={styles.metricMiniTrack}>
                         <View
                           style={[
                             styles.metricMiniFill,
                             {
                               width: `${Math.min(100, (metrics.activeCalories / metrics.calorieGoal) * 100)}%`,
-                              backgroundColor: '#F59E0B',
+                              backgroundColor: Colors.accent.gold,
                             },
                           ]}
                         />
@@ -391,8 +364,8 @@ export function SmartwatchSyncModal({
                     {/* Sueño & Vitalidad */}
                     <View style={styles.metricCard}>
                       <View style={styles.metricHeaderRow}>
-                        <Text style={styles.metricEmoji}>💤</Text>
-                        <Text style={[styles.metricBadge, { color: '#10B981' }]}>{metrics.sleepQuality}% calidad</Text>
+                        <Ionicons name="moon-outline" size={18} color={Colors.accent.green} />
+                        <Text style={[styles.metricBadge, { color: Colors.accent.green }]}>{metrics.sleepQuality}% calidad</Text>
                       </View>
                       <Text style={styles.metricBigNumber}>{metrics.sleepHours} <Text style={{ fontSize: 13 }}>hrs</Text></Text>
                       <Text style={styles.metricLabel}>Vitalidad: {metrics.readinessScore}%</Text>
@@ -416,9 +389,9 @@ export function SmartwatchSyncModal({
                         onPress={() => simulatePreset('peak_performance')}
                         activeOpacity={0.8}
                       >
-                        <Text style={styles.simPresetBtnEmoji}>🦁</Text>
-                        <Text style={styles.simPresetBtnTitle}>Modo Élite</Text>
-                        <Text style={styles.simPresetBtnSub}>10.4k pasos, 95% Vitalidad</Text>
+                        <Ionicons name="flash-outline" size={16} color={Colors.accent.gold} style={{ marginBottom: 4 }} />
+                        <Text style={styles.simPresetBtnTitle}>Modo élite</Text>
+                        <Text style={styles.simPresetBtnSub}>10.4k pasos, 95% vitalidad</Text>
                       </TouchableOpacity>
 
                       <TouchableOpacity
@@ -426,8 +399,8 @@ export function SmartwatchSyncModal({
                         onPress={() => simulatePreset('fatigue_low_sleep')}
                         activeOpacity={0.8}
                       >
-                        <Text style={styles.simPresetBtnEmoji}>😴</Text>
-                        <Text style={styles.simPresetBtnTitle}>Fatiga / Sueño Bajo</Text>
+                        <Ionicons name="bed-outline" size={16} color={Colors.brand.primary} style={{ marginBottom: 4 }} />
+                        <Text style={styles.simPresetBtnTitle}>Fatiga / sueño bajo</Text>
                         <Text style={styles.simPresetBtnSub}>5.1h sueño, 78 BPM basal</Text>
                       </TouchableOpacity>
                     </View>
@@ -438,8 +411,8 @@ export function SmartwatchSyncModal({
                         onPress={() => simulatePreset('sedentary_steps')}
                         activeOpacity={0.8}
                       >
-                        <Text style={styles.simPresetBtnEmoji}>🚶</Text>
-                        <Text style={styles.simPresetBtnTitle}>Déficit Pasos</Text>
+                        <Ionicons name="walk-outline" size={16} color={Colors.text.secondary} style={{ marginBottom: 4 }} />
+                        <Text style={styles.simPresetBtnTitle}>Déficit pasos</Text>
                         <Text style={styles.simPresetBtnSub}>2,310 pasos, sedentario</Text>
                       </TouchableOpacity>
 
@@ -448,8 +421,8 @@ export function SmartwatchSyncModal({
                         onPress={() => simulatePreset('extreme_calorie_burn')}
                         activeOpacity={0.8}
                       >
-                        <Text style={styles.simPresetBtnEmoji}>🔥</Text>
-                        <Text style={styles.simPresetBtnTitle}>Alta Combustión</Text>
+                        <Ionicons name="flame-outline" size={16} color={Colors.accent.red} style={{ marginBottom: 4 }} />
+                        <Text style={styles.simPresetBtnTitle}>Alta combustión</Text>
                         <Text style={styles.simPresetBtnSub}>680 kcal, 12.8k pasos</Text>
                       </TouchableOpacity>
                     </View>
@@ -534,8 +507,8 @@ export function SmartwatchSyncModal({
                 <View style={styles.tabContentContainer}>
                   {congratulations.length === 0 ? (
                     <View style={styles.emptyCongratsContainer}>
-                      <Text style={styles.emptyCongratsEmoji}>🎖️</Text>
-                      <Text style={styles.emptyCongratsTitle}>Sin Felicitaciones Aún</Text>
+                      <Ionicons name="ribbon-outline" size={32} color={Colors.text.muted} />
+                      <Text style={styles.emptyCongratsTitle}>Sin felicitaciones aún</Text>
                       <Text style={styles.emptyCongratsSub}>
                         Cumple tu meta de 10,000 pasos, supera las 500 kcal o duerme 7.5h para que CORTEX emita condecoraciones biomecánicas.
                       </Text>
@@ -544,7 +517,7 @@ export function SmartwatchSyncModal({
                     congratulations.map((congrat) => (
                       <View key={congrat.id} style={styles.congratCard}>
                         <View style={styles.congratHeaderRow}>
-                          <Text style={styles.congratEmoji}>{congrat.badgeEmoji}</Text>
+                          <Ionicons name="ribbon-outline" size={20} color={Colors.accent.gold} />
                           <View style={{ flex: 1 }}>
                             <Text style={styles.congratTitle}>{congrat.title}</Text>
                             <Text style={styles.congratDate}>{congrat.dateLabel} • {congrat.metricValue}</Text>
@@ -593,8 +566,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     color: Colors.text.primary,
     fontSize: Fonts.sizes.base,
-    fontWeight: 'bold',
-    letterSpacing: 0.5,
+    fontFamily: Fonts.semibold,
   },
   closeBtn: {
     width: 36,
@@ -609,9 +581,8 @@ const styles = StyleSheet.create({
   },
   sectionHeading: {
     color: Colors.text.muted,
-    fontSize: 11,
-    fontWeight: 'bold',
-    letterSpacing: 0.8,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
     marginBottom: Spacing.sm,
   },
   brandsGrid: {
@@ -683,10 +654,9 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.md,
   },
   protocolBadge: {
-    fontSize: 9,
-    fontWeight: 'bold',
-    letterSpacing: 0.8,
-    marginBottom: 2,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
+    marginBottom: 4,
   },
   deviceNameDisplay: {
     color: Colors.text.primary,
@@ -752,9 +722,8 @@ const styles = StyleSheet.create({
   },
   connectDeviceBtnText: {
     color: Colors.text.inverse,
-    fontSize: 12,
-    fontFamily: Fonts.bold,
-    letterSpacing: 0.5,
+    fontSize: 13,
+    fontFamily: Fonts.semibold,
   },
   syncNowBtn: {
     flex: 1,
@@ -762,15 +731,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    minHeight: 46,
+    minHeight: 48,
     paddingVertical: 12,
     borderRadius: Radius.full,
   },
   syncNowBtnText: {
     color: Colors.text.inverse,
-    fontSize: 12,
-    fontFamily: Fonts.bold,
-    letterSpacing: 0.5,
+    fontSize: 13,
+    fontFamily: Fonts.semibold,
   },
   disconnectBtn: {
     flexDirection: 'row',
@@ -925,9 +893,8 @@ const styles = StyleSheet.create({
   },
   simulatorTitle: {
     color: Colors.brand.primary,
-    fontSize: 10,
-    fontWeight: 'bold',
-    letterSpacing: 0.5,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   simulatorSub: {
     color: Colors.text.secondary,
@@ -985,9 +952,8 @@ const styles = StyleSheet.create({
   },
   workoutAssignedHeader: {
     color: Colors.brand.primary,
-    fontSize: 9,
-    fontWeight: 'bold',
-    letterSpacing: 0.8,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   workoutAssignedSub: {
     color: Colors.text.muted,
@@ -1020,10 +986,9 @@ const styles = StyleSheet.create({
   },
   exercisesListHeading: {
     color: Colors.text.muted,
-    fontSize: 10,
-    fontWeight: 'bold',
-    letterSpacing: 0.5,
-    marginBottom: 6,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
+    marginBottom: 8,
   },
   exerciseItemRow: {
     flexDirection: 'row',
@@ -1091,9 +1056,8 @@ const styles = StyleSheet.create({
   },
   startWorkoutBtnText: {
     color: Colors.text.inverse,
-    fontSize: 12,
-    fontWeight: 'bold',
-    letterSpacing: 0.5,
+    fontSize: 13,
+    fontFamily: Fonts.semibold,
   },
   congratCard: {
     backgroundColor: Colors.bg.deepCard,

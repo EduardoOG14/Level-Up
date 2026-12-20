@@ -40,12 +40,12 @@ import { PlanAlarmModal } from '../components/plans/PlanAlarmModal';
 import { SmartwatchSyncModal } from '../components/smartwatch/SmartwatchSyncModal';
 import { CortexKeyModal } from '../components/ai/CortexKeyModal';
 
-const EQUIPMENT_OPTIONS = [
-  { id: 'none', label: 'Sin equipo (Peso Corporal)', emoji: '🏠', desc: 'Flexiones, sentadillas, planchas' },
-  { id: 'dumbbells', label: 'Mancuernas', emoji: '🏋️', desc: 'Mancuernas ajustables o peso fijo' },
-  { id: 'resistance_band', label: 'Bandas elásticas', emoji: '🔗', desc: 'Bandas de resistencia y bucles' },
-  { id: 'gym', label: 'Gimnasio completo', emoji: '🏟️', desc: 'Poleas, máquinas y barras' },
-  { id: 'barbell', label: 'Barra y discos', emoji: '🏋️‍♂️', desc: 'Barra olímpica con discos' },
+const EQUIPMENT_OPTIONS: Array<{ id: string; label: string; icon: keyof typeof Ionicons.glyphMap; desc: string }> = [
+  { id: 'none', label: 'Sin equipo (Peso corporal)', icon: 'body-outline', desc: 'Flexiones, sentadillas, planchas' },
+  { id: 'dumbbells', label: 'Mancuernas', icon: 'barbell-outline', desc: 'Mancuernas ajustables o peso fijo' },
+  { id: 'resistance_band', label: 'Bandas elásticas', icon: 'resize-outline', desc: 'Bandas de resistencia y bucles' },
+  { id: 'gym', label: 'Gimnasio completo', icon: 'fitness-outline', desc: 'Poleas, máquinas y barras' },
+  { id: 'barbell', label: 'Barra y discos', icon: 'barbell', desc: 'Barra olímpica con discos' },
 ];
 
 export default function SettingsScreen() {
@@ -204,9 +204,12 @@ export default function SettingsScreen() {
           <View style={styles.cardHeader}>
             <View style={styles.cardTitleRow}>
               <Ionicons name="calendar-outline" size={18} color={Colors.brand.primary} />
-              <Text style={styles.cardTitle}>Días de Combate</Text>
+              <Text style={styles.cardTitle}>Días de entrenamiento</Text>
             </View>
-            <Text style={styles.badgeSuccess}>🛡️ Racha Blindada</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+              <Ionicons name="shield-checkmark-outline" size={14} color={Colors.accent.green} />
+              <Text style={styles.badgeSuccess}>Racha blindada</Text>
+            </View>
           </View>
           <Text style={styles.cardDesc}>
             Los días sin marcar son descanso táctico: tu racha nunca se corta por descansar.
@@ -243,7 +246,11 @@ export default function SettingsScreen() {
                   activeOpacity={0.75}
                 >
                   <Text style={[styles.dayLabel, isSelected && styles.dayLabelActive]}>{label}</Text>
-                  <Text style={styles.dayEmoji}>{isSelected ? '⚔️' : '🛡️'}</Text>
+                  <Ionicons
+                    name={isSelected ? 'flash' : 'shield-outline'}
+                    size={14}
+                    color={isSelected ? Colors.brand.primary : Colors.text.muted}
+                  />
                 </TouchableOpacity>
               );
             })}
@@ -251,7 +258,7 @@ export default function SettingsScreen() {
         </View>
 
         {/* 2. Entrenamiento y Biomecánica */}
-        <Text style={styles.sectionLabel}>ENTRENAMIENTO & HARDWARE</Text>
+        <Text style={styles.sectionLabel}>Entrenamiento y hardware</Text>
         <View style={styles.listCard}>
           <TouchableOpacity
             style={styles.rowItem}
@@ -320,7 +327,7 @@ export default function SettingsScreen() {
         </View>
 
         {/* 3. Sistema CORTEX, Alertas y Parches */}
-        <Text style={styles.sectionLabel}>SISTEMA & NOTIFICACIONES</Text>
+        <Text style={styles.sectionLabel}>Sistema y notificaciones</Text>
         <View style={styles.listCard}>
           <TouchableOpacity
             style={styles.rowItem}
@@ -473,7 +480,11 @@ export default function SettingsScreen() {
                     style={[styles.eqItem, active && styles.eqItemActive]}
                     onPress={() => handleToggleEq(opt.id)}
                   >
-                    <Text style={{ fontSize: 22 }}>{opt.emoji}</Text>
+                    <Ionicons
+                      name={opt.icon}
+                      size={20}
+                      color={active ? Colors.brand.primary : Colors.text.secondary}
+                    />
                     <View style={{ flex: 1 }}>
                       <Text style={[styles.eqTitle, active && { color: Colors.brand.primary }]}>
                         {opt.label}
@@ -547,9 +558,8 @@ const styles = StyleSheet.create({
   },
   sectionLabel: {
     color: Colors.text.muted,
-    fontSize: 11,
-    fontFamily: Fonts.bold,
-    letterSpacing: 0.7,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
     marginTop: 4,
   },
   card: {

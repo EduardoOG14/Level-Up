@@ -47,13 +47,13 @@ export function HunterCardModal({ visible, onClose }: HunterCardModalProps) {
   const handleShare = async () => {
     Haptics.medium();
     try {
-      const message = `⚔️ LICENCIA DE CAZADOR CORTEX ⚔️\n\n` +
-        `👤 Cazador: ${user.name || 'Cazador'}\n` +
-        `🎖️ Rango: ${rank.label} (${rank.key})\n` +
-        `👑 Título: ${safeTitle.name}\n` +
-        `⚡ Nivel: ${user.level || 1} (${totalXP.toLocaleString()} XP)\n` +
-        `🔥 Racha: ${user.streak || 0} días\n` +
-        `💪 Circuitos: ${user.workoutsCompleted || 0}\n\n` +
+      const message = `Licencia de cazador CORTEX\n\n` +
+        `Usuario: ${user.name || 'Cazador'}\n` +
+        `Rango: ${rank.label} (${rank.key})\n` +
+        `Título: ${safeTitle.name}\n` +
+        `Nivel: ${user.level || 1} (${totalXP.toLocaleString()} XP)\n` +
+        `Racha: ${user.streak || 0} días\n` +
+        `Circuitos: ${user.workoutsCompleted || 0}\n\n` +
         `"La disciplina supera a la motivación." Entrena con CORTEX en Level Up.`;
 
       await Share.share({
@@ -95,7 +95,7 @@ export function HunterCardModal({ visible, onClose }: HunterCardModalProps) {
               <View style={styles.cardTopRow}>
                 <View style={styles.watermarkBadge}>
                   <Ionicons name="shield-checkmark" size={12} color={Colors.brand.primary} />
-                  <Text style={styles.watermarkText}>ASOCIACIÓN DE CAZADORES</Text>
+                  <Text style={styles.watermarkText}>Asociación de cazadores</Text>
                 </View>
                 <Text style={styles.hunterIdText}>{hunterId}</Text>
               </View>
@@ -121,7 +121,7 @@ export function HunterCardModal({ visible, onClose }: HunterCardModalProps) {
                       </Text>
                     </View>
                     <View style={[styles.titlePill, { borderColor: safeTitle.color + '55' }]}>
-                      <Text style={styles.titlePillEmoji}>{safeTitle.badgeEmoji}</Text>
+                      <Ionicons name="ribbon-outline" size={12} color={safeTitle.color} />
                       <Text style={[styles.titlePillText, { color: safeTitle.color }]}>
                         {safeTitle.name}
                       </Text>
@@ -146,27 +146,27 @@ export function HunterCardModal({ visible, onClose }: HunterCardModalProps) {
               {/* Atributos / Stats */}
               <View style={styles.statsGrid}>
                 <View style={styles.statBox}>
-                  <Text style={styles.statEmoji}>💪</Text>
+                  <Ionicons name="barbell-outline" size={16} color={Colors.accent.red} />
                   <Text style={styles.statVal}>{user.stats?.strength || 1}</Text>
                   <Text style={styles.statName}>Fuerza</Text>
                 </View>
                 <View style={styles.statBox}>
-                  <Text style={styles.statEmoji}>⚡</Text>
+                  <Ionicons name="flash-outline" size={16} color={Colors.brand.primary} />
                   <Text style={styles.statVal}>{user.stats?.agility || 1}</Text>
                   <Text style={styles.statName}>Agilidad</Text>
                 </View>
                 <View style={styles.statBox}>
-                  <Text style={styles.statEmoji}>💚</Text>
+                  <Ionicons name="heart-outline" size={16} color={Colors.accent.green} />
                   <Text style={styles.statVal}>{user.stats?.vitality || 1}</Text>
                   <Text style={styles.statName}>Vitalidad</Text>
                 </View>
                 <View style={styles.statBox}>
-                  <Text style={styles.statEmoji}>🛡️</Text>
+                  <Ionicons name="shield-outline" size={16} color={Colors.brand.secondary} />
                   <Text style={styles.statVal}>{user.stats?.discipline || 1}</Text>
                   <Text style={styles.statName}>Disciplina</Text>
                 </View>
                 <View style={styles.statBox}>
-                  <Text style={styles.statEmoji}>🧠</Text>
+                  <Ionicons name="eye-outline" size={16} color={Colors.accent.gold} />
                   <Text style={styles.statVal}>{user.stats?.mind || 1}</Text>
                   <Text style={styles.statName}>Mente</Text>
                 </View>
@@ -278,9 +278,8 @@ const styles = StyleSheet.create({
   },
   watermarkText: {
     color: Colors.brand.primary,
-    fontSize: 9.5,
-    fontFamily: Fonts.bold,
-    letterSpacing: 0.8,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   hunterIdText: {
     color: Colors.text.muted,
@@ -344,9 +343,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   rankPillText: {
-    fontSize: 9.5,
-    fontFamily: Fonts.bold,
-    letterSpacing: 0.4,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   titlePill: {
     flexDirection: 'row',

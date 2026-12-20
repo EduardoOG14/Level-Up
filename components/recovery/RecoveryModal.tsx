@@ -162,50 +162,6 @@ function RecoveryContent({
     };
   }, []);
 
-  // Animación continua de scanner láser holográfico sobre la imagen del robot
-  useEffect(() => {
-    const scanner = Animated.loop(
-      Animated.sequence([
-        Animated.timing(scanAnim, {
-          toValue: 1,
-          duration: 2200,
-          easing: Easing.inOut(Easing.ease),
-          useNativeDriver: true,
-        }),
-        Animated.timing(scanAnim, {
-          toValue: 0,
-          duration: 2200,
-          easing: Easing.inOut(Easing.ease),
-          useNativeDriver: true,
-        }),
-      ])
-    );
-    scanner.start();
-    return () => scanner.stop();
-  }, []);
-
-  // Animación suave de respiración
-  useEffect(() => {
-    const breathing = Animated.loop(
-      Animated.sequence([
-        Animated.timing(pulseAnim, {
-          toValue: 1.05,
-          duration: 3000,
-          easing: Easing.inOut(Easing.ease),
-          useNativeDriver: true,
-        }),
-        Animated.timing(pulseAnim, {
-          toValue: 0.95,
-          duration: 3000,
-          easing: Easing.inOut(Easing.ease),
-          useNativeDriver: true,
-        }),
-      ])
-    );
-    breathing.start();
-    return () => breathing.stop();
-  }, []);
-
   // Iniciar la cuenta atrás de 3 segundos con señales audiovisuales y hápticas
   const startPreStationCountdown = () => {
     if (safetyTimerRef.current) {
@@ -279,7 +235,7 @@ function RecoveryContent({
     setIsCounting(true);
     SoundEffects.playChime();
     Haptics.triumph();
-    CortexVoice.speak('¡Iniciamos estiramiento! Respira profundo.');
+    CortexVoice.speak('Iniciamos estiramiento. Respira profundo.');
   };
 
   // Iniciar estación: 1° Fase de Explicación / Briefing de CORTEX
@@ -477,16 +433,16 @@ function RecoveryContent({
               <View
                 style={[
                   styles.statusDot,
-                  { backgroundColor: isBriefing ? Colors.brand.primary : '#10B981' },
+                  { backgroundColor: isBriefing ? Colors.brand.primary : Colors.accent.green },
                 ]}
               />
               <Text
                 style={[
                   styles.statusText,
-                  { color: isBriefing ? Colors.brand.primary : '#10B981' },
+                  { color: isBriefing ? Colors.brand.primary : Colors.accent.green },
                 ]}
               >
-                {isBriefing ? 'FASE 1: EXPLICACIÓN' : 'FASE 2: CONTEO ACTIVO'}
+                {isBriefing ? 'Fase 1: Explicación' : 'Fase 2: Conteo activo'}
               </Text>
             </View>
           </View>
@@ -501,31 +457,19 @@ function RecoveryContent({
               resizeMode="contain"
             />
 
-            {/* Escáner láser holográfico */}
-            <Animated.View
-              style={[
-                styles.laserLine,
-                {
-                  transform: [{ translateY: scanTranslateY }],
-                  borderColor: isBriefing ? Colors.brand.primary : '#10B981',
-                  shadowColor: isBriefing ? Colors.brand.primary : '#10B981',
-                },
-              ]}
-            />
-
             {/* Badges de telemetría y postura sobre la imagen */}
             <View style={styles.robotTelemetryHeader}>
               <View style={styles.telemetryTag}>
                 <Ionicons name="hardware-chip-outline" size={12} color={Colors.brand.primary} />
-                <Text style={styles.telemetryTagText}>POSTURA DEMOSTRATIVA IA</Text>
+                <Text style={styles.telemetryTagText}>Postura demostrativa</Text>
               </View>
               <View style={styles.stationBadgeOverlay}>
-                <Text style={styles.stationBadgeOverlayText}>45s ENFRIAMIENTO</Text>
+                <Text style={styles.stationBadgeOverlayText}>45s enfriamiento</Text>
               </View>
             </View>
 
             <View style={styles.robotTelemetryFooter}>
-              <Text style={styles.biomechanicalTargetLabel}>CADENA MUSCULAR OBJETIVO:</Text>
+              <Text style={styles.biomechanicalTargetLabel}>Cadena muscular objetivo:</Text>
               <Text style={styles.biomechanicalTargetText}>{currentStation.muscles}</Text>
             </View>
           </View>
@@ -567,48 +511,44 @@ function RecoveryContent({
                       ? Colors.brand.primary
                       : preCountdown === 2
                       ? Colors.brand.secondary
-                      : '#10B981'
+                      : Colors.accent.green
                     : isBriefing
                     ? Colors.brand.primary
-                    : '#10B981',
-                shadowColor:
-                  preCountdown !== null
-                    ? preCountdown === 3
-                      ? Colors.brand.primary
-                      : preCountdown === 2
-                      ? Colors.brand.secondary
-                      : '#10B981'
-                    : isBriefing
-                    ? Colors.brand.primary
-                    : '#10B981',
+                    : Colors.accent.green,
                 transform: [
                   {
-                    scale:
-                      preCountdown !== null
-                        ? countdownScaleAnim
-                        : isBriefing
-                        ? 1
-                        : pulseAnim,
+                    scale: preCountdown !== null ? countdownScaleAnim : 1,
                   },
                 ],
               },
             ]}
           >
-            <Text style={styles.stationEmoji}>
-              {preCountdown !== null ? '⏱️' : currentStation.emoji}
-            </Text>
+            <Ionicons
+              name={preCountdown !== null ? 'timer-outline' : 'leaf-outline'}
+              size={24}
+              color={
+                preCountdown !== null
+                  ? preCountdown === 3
+                    ? Colors.brand.primary
+                    : preCountdown === 2
+                    ? Colors.brand.secondary
+                    : Colors.accent.green
+                  : Colors.accent.green
+              }
+              style={{ marginBottom: 4 }}
+            />
             <Text
               style={[
                 styles.timerNumber,
                 preCountdown !== null && {
-                  fontSize: 54,
-                  fontWeight: '900',
+                  fontSize: 52,
+                  fontFamily: Fonts.semibold,
                   color:
                     preCountdown === 3
                       ? Colors.brand.primary
                       : preCountdown === 2
                       ? Colors.brand.secondary
-                      : '#10B981',
+                      : Colors.accent.green,
                 },
               ]}
             >
@@ -623,19 +563,19 @@ function RecoveryContent({
                       ? Colors.brand.primary
                       : isBriefing
                       ? Colors.brand.primary
-                      : '#10B981',
+                      : Colors.accent.green,
                 },
               ]}
             >
               {preCountdown !== null
                 ? preCountdown === 3
-                  ? 'COLÓCATE EN POSICIÓN'
+                  ? 'Colócate en posición'
                   : preCountdown === 2
-                  ? 'AJUSTA TU POSTURA'
-                  : '¡TODO LISTO!'
+                  ? 'Ajusta tu postura'
+                  : 'Todo listo'
                 : isBriefing
-                ? 'EN ESPERA (EXPLICACIÓN)'
-                : 'RESPIRACIÓN PROFUNDA'}
+                ? 'En espera (explicación)'
+                : 'Respiración profunda'}
             </Text>
           </Animated.View>
 
@@ -707,26 +647,26 @@ function RecoveryContent({
               }}
               activeOpacity={0.8}
             >
-              <Text style={styles.skipBtnText}>Siguiente Estación ›</Text>
+              <Text style={styles.skipBtnText}>Siguiente estación</Text>
             </TouchableOpacity>
           </View>
         </ScrollView>
       ) : (
         /* Pantalla de Finalización */
         <View style={styles.finishedContainer}>
-          <Text style={styles.finishedEmoji}>🌿</Text>
-          <Text style={styles.finishedTitle}>¡Recuperación Completada!</Text>
+          <Ionicons name="leaf-outline" size={52} color={Colors.accent.green} style={{ marginBottom: 16 }} />
+          <Text style={styles.finishedTitle}>Recuperación completada</Text>
           <Text style={styles.finishedSub}>
-            Tus fibras musculares han sido oxigenadas y tu sistema nervioso ha retornado al estado de regeneración anabólica.
+            Tus fibras musculares han sido oxigenadas y tu sistema nervioso ha retornado al estado de regeneración.
           </Text>
 
           <View style={styles.rewardPill}>
-            <Ionicons name="sparkles" size={18} color="#10B981" />
-            <Text style={styles.rewardPillText}>+25 XP Vitalidad Otorgados</Text>
+            <Ionicons name="sparkles" size={18} color={Colors.accent.green} />
+            <Text style={styles.rewardPillText}>+25 XP Vitalidad otorgados</Text>
           </View>
 
           <TouchableOpacity style={styles.finishBtn} onPress={handleExit} activeOpacity={0.85}>
-            <Text style={styles.finishBtnText}>VOLVER AL CUARTEL GENERAL</Text>
+            <Text style={styles.finishBtnText}>Volver al inicio</Text>
           </TouchableOpacity>
         </View>
       )}
@@ -757,10 +697,9 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(16, 185, 129, 0.3)',
   },
   headerBadgeText: {
-    color: '#10B981',
-    fontSize: 10,
-    fontFamily: Fonts.bold,
-    letterSpacing: 0.8,
+    color: Colors.accent.green,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   closeBtn: {
     width: 40,
@@ -820,9 +759,8 @@ const styles = StyleSheet.create({
     borderRadius: 3,
   },
   statusText: {
-    fontSize: 10,
-    fontWeight: 'bold',
-    letterSpacing: 0.5,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
 
   // Robot demonstration container
@@ -842,18 +780,6 @@ const styles = StyleSheet.create({
   robotImage: {
     width: '100%',
     height: '100%',
-  },
-  laserLine: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 2,
-    borderBottomWidth: 2,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.9,
-    shadowRadius: 8,
-    zIndex: 10,
   },
   robotTelemetryHeader: {
     position: 'absolute',
@@ -878,9 +804,8 @@ const styles = StyleSheet.create({
   },
   telemetryTagText: {
     color: Colors.brand.primary,
-    fontSize: 9,
-    fontWeight: 'bold',
-    letterSpacing: 0.5,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   stationBadgeOverlay: {
     backgroundColor: 'rgba(16, 185, 129, 0.2)',
@@ -910,14 +835,13 @@ const styles = StyleSheet.create({
   },
   biomechanicalTargetLabel: {
     color: Colors.text.muted,
-    fontSize: 8,
-    fontWeight: 'bold',
-    letterSpacing: 0.5,
+    fontSize: 12,
+    fontFamily: Fonts.medium,
   },
   biomechanicalTargetText: {
     color: Colors.brand.secondary,
-    fontSize: 11,
-    fontWeight: '600',
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
 
   // Briefing Banner
@@ -946,9 +870,8 @@ const styles = StyleSheet.create({
   },
   briefingTitle: {
     color: Colors.brand.primary,
-    fontSize: 12,
-    fontWeight: 'bold',
-    letterSpacing: 0.3,
+    fontSize: 13,
+    fontFamily: Fonts.semibold,
   },
   briefingSub: {
     color: Colors.text.secondary,
@@ -968,23 +891,19 @@ const styles = StyleSheet.create({
   },
   skipBriefingBtnText: {
     color: Colors.text.inverse,
-    fontSize: 11,
-    fontWeight: 'bold',
-    letterSpacing: 0.5,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
 
   timerCircle: {
-    width: 170,
-    height: 170,
-    borderRadius: 85,
-    backgroundColor: '#0D131A',
-    borderWidth: 3,
+    width: 172,
+    height: 172,
+    borderRadius: 86,
+    backgroundColor: Colors.bg.deepCard,
+    borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
     marginVertical: Spacing.xs,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.4,
-    shadowRadius: 16,
   },
   stationEmoji: {
     fontSize: 30,
@@ -992,14 +911,14 @@ const styles = StyleSheet.create({
   },
   timerNumber: {
     fontSize: 38,
-    fontFamily: Fonts.bold,
-    color: '#FFFFFF',
+    fontFamily: Fonts.semibold,
+    fontVariant: ['tabular-nums'],
+    color: Colors.text.primary,
   },
   timerLabel: {
-    fontSize: 10,
-    fontFamily: Fonts.bold,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
     marginTop: 2,
-    letterSpacing: 0.5,
   },
   progressBarTrack: {
     width: '100%',
@@ -1095,8 +1014,7 @@ const styles = StyleSheet.create({
   skipBtnText: {
     color: Colors.text.inverse,
     fontSize: Fonts.sizes.sm,
-    fontWeight: 'bold',
-    letterSpacing: 0.5,
+    fontFamily: Fonts.semibold,
   },
   finishedContainer: {
     flex: 1,
@@ -1151,7 +1069,6 @@ const styles = StyleSheet.create({
   finishBtnText: {
     color: Colors.text.inverse,
     fontSize: Fonts.sizes.sm,
-    fontFamily: Fonts.bold,
-    letterSpacing: 0.8,
+    fontFamily: Fonts.semibold,
   },
 });

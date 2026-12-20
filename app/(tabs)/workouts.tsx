@@ -78,17 +78,17 @@ const WORKOUT_TYPES = [
   { id: 'flexibility', label: 'Movilidad & Yoga', icon: 'body-outline', duration: 20, focus: 'Flexibilidad y Descanso' },
 ];
 
-const RECALIBRATION_OPTIONS: { id: RecalibrationFocus; label: string; desc: string; icon: any; emoji: string }[] = [
-  { id: 'push', label: 'Sobrecarga de Empuje', desc: 'Pectorales, Deltoides Anterior y Tríceps', icon: 'shield-outline', emoji: '🛡️' },
-  { id: 'pull', label: 'Tracción & Espalda', desc: 'Dorsales, Romboides y Bíceps', icon: 'barbell-outline', emoji: '🦅' },
-  { id: 'legs', label: 'Cimientos & Piernas', desc: 'Cuádriceps, Glúteos y Gemelos', icon: 'walk-outline', emoji: '🦵' },
-  { id: 'core', label: 'Blindaje Central', desc: 'Abdomen 360°, Transverso y Oblicuos', icon: 'locate-outline', emoji: '🛡️' },
-  { id: 'fullbody', label: 'Combate Full Body', desc: 'Estímulo global multiarticular', icon: 'flash-outline', emoji: '⚔️' },
-  { id: 'hiit', label: 'Incinerador Metabólico', desc: 'HIIT de alta cadencia y quema grasa', icon: 'flame-outline', emoji: '🔥' },
-  { id: 'calisthenics', label: 'Calistenia Pura', desc: 'Dominio de peso corporal sin equipamiento', icon: 'fitness-outline', emoji: '🤸' },
-  { id: 'express', label: 'Incursión Exprés (15 min)', desc: 'Máxima densidad en tiempo reducido', icon: 'time-outline', emoji: '⏱️' },
-  { id: 'joint_safe', label: 'Regeneración & Cero Impacto', desc: 'Articulaciones seguras y descompresión', icon: 'body-outline', emoji: '🧘' },
-  { id: 'auto', label: 'Restablecer a Cálculo CORTEX', desc: 'El Sistema decide según el día de la semana', icon: 'hardware-chip-outline', emoji: '🤖' },
+const RECALIBRATION_OPTIONS: { id: RecalibrationFocus; label: string; desc: string; icon: any }[] = [
+  { id: 'push', label: 'Sobrecarga de Empuje', desc: 'Pectorales, Deltoides Anterior y Tríceps', icon: 'shield-outline' },
+  { id: 'pull', label: 'Tracción y Espalda', desc: 'Dorsales, Romboides y Bíceps', icon: 'barbell-outline' },
+  { id: 'legs', label: 'Cimientos y Piernas', desc: 'Cuádriceps, Glúteos y Gemelos', icon: 'walk-outline' },
+  { id: 'core', label: 'Blindaje Central', desc: 'Abdomen, Transverso y Oblicuos', icon: 'locate-outline' },
+  { id: 'fullbody', label: 'Combate Cuerpo Completo', desc: 'Estímulo global multiarticular', icon: 'flash-outline' },
+  { id: 'hiit', label: 'Incinerador Metabólico', desc: 'HIIT de alta cadencia', icon: 'flame-outline' },
+  { id: 'calisthenics', label: 'Calistenia Pura', desc: 'Peso corporal sin equipamiento', icon: 'fitness-outline' },
+  { id: 'express', label: 'Incursión Exprés (15 min)', desc: 'Máxima densidad en tiempo reducido', icon: 'time-outline' },
+  { id: 'joint_safe', label: 'Regeneración y Cero Impacto', desc: 'Articulaciones seguras y descompresión', icon: 'body-outline' },
+  { id: 'auto', label: 'Restablecer a Cálculo CORTEX', desc: 'El Sistema decide según el día de la semana', icon: 'hardware-chip-outline' },
 ];
 
 export default function WorkoutsScreen() {
@@ -190,33 +190,12 @@ export default function WorkoutsScreen() {
   const { soldiers, initialize: initShadowArmy, extractShadow } = useShadowArmyStore();
   const { dailyManaRemaining, isUnlimited, initialize: initEnergy } = useCortexEnergyStore();
 
-  const pulseAnim = useRef(new Animated.Value(0)).current;
-
   useEffect(() => {
     initEnergy();
     if (user?.uid) {
       initShadowArmy(user.uid);
     }
   }, [initEnergy, initShadowArmy, user?.uid]);
-
-  useEffect(() => {
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(pulseAnim, {
-          toValue: 1,
-          duration: 1600,
-          useNativeDriver: true,
-        }),
-        Animated.timing(pulseAnim, {
-          toValue: 0,
-          duration: 1600,
-          useNativeDriver: true,
-        }),
-      ])
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [pulseAnim]);
 
   const {
     brand: watchBrand,
@@ -376,20 +355,20 @@ export default function WorkoutsScreen() {
     } catch (err: any) {
       if (err?.message === 'MANA_DEPLETED') {
         Alert.alert(
-          '⚡ Maná Neural Agotado',
-          'Has utilizado tus 5 consultas diarias gratuitas de CORTEX. ¿Deseas vincular tu propia clave gratuita de Google Gemini para invocar mazmorras sin límite diario?',
+          'Maná Neural Agotado',
+          'Has utilizado tus 5 consultas diarias gratuitas de CORTEX. Vincula tu clave gratuita de Google Gemini para generar mazmorras sin límite diario.',
           [
             { text: 'Más tarde', style: 'cancel' },
-            { text: '👑 Activar Ilimitado', onPress: () => setShowKeyModal(true) },
+            { text: 'Activar ilimitado', onPress: () => setShowKeyModal(true) },
           ]
         );
       } else if (err?.message === 'INVALID_PERSONAL_KEY') {
         Alert.alert(
-          '⚠️ Clave Inválida',
+          'Clave Inválida',
           'Tu clave personal de Gemini no fue aceptada o ha expirado. Revísala en el gestor de claves CORTEX.',
           [
             { text: 'Cerrar', style: 'cancel' },
-            { text: 'Gestionar Clave', onPress: () => setShowKeyModal(true) },
+            { text: 'Gestionar clave', onPress: () => setShowKeyModal(true) },
           ]
         );
       } else {
@@ -518,8 +497,8 @@ export default function WorkoutsScreen() {
     if (!bossCountdown.isAvailable) {
       Haptics.warning();
       Alert.alert(
-        'Portal de Asalto Sellado ⏳',
-        `El combate contra ${currentBoss.name} sólo se desbloquea los sábados y domingos.\n\n${bossCountdown.label}: ${bossCountdown.formatted}.\n\n¡Nueva semana, nueva oportunidad! Calibra tu fuerza en las directivas diarias de lunes a viernes y prepárate.`
+        'Portal de Asalto Sellado',
+        `El combate contra ${currentBoss.name} solo se desbloquea los sábados y domingos.\n\n${bossCountdown.label}: ${bossCountdown.formatted}.\n\nNueva semana, nueva oportunidad. Calibra tu fuerza en las directivas diarias de lunes a viernes.`
       );
       return;
     }
@@ -535,7 +514,7 @@ export default function WorkoutsScreen() {
     const validatedCircuit = adaptCircuitForUser(currentBoss.circuit, userProfile);
     const bossData: CustomCircuitData = {
       title: `Asalto Semanal: ${currentBoss.name}`,
-      subtitle: `${currentBoss.title} • ${bossCombatEnv === 'home' ? '🏠 Modo En Casa (Calistenia)' : '🏟️ Modo Gimnasio'}`,
+      subtitle: `${currentBoss.title} • ${bossCombatEnv === 'home' ? 'Modo en casa (calistenia)' : 'Modo gimnasio'}`,
       duration: 30,
       xpReward: currentBoss.xpReward,
       circuit: validatedCircuit,
@@ -727,7 +706,7 @@ export default function WorkoutsScreen() {
   const handleStartTomorrow = () => {
     setShowRestAdvisoryModal(false);
     Alert.alert(
-      'Descanso y Asimilación 🛡️',
+      'Descanso y asimilación',
       `Sabia decisión. Tu cuerpo asimilará el estímulo de hoy y mañana tendrás la energía al 100% para iniciar el Día ${pendingRestDayNumber} de "${pendingRestPlan?.title || activePlan?.title}".`
     );
   };
@@ -737,33 +716,18 @@ export default function WorkoutsScreen() {
     handleOpenCircuit(pendingRestDayNumber, true);
   };
 
-  const cyanGlow = pulseAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: ['rgba(0, 229, 255, 0.25)', 'rgba(0, 229, 255, 0.75)'],
-  });
-
-  const bossGlow = pulseAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: ['rgba(239, 68, 68, 0.35)', 'rgba(239, 68, 68, 0.9)'],
-  });
-
-  const pulseScale = pulseAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [1, 1.05],
-  });
-
   return (
     <SafeScreen style={styles.safe}>
       {/* Header del Sistema */}
       <View style={styles.header}>
         <View style={styles.headerSystemBadgeRow}>
-          <Animated.View style={[styles.headerLiveDot, { transform: [{ scale: pulseScale }] }]} />
-          <Text style={styles.headerSystemTag}>Mazmorras & Directivas</Text>
-          <Text style={styles.headerRankSubTag}>EL SISTEMA</Text>
+          <View style={styles.headerLiveDot} />
+          <Text style={styles.headerSystemTag}>Mazmorras y directivas</Text>
+          <Text style={styles.headerRankSubTag}>El Sistema</Text>
         </View>
-        <Text style={styles.headerTitle}>Puertas de Combate</Text>
+        <Text style={styles.headerTitle}>Puertas de combate</Text>
         <Text style={styles.headerSubtitle}>
-          Planes progresivos, Jefe de Fin de Semana o Mazmorra Exprés con IA
+          Planes progresivos, Jefe de fin de semana o Mazmorra exprés
         </Text>
       </View>
 
@@ -874,7 +838,7 @@ export default function WorkoutsScreen() {
                 {/* Cabecera del Sistema */}
                 <View style={styles.cortexHeroHeader}>
                   <View style={styles.cortexSystemBadge}>
-                    <Animated.View style={[styles.headerLiveDot, { transform: [{ scale: pulseScale }] }]} />
+                    <View style={styles.headerLiveDot} />
                     <Text style={styles.cortexSystemTag}>
                       {cortexDirectives.systemTag}
                     </Text>
@@ -884,7 +848,7 @@ export default function WorkoutsScreen() {
                     onPress={() => setShowRecalibrateModal(true)}
                     activeOpacity={0.7}
                   >
-                    <Ionicons name="options-outline" size={13} color={Colors.brand.primary} />
+                    <Ionicons name="options-outline" size={16} color={Colors.brand.primary} />
                     <Text style={styles.cortexRecalibratePillText}>Re-calibrar</Text>
                   </TouchableOpacity>
                 </View>
@@ -892,7 +856,7 @@ export default function WorkoutsScreen() {
                 {/* Título de la Directiva Prescrita */}
                 <View style={styles.cortexHeroTitleRow}>
                   <View style={styles.cortexPlanEmojiBox}>
-                    <Text style={{ fontSize: 24 }}>{cortexDirectives.dailyPlan.emoji}</Text>
+                    <Ionicons name="compass-outline" size={20} color={Colors.brand.primary} />
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={styles.cortexHeroTitle}>{cortexDirectives.dailyPlan.title}</Text>
@@ -905,26 +869,26 @@ export default function WorkoutsScreen() {
                   </View>
                 </View>
 
-                {/* Cuadro de Diagnóstico CORTEX (Speech Bubble del Sistema IA) */}
+                {/* Cuadro de Diagnóstico CORTEX */}
                 <View style={styles.cortexSpeechBox}>
                   <View style={styles.cortexSpeechHeader}>
-                    <Ionicons name="hardware-chip" size={14} color={Colors.brand.primary} />
-                    <Text style={styles.cortexSpeechSender}>CORTEX // DIAGNÓSTICO BIOMÉTRICO</Text>
+                    <Ionicons name="hardware-chip-outline" size={16} color={Colors.brand.primary} />
+                    <Text style={styles.cortexSpeechSender}>Diagnóstico biométrico CORTEX</Text>
                     {cortexDirectives.isCustomRecalibrated && (
                       <View style={styles.cortexOverriddenBadge}>
-                        <Text style={styles.cortexOverriddenText}>CALIBRACIÓN MANUAL</Text>
+                        <Text style={styles.cortexOverriddenText}>Manual</Text>
                       </View>
                     )}
                   </View>
                   <Text style={styles.cortexSpeechText}>
-                    "{cortexDirectives.cortexDiagnosis}"
+                    {cortexDirectives.cortexDiagnosis}
                   </Text>
                 </View>
 
                 {/* Cadena de Prescripción CORTEX: Diaria, Semanal, Mensual */}
                 <View style={styles.cortexPrescriptionChain}>
                   <View style={styles.prescriptionStep}>
-                    <Text style={styles.prescriptionStepLabel}>HOY (DIARIA)</Text>
+                    <Text style={styles.prescriptionStepLabel}>Hoy</Text>
                     <Text style={styles.prescriptionStepVal} numberOfLines={1}>
                       {cortexDirectives.dailyPlan.title.replace('Directiva Diaria: ', '')}
                     </Text>
@@ -935,7 +899,7 @@ export default function WorkoutsScreen() {
                     onPress={() => handleSelectPlan(cortexDirectives.weeklyPlan)}
                     activeOpacity={0.7}
                   >
-                    <Text style={styles.prescriptionStepLabel}>SEMANA (PPL)</Text>
+                    <Text style={styles.prescriptionStepLabel}>Semana</Text>
                     <Text style={[styles.prescriptionStepVal, { color: Colors.brand.primary }]} numberOfLines={1}>
                       {cortexDirectives.weeklyPlan.title.replace('Protocolo Semanal: ', '')}
                     </Text>
@@ -946,8 +910,8 @@ export default function WorkoutsScreen() {
                     onPress={() => handleSelectPlan(cortexDirectives.monthlyPlan)}
                     activeOpacity={0.7}
                   >
-                    <Text style={styles.prescriptionStepLabel}>MES (MESOCICLO)</Text>
-                    <Text style={[styles.prescriptionStepVal, { color: '#F59E0B' }]} numberOfLines={1}>
+                    <Text style={styles.prescriptionStepLabel}>Mes</Text>
+                    <Text style={[styles.prescriptionStepVal, { color: Colors.brand.gold }]} numberOfLines={1}>
                       {cortexDirectives.monthlyPlan.title.replace('Mesociclo: ', '')}
                     </Text>
                   </TouchableOpacity>
@@ -961,8 +925,8 @@ export default function WorkoutsScreen() {
                   }}
                   activeOpacity={0.85}
                 >
-                  <Ionicons name="flash" size={16} color={Colors.text.inverse} />
-                  <Text style={styles.cortexLaunchBtnText}>INICIAR DIRECTIVA DE HOY ›</Text>
+                  <Ionicons name="play" size={16} color={Colors.text.inverse} />
+                  <Text style={styles.cortexLaunchBtnText}>Iniciar directiva de hoy</Text>
                 </TouchableOpacity>
               </View>
             )}
@@ -982,38 +946,38 @@ export default function WorkoutsScreen() {
                     <View style={{ flex: 1 }}>
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 }}>
                         <View style={styles.conqueredPill}>
-                          <Text style={styles.conqueredPillText}>PROGRAMA CONQUISTADO (100%)</Text>
+                          <Text style={styles.conqueredPillText}>Programa completado (100%)</Text>
                         </View>
                         <Text style={styles.conqueredDaysCount}>
-                          {completedDayNumbers.length}/{activePlan.daysSchedule.length} DÍAS
+                          {completedDayNumbers.length}/{activePlan.daysSchedule.length} días
                         </Text>
                       </View>
-                      <Text style={styles.activePlanTitle}>{activePlan.emoji} {activePlan.title}</Text>
+                      <Text style={styles.activePlanTitle}>{activePlan.title}</Text>
                     </View>
                   </View>
 
                   <Text style={styles.conqueredDesc}>
-                    ¡Enhorabuena, Cazador! Has completado todos los ciclos de este plan táctico. Tu disciplina física y neuromuscular han evolucionado. CORTEX te recomienda seleccionar tu siguiente programa de entrenamiento para continuar tu ascenso.
+                    Has completado todos los ciclos de este plan. Selecciona el siguiente programa para continuar tu progresión.
                   </Text>
 
                   {/* Recomendación CORTEX del siguiente nivel */}
                   {getRecommendedNextPlan() && getRecommendedNextPlan()?.id !== activePlan.id && (
                     <View style={styles.cortexNextPlanBox}>
-                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                        <Ionicons name="compass" size={14} color="#10B981" />
-                        <Text style={styles.cortexNextPlanLabel}>SIGUIENTE NIVEL RECOMENDADO:</Text>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                        <Ionicons name="compass-outline" size={16} color={Colors.brand.success} />
+                        <Text style={styles.cortexNextPlanLabel}>Siguiente nivel recomendado</Text>
                       </View>
                       <Text style={styles.cortexNextPlanTitle}>
-                        {getRecommendedNextPlan()?.emoji} {getRecommendedNextPlan()?.title} • {getRecommendedNextPlan()?.difficulty}
+                        {getRecommendedNextPlan()?.title} • {getRecommendedNextPlan()?.difficulty}
                       </Text>
                       <TouchableOpacity
                         style={styles.selectNewPlanBtn}
                         onPress={() => handleSelectPlan(getRecommendedNextPlan()!)}
                         activeOpacity={0.85}
                       >
-                        <Ionicons name="play" size={15} color={Colors.text.inverse} />
+                        <Ionicons name="play" size={16} color={Colors.text.inverse} />
                         <Text style={styles.selectNewPlanBtnText}>
-                          Comenzar Siguiente Programa ›
+                          Comenzar siguiente programa
                         </Text>
                       </TouchableOpacity>
                     </View>
@@ -1029,25 +993,25 @@ export default function WorkoutsScreen() {
                       }}
                       activeOpacity={0.8}
                     >
-                      <Ionicons name="list" size={16} color={Colors.brand.primary} />
-                      <Text style={styles.browseCatalogBtnText}>Ver Catálogo de Planes</Text>
+                      <Ionicons name="list-outline" size={16} color={Colors.brand.primary} />
+                      <Text style={styles.browseCatalogBtnText}>Ver catálogo de planes</Text>
                     </TouchableOpacity>
 
                     <TouchableOpacity
                       style={styles.repeatCycleBtn}
                       onPress={async () => {
                         await resetCurrentPlanProgress();
-                        Alert.alert('Ciclo Reiniciado 🔄', `Puedes volver a realizar los días de "${activePlan.title}".`);
+                        Alert.alert('Ciclo reiniciado', `Puedes volver a realizar los días de "${activePlan.title}".`);
                       }}
                       activeOpacity={0.75}
                     >
-                      <Ionicons name="refresh" size={15} color="#98A2B3" />
-                      <Text style={styles.repeatCycleBtnText}>Repetir Ciclo</Text>
+                      <Ionicons name="refresh-outline" size={16} color={Colors.text.secondary} />
+                      <Text style={styles.repeatCycleBtnText}>Repetir ciclo</Text>
                     </TouchableOpacity>
                   </View>
                 </View>
               ) : (
-              <Animated.View style={[styles.activePlanCard, { borderColor: cyanGlow }]}>
+              <View style={[styles.activePlanCard, { borderColor: Colors.borderAccent }]}>
                 {/* Header de la Tarjeta del Plan */}
                 <View style={styles.activePlanTopRow}>
                   <TouchableOpacity
@@ -1057,22 +1021,22 @@ export default function WorkoutsScreen() {
                   >
                     <View style={styles.activePlanBadgeRow}>
                       <View style={styles.planTitleIconBox}>
-                        <Ionicons name="shield-checkmark" size={17} color={Colors.brand.primary} />
+                        <Ionicons name="shield-checkmark-outline" size={16} color={Colors.brand.primary} />
                       </View>
                       <View style={styles.activeStatusPill}>
                         <View style={styles.pulseDot} />
-                        <Text style={styles.activeStatusText}>PLAN EN CURSO</Text>
+                        <Text style={styles.activeStatusText}>Plan en curso</Text>
                       </View>
                       <View style={styles.questProgressBadge}>
                         <Text style={styles.questProgressText}>
-                          {completedDayNumbers.length}/{activePlan.daysSchedule.length} DÍAS
+                          {completedDayNumbers.length}/{activePlan.daysSchedule.length} días
                         </Text>
                       </View>
                     </View>
 
-                    <Text style={styles.activePlanTitle}>{activePlan.emoji} {activePlan.title}</Text>
+                    <Text style={styles.activePlanTitle}>{activePlan.title}</Text>
                     <Text style={styles.activePlanTapHint}>
-                      Toca para entrenar hoy ›
+                      Toca para entrenar hoy
                     </Text>
                   </TouchableOpacity>
 
@@ -1116,20 +1080,20 @@ export default function WorkoutsScreen() {
                       activeOpacity={0.75}
                     >
                       {/* Badges de Calibración de Cazador */}
-                      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>
+                      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
                         <View style={styles.hunterTelemetryPillCyan}>
                           <Text style={styles.hunterTelemetryTextCyan}>
-                            {user?.fitnessLevel === 'beginner' ? '🔰 PRINCIPIANTE' : user?.fitnessLevel === 'advanced' ? '👑 AVANZADO' : '⚡ INTERMEDIO'}
+                            {user?.fitnessLevel === 'beginner' ? 'Principiante' : user?.fitnessLevel === 'advanced' ? 'Avanzado' : 'Intermedio'}
                           </Text>
                         </View>
                         <View style={styles.hunterTelemetryPillPurple}>
                           <Text style={styles.hunterTelemetryTextPurple}>
-                            {user?.equipment?.includes('gym') ? '🏟️ GIMNASIO' : user?.equipment?.includes('dumbbells') || user?.equipment?.includes('barbell') ? '🏋️ MANCUERNAS' : '🏠 PESO CORPORAL'}
+                            {user?.equipment?.includes('gym') ? 'Gimnasio' : user?.equipment?.includes('dumbbells') || user?.equipment?.includes('barbell') ? 'Mancuernas' : 'Peso corporal'}
                           </Text>
                         </View>
                         <View style={styles.hunterTelemetryPillGreen}>
                           <Text style={styles.hunterTelemetryTextGreen}>
-                            NIVEL {user?.level || 1}
+                            Nivel {user?.level || 1}
                           </Text>
                         </View>
                       </View>
@@ -1195,7 +1159,7 @@ export default function WorkoutsScreen() {
                   activeOpacity={0.7}
                 >
                   <Text style={styles.toggleDaysText}>
-                    {showAllDays ? 'Ocultar Calendario Completo ▲' : `Ver los ${activePlan.daysSchedule.length} Días del Plan ▼`}
+                    {showAllDays ? 'Ocultar calendario' : `Ver los ${activePlan.daysSchedule.length} días del plan`}
                   </Text>
                 </TouchableOpacity>
 
@@ -1257,23 +1221,23 @@ export default function WorkoutsScreen() {
                     })}
                   </View>
                 )}
-              </Animated.View>
+              </View>
             )
           )}
 
             {/* Cabecera de Planes Recomendados */}
             <View style={styles.catalogSectionHeader}>
               <View style={styles.catalogTitleRow}>
-                <Ionicons name="layers" size={17} color={Colors.brand.primary} />
-                <Text style={styles.catalogTitleText}>Planes Recomendados</Text>
+                <Ionicons name="layers-outline" size={16} color={Colors.text.secondary} />
+                <Text style={styles.catalogTitleText}>Planes recomendados</Text>
                 <View style={styles.catalogCountBadge}>
                   <Text style={styles.catalogCountBadgeText}>
-                    {catalogExpanded ? `${filteredPlans.length} RUTINAS` : `TOP 3 DE ${filteredPlans.length}`}
+                    {catalogExpanded ? `${filteredPlans.length} rutinas` : `Top 3 de ${filteredPlans.length}`}
                   </Text>
                 </View>
               </View>
               <Text style={styles.catalogSubtitleText}>
-                Calibrados automáticamente a tu nivel y equipamiento actual
+                Calibrados a tu nivel y equipamiento actual
               </Text>
             </View>
 
@@ -1285,9 +1249,9 @@ export default function WorkoutsScreen() {
             >
               {[
                 { id: 'all', label: `Todos (${TRAINING_PLANS.length})` },
-                { id: 'daily', label: `Diarios ⚡ (${TRAINING_PLANS.filter((p) => p.type === 'daily').length})` },
-                { id: 'weekly', label: `Semanales 🛡️ (${TRAINING_PLANS.filter((p) => p.type === 'weekly').length})` },
-                { id: 'monthly', label: `Mensuales 👑 (${TRAINING_PLANS.filter((p) => p.type === 'monthly').length})` },
+                { id: 'daily', label: `Diarios (${TRAINING_PLANS.filter((p) => p.type === 'daily').length})` },
+                { id: 'weekly', label: `Semanales (${TRAINING_PLANS.filter((p) => p.type === 'weekly').length})` },
+                { id: 'monthly', label: `Mensuales (${TRAINING_PLANS.filter((p) => p.type === 'monthly').length})` },
               ].map((cat) => (
                 <TouchableOpacity
                   key={cat.id}
@@ -1336,9 +1300,8 @@ export default function WorkoutsScreen() {
                         <Text
                           style={{
                             color: plan.statusBadge.color,
-                            fontSize: 11,
-                            fontFamily: Fonts.extrabold,
-                            letterSpacing: 0.4,
+                            fontSize: 12,
+                            fontFamily: Fonts.semibold,
                           }}
                         >
                           {plan.statusBadge.text}
@@ -1348,13 +1311,17 @@ export default function WorkoutsScreen() {
 
                     <View style={styles.planCardHeaderRow}>
                       <View style={styles.planItemEmojiBox}>
-                        <Text style={styles.planEmoji}>{plan.emoji}</Text>
+                        <Ionicons
+                          name={plan.type === 'monthly' ? 'trophy-outline' : plan.type === 'weekly' ? 'calendar-outline' : 'flash-outline'}
+                          size={18}
+                          color={plan.attributeColor || Colors.brand.primary}
+                        />
                       </View>
                       <View style={{ flex: 1 }}>
                         <Text style={styles.planTitle}>{plan.title}</Text>
                         <Text style={styles.planSub}>{plan.subtitle}</Text>
                       </View>
-                      <View style={[styles.attrBadge, { borderColor: plan.attributeColor, backgroundColor: plan.attributeColor + '18' }]}>
+                      <View style={[styles.attrBadge, { borderColor: Colors.border, backgroundColor: Colors.bg.elevated }]}>
                         <Text style={[styles.attrBadgeText, { color: plan.attributeColor }]}>
                           {plan.targetAttribute}
                         </Text>
@@ -1388,10 +1355,10 @@ export default function WorkoutsScreen() {
                       >
                         <Text style={[styles.selectBtnText, isActive && styles.selectBtnTextActive]}>
                           {plan.statusBadge?.isLocked
-                            ? '🔒 Bloqueado'
+                            ? 'Bloqueado'
                             : isActive
-                            ? '✓ En Curso'
-                            : 'Activar Plan'}
+                            ? 'En curso'
+                            : 'Activar plan'}
                         </Text>
                       </TouchableOpacity>
                     </View>
@@ -1471,12 +1438,12 @@ export default function WorkoutsScreen() {
               <Ionicons name="chevron-forward" size={16} color={Colors.brand.secondary} />
             </TouchableOpacity>
 
-            {/* Tarjeta Hero: Asalto de Mazmorra Semanal (Modo Red Gate / Monarca) */}
-            <Animated.View
+            {/* Tarjeta Hero: Asalto de Mazmorra Semanal */}
+            <View
               style={[
                 styles.bossCard,
                 {
-                  borderColor: bossCountdown.isAvailable ? bossGlow : 'rgba(245, 158, 11, 0.4)',
+                  borderColor: bossCountdown.isAvailable ? 'rgba(229, 72, 77, 0.38)' : Colors.border,
                 },
               ]}
             >
@@ -1485,11 +1452,7 @@ export default function WorkoutsScreen() {
                   style={[
                     styles.bossTag,
                     {
-                      backgroundColor: isBossDefeatedThisWeek
-                        ? 'rgba(16, 185, 129, 0.2)'
-                        : bossCountdown.isAvailable
-                        ? 'rgba(239, 68, 68, 0.2)'
-                        : 'rgba(245, 158, 11, 0.2)',
+                      backgroundColor: Colors.bg.elevated,
                     },
                   ]}
                 >
@@ -1498,24 +1461,24 @@ export default function WorkoutsScreen() {
                       styles.bossTagText,
                       {
                         color: isBossDefeatedThisWeek
-                          ? '#10B981'
+                          ? Colors.brand.success
                           : bossCountdown.isAvailable
-                          ? '#EF4444'
-                          : '#F59E0B',
+                          ? Colors.brand.danger
+                          : Colors.brand.gold,
                       },
                     ]}
                   >
                     {isAllBossesDefeated()
-                      ? '👑 TODOS LOS MONARCAS DERROTADOS'
+                      ? 'Todos los monarcas derrotados'
                       : isBossDefeatedThisWeek
-                      ? `👑 JEFE DERROTADO • ESCALÓN ${bossStepNumber}/${WEEKLY_BOSSES.length}`
+                      ? `Jefe derrotado • Escalón ${bossStepNumber}/${WEEKLY_BOSSES.length}`
                       : bossCountdown.isAvailable
-                      ? `🚨 PUERTA ROJA: ESCALÓN ${bossStepNumber}/${WEEKLY_BOSSES.length}`
-                      : `🔒 ESCALÓN ${bossStepNumber}/${WEEKLY_BOSSES.length} (FIN DE SEMANA)`}
+                      ? `Puerta roja: Escalón ${bossStepNumber}/${WEEKLY_BOSSES.length}`
+                      : `Escalón ${bossStepNumber}/${WEEKLY_BOSSES.length} (fin de semana)`}
                   </Text>
                 </View>
                 <View style={styles.bossRewardBadge}>
-                  <Ionicons name="trophy" size={13} color="#F59E0B" />
+                  <Ionicons name="trophy-outline" size={14} color={Colors.brand.gold} />
                   <Text style={styles.bossRewardText}>+{currentBoss.xpReward} XP</Text>
                 </View>
               </View>
@@ -1525,11 +1488,11 @@ export default function WorkoutsScreen() {
                   style={[
                     styles.bossAvatarCircle,
                     {
-                      borderColor: bossCountdown.isAvailable ? currentBoss.color : '#F59E0B',
+                      borderColor: bossCountdown.isAvailable ? currentBoss.color : Colors.border,
                     },
                   ]}
                 >
-                  <Text style={styles.bossEmoji}>{currentBoss.emoji}</Text>
+                  <Ionicons name="skull-outline" size={24} color={currentBoss.color} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.bossName}>{currentBoss.name}</Text>
@@ -1541,35 +1504,35 @@ export default function WorkoutsScreen() {
               <View style={styles.bossCountdownBox}>
                 <View style={styles.bossCountdownHeader}>
                   <Ionicons
-                    name={bossCountdown.isAvailable ? 'flash' : 'hourglass-outline'}
-                    size={14}
-                    color={bossCountdown.isAvailable ? currentBoss.color : '#F59E0B'}
+                    name={bossCountdown.isAvailable ? 'flash-outline' : 'hourglass-outline'}
+                    size={16}
+                    color={bossCountdown.isAvailable ? currentBoss.color : Colors.brand.gold}
                   />
                   <Text style={styles.bossCountdownLabel}>{bossCountdown.label}</Text>
                 </View>
                 <Text
                   style={[
                     styles.bossCountdownClock,
-                    { color: bossCountdown.isAvailable ? '#FFFFFF' : '#F59E0B' },
+                    { color: bossCountdown.isAvailable ? Colors.text.primary : Colors.brand.gold },
                   ]}
                 >
                   {bossCountdown.formatted}
                 </Text>
                 <Text style={styles.bossCountdownSub}>
                   {bossCountdown.isAvailable
-                    ? '⚡ Portal abierto hasta el Domingo 23:59:59'
-                    : '🛡️ Disponible exclusivamente Sábado y Domingo'}
+                    ? 'Portal abierto hasta el domingo 23:59:59'
+                    : 'Disponible exclusivamente sábado y domingo'}
                 </Text>
               </View>
 
               {/* Barra de Vida del Jefe */}
               <View style={styles.bossHpContainer}>
                 <View style={styles.bossHpRow}>
-                  <Text style={styles.bossHpLabel}>PUNTOS DE ARMADURA / VIDA</Text>
+                  <Text style={styles.bossHpLabel}>Armadura del jefe</Text>
                   <Text
                     style={[
                       styles.bossHpValue,
-                      { color: bossCountdown.isAvailable ? currentBoss.color : '#94A3B8' },
+                      { color: bossCountdown.isAvailable ? currentBoss.color : Colors.text.muted },
                     ]}
                   >
                     {isBossDefeatedThisWeek ? '0' : currentBoss.totalHP} / {currentBoss.totalHP} HP
@@ -1581,10 +1544,10 @@ export default function WorkoutsScreen() {
                       styles.bossHpFill,
                       {
                         backgroundColor: isBossDefeatedThisWeek
-                          ? '#10B981'
+                          ? Colors.brand.success
                           : bossCountdown.isAvailable
                           ? currentBoss.color
-                          : '#6E7787',
+                          : Colors.text.muted,
                         width: isBossDefeatedThisWeek ? '0%' : '100%',
                       },
                     ]}
@@ -1593,54 +1556,54 @@ export default function WorkoutsScreen() {
               </View>
 
               <View style={styles.bossLoreBox}>
-                <Ionicons name="chatbubble-ellipses-outline" size={14} color={Colors.text.muted} style={{ marginBottom: 2 }} />
+                <Ionicons name="chatbubble-ellipses-outline" size={14} color={Colors.text.muted} style={{ marginBottom: 4 }} />
                 <Text style={styles.bossLore}>{currentBoss.lore}</Text>
               </View>
 
-              {/* Mensaje motivacional */}
+              {/* Mensaje informativo */}
               {!bossCountdown.isAvailable && (
                 <View style={styles.newWeekOpportunityCard}>
-                  <Ionicons name="sparkles" size={16} color={Colors.brand.primary} />
+                  <Ionicons name="calendar-outline" size={16} color={Colors.brand.primary} />
                   <Text style={styles.newWeekOpportunityText}>
-                    <Text style={{ fontFamily: Fonts.bold, color: '#FFFFFF' }}>
-                      Nueva semana, nueva oportunidad ⚔️.{' '}
+                    <Text style={{ fontFamily: Fonts.semibold, color: Colors.text.primary }}>
+                      Nueva semana, nueva oportunidad.{' '}
                     </Text>
-                    El portal de asalto se regenera de lunes a viernes. Prepárate completando tus directivas para cuando el Monarca emerja este sábado.
+                    El portal de asalto se regenera de lunes a viernes. Prepárate con tus rutinas diarias para el sábado.
                   </Text>
                 </View>
               )}
 
-              {/* Vista previa exacta de la Sombra & Buff desbloqueable */}
+              {/* Vista previa exacta de la Sombra */}
               <View style={styles.bossShadowRewardBox}>
                 <View style={styles.bossShadowRewardTop}>
                   <Ionicons name="skull-outline" size={14} color={Colors.brand.secondary} />
                   <Text style={styles.bossShadowRewardTag}>
-                    EXTRACCIÓN DE SOMBRA AL DERROTARLO • {bossShadowPreview.grade.toUpperCase()}
+                    Extracción de sombra • {bossShadowPreview.grade}
                   </Text>
                 </View>
                 <Text style={styles.bossShadowRewardTitle}>
                   {bossShadowPreview.shadowTitle}
                 </Text>
                 <Text style={styles.bossShadowRewardDesc}>
-                  ⚡ Buff desbloqueable: {bossShadowPreview.desc}
+                  Bonificación desbloqueable: {bossShadowPreview.desc}
                 </Text>
               </View>
 
               {isBossDefeatedThisWeek && (
                 <View style={styles.bossDefeatedBanner}>
-                  <Ionicons name="shield-checkmark" size={18} color="#10B981" />
+                  <Ionicons name="shield-checkmark-outline" size={18} color={Colors.brand.success} />
                   <Text style={styles.bossDefeatedBannerText}>
-                    ¡Asalto de fin de semana superado con honores! +{currentBoss.xpReward} XP y sombra asegurada.
+                    Asalto semanal completado. +{currentBoss.xpReward} XP y sombra asegurada.
                   </Text>
                 </View>
               )}
 
-              {/* Selector Táctico de Entorno de Asalto (Casa vs Gimnasio) */}
+              {/* Selector Táctico de Entorno de Asalto */}
               <View style={styles.bossLocationContainer}>
                 <View style={styles.bossLocationHeaderRow}>
-                  <Ionicons name="location-outline" size={13} color={Colors.brand.primary} />
+                  <Ionicons name="location-outline" size={14} color={Colors.text.secondary} />
                   <Text style={styles.bossLocationHeaderTitle}>
-                    ENTORNO DE ASALTO • {bossCombatEnv === 'home' ? '🏠 CALISTENIA EN CASA' : '🏟️ MODO GIMNASIO'}
+                    Entorno de asalto • {bossCombatEnv === 'home' ? 'Calistenia en casa' : 'Modo gimnasio'}
                   </Text>
                 </View>
 
@@ -1657,7 +1620,11 @@ export default function WorkoutsScreen() {
                     }}
                     activeOpacity={0.8}
                   >
-                    <Text style={styles.bossLocationTabEmoji}>🏠</Text>
+                    <Ionicons
+                      name="home-outline"
+                      size={16}
+                      color={bossCombatEnv === 'home' ? Colors.brand.primary : Colors.text.muted}
+                    />
                     <View style={{ flex: 1 }}>
                       <Text style={[styles.bossLocationTabText, bossCombatEnv === 'home' && styles.bossLocationTabTextActive]}>
                         En Casa (Sin Equipo)
@@ -1683,7 +1650,11 @@ export default function WorkoutsScreen() {
                     }}
                     activeOpacity={0.8}
                   >
-                    <Text style={styles.bossLocationTabEmoji}>🏟️</Text>
+                    <Ionicons
+                      name="barbell-outline"
+                      size={16}
+                      color={bossCombatEnv === 'gym' ? Colors.brand.primary : Colors.text.muted}
+                    />
                     <View style={{ flex: 1 }}>
                       <Text style={[styles.bossLocationTabText, bossCombatEnv === 'gym' && styles.bossLocationTabTextActive]}>
                         Modo Gimnasio
@@ -1711,8 +1682,8 @@ export default function WorkoutsScreen() {
                 <View style={{ gap: 8 }}>
                   <View style={styles.bossDefeatedButton}>
                     <Ionicons name="trophy" size={18} color="#FFD700" />
-                    <Text style={[styles.bossDefeatedButtonText, { color: '#FFD700' }]}>
-                      ¡TODOS LOS MONARCAS DERROTADOS!
+                    <Text style={[styles.bossDefeatedButtonText, { color: Colors.brand.gold }]}>
+                      Todos los monarcas derrotados
                     </Text>
                   </View>
                   <TouchableOpacity
@@ -1720,11 +1691,11 @@ export default function WorkoutsScreen() {
                     onPress={() => {
                       Alert.alert(
                         'Reiniciar Escalera de Monarcas',
-                        '¿Deseas reiniciar la progresión para volver a desafiar a Igris y toda la escalera en Modo Prestigio?',
+                        '¿Deseas reiniciar la progresión para volver a desafiar a Igris y toda la escalera en modo prestigio?',
                         [
                           { text: 'Cancelar', style: 'cancel' },
                           {
-                            text: 'Reiniciar Escalera',
+                            text: 'Reiniciar escalera',
                             style: 'destructive',
                             onPress: () => {
                               if (user?.uid) resetBossProgress(user.uid);
@@ -1735,14 +1706,14 @@ export default function WorkoutsScreen() {
                     }}
                     activeOpacity={0.85}
                   >
-                    <Ionicons name="refresh" size={18} color={Colors.text.inverse} />
-                    <Text style={styles.bossBattleBtnText}>REINICIAR ESCALERA (MODO PRESTIGIO)</Text>
+                    <Ionicons name="refresh" size={16} color={Colors.text.inverse} />
+                    <Text style={styles.bossBattleBtnText}>Reiniciar escalera (Prestigio)</Text>
                   </TouchableOpacity>
                 </View>
               ) : isBossDefeatedThisWeek ? (
                 <View style={styles.bossDefeatedButton}>
-                  <Ionicons name="checkmark-circle" size={18} color="#10B981" />
-                  <Text style={styles.bossDefeatedButtonText}>MONARCA DERROTADO • ACCESO AL SIGUIENTE NIVEL</Text>
+                  <Ionicons name="checkmark-circle" size={16} color={Colors.brand.success} />
+                  <Text style={styles.bossDefeatedButtonText}>Monarca derrotado • Siguiente escalón desbloqueado</Text>
                 </View>
               ) : bossCountdown.isAvailable ? (
                 <TouchableOpacity
@@ -1766,13 +1737,13 @@ export default function WorkoutsScreen() {
                   onPress={handleStartBossRaid}
                   activeOpacity={0.8}
                 >
-                  <Ionicons name="lock-closed" size={16} color="#98A2B3" />
+                  <Ionicons name="lock-closed" size={16} color={Colors.text.secondary} />
                   <Text style={styles.bossLockedBtnText}>
-                    DESBLOQUEO EN {bossCountdown.formatted}
+                    Desbloqueo en {bossCountdown.formatted}
                   </Text>
                 </TouchableOpacity>
               )}
-            </Animated.View>
+            </View>
           </View>
         )}
 
@@ -1783,9 +1754,9 @@ export default function WorkoutsScreen() {
               <View style={styles.dungeonTitleRow}>
                 <View style={styles.dungeonTitleWrapper}>
                   <View style={styles.questsTitleIconBox}>
-                    <Ionicons name="flash" size={16} color={Colors.brand.primary} />
+                    <Ionicons name="flash-outline" size={16} color={Colors.brand.primary} />
                   </View>
-                  <Text style={styles.dungeonTitle}>Mazmorra Instantánea</Text>
+                  <Text style={styles.dungeonTitle}>Mazmorra instantánea</Text>
                 </View>
                 <TouchableOpacity
                   style={isUnlimited ? styles.dungeonManaBadgeUnlimited : styles.dungeonManaBadgeStandard}
@@ -1793,9 +1764,9 @@ export default function WorkoutsScreen() {
                   activeOpacity={0.8}
                 >
                   <Ionicons
-                    name={isUnlimited ? 'key' : 'flash'}
-                    size={11}
-                    color={isUnlimited ? '#F59E0B' : Colors.brand.primary}
+                    name={isUnlimited ? 'key-outline' : 'flash-outline'}
+                    size={12}
+                    color={isUnlimited ? Colors.brand.gold : Colors.brand.primary}
                   />
                   <Text
                     style={
@@ -1804,7 +1775,7 @@ export default function WorkoutsScreen() {
                         : styles.dungeonManaBadgeStandardText
                     }
                   >
-                    {isUnlimited ? 'ILIMITADO' : `${dailyManaRemaining}/5 MANÁ`}
+                    {isUnlimited ? 'Ilimitado' : `${dailyManaRemaining}/5 maná`}
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -1932,9 +1903,9 @@ export default function WorkoutsScreen() {
                   onPress={handleLaunchExpressWorkout}
                   activeOpacity={0.85}
                 >
-                  <Ionicons name="play" size={18} color={Colors.text.inverse} />
+                  <Ionicons name="play" size={16} color={Colors.text.inverse} />
                   <Text style={styles.startDungeonCircuitText}>
-                    ENTRENAR CIRCUITO DE MAZMORRA
+                    Entrenar circuito de mazmorra
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -1993,7 +1964,7 @@ export default function WorkoutsScreen() {
         onSelectPlan={(newPlan) => handleSelectPlan(newPlan)}
         onRepeatPlan={async () => {
           await resetCurrentPlanProgress();
-          Alert.alert('Ciclo Reiniciado 🔄', `Puedes volver a realizar los días de este plan.`);
+          Alert.alert('Ciclo reiniciado', 'Puedes volver a realizar los días de este plan.');
         }}
       />
 
@@ -2049,7 +2020,9 @@ export default function WorkoutsScreen() {
                   disabled={isRecalibrating}
                   activeOpacity={0.8}
                 >
-                  <Text style={styles.recalibrateOptionEmoji}>{opt.emoji}</Text>
+                  <View style={styles.recalibrateOptionIconBox}>
+                    <Ionicons name={opt.icon} size={18} color={Colors.brand.primary} />
+                  </View>
                   <View style={{ flex: 1, gap: 2 }}>
                     <Text style={styles.recalibrateOptionLabel}>{opt.label}</Text>
                     <Text style={styles.recalibrateOptionDesc}>{opt.desc}</Text>
@@ -2237,9 +2210,8 @@ const styles = StyleSheet.create({
   },
   bossShadowRewardTag: {
     color: '#C4B5FD',
-    fontSize: 9.5,
-    fontFamily: Fonts.bold,
-    letterSpacing: 0.5,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   bossShadowRewardTitle: {
     color: '#FFFFFF',
@@ -2313,10 +2285,9 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   cortexNextPlanLabel: {
-    color: '#10B981',
-    fontSize: 10,
-    fontFamily: Fonts.bold,
-    letterSpacing: 0.6,
+    color: Colors.accent.green,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   cortexNextPlanTitle: {
     color: '#FFFFFF',
@@ -2897,10 +2868,9 @@ const styles = StyleSheet.create({
     borderRadius: Radius.full,
   },
   dungeonManaBadgeUnlimitedText: {
-    color: '#F59E0B',
-    fontSize: 9.5,
-    fontFamily: Fonts.bold,
-    letterSpacing: 0.5,
+    color: Colors.accent.gold,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   dungeonManaBadgeStandard: {
     flexDirection: 'row',
@@ -2915,9 +2885,8 @@ const styles = StyleSheet.create({
   },
   dungeonManaBadgeStandardText: {
     color: Colors.brand.primary,
-    fontSize: 9.5,
-    fontFamily: Fonts.bold,
-    letterSpacing: 0.5,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   dungeonTitle: {
     color: '#FFFFFF',
@@ -3120,9 +3089,8 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   bossTeaserTag: {
-    fontSize: 11,
-    fontFamily: Fonts.bold,
-    letterSpacing: 0.6,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   bossXpMiniBadge: {
     flexDirection: 'row',
@@ -3167,9 +3135,8 @@ const styles = StyleSheet.create({
     borderRadius: Radius.full,
   },
   bossTagText: {
-    fontSize: 10,
-    fontFamily: Fonts.bold,
-    letterSpacing: 0.5,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   bossRewardBadge: {
     flexDirection: 'row',
@@ -3224,9 +3191,8 @@ const styles = StyleSheet.create({
   },
   bossHpLabel: {
     color: Colors.text.secondary,
-    fontSize: 9.5,
-    fontFamily: Fonts.bold,
-    letterSpacing: 0.8,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   bossHpValue: {
     fontSize: 11,
@@ -3275,9 +3241,8 @@ const styles = StyleSheet.create({
   },
   bossBattleBtnText: {
     color: Colors.text.inverse,
-    fontSize: 13,
-    fontFamily: Fonts.bold,
-    letterSpacing: 0.4,
+    fontSize: 14,
+    fontFamily: Fonts.semibold,
   },
   bossCountdownBox: {
     backgroundColor: Colors.bg.card,
@@ -3295,15 +3260,14 @@ const styles = StyleSheet.create({
   },
   bossCountdownLabel: {
     color: Colors.text.secondary,
-    fontSize: 10,
-    fontFamily: Fonts.bold,
-    letterSpacing: 0.8,
+    fontSize: 12,
+    fontFamily: Fonts.medium,
   },
   bossCountdownClock: {
     fontSize: 22,
-    fontFamily: Fonts.extrabold,
-    letterSpacing: 1.2,
-    marginVertical: 2,
+    fontFamily: Fonts.semibold,
+    fontVariant: ['tabular-nums'],
+    marginVertical: 4,
   },
   bossCountdownSub: {
     color: Colors.text.muted,
@@ -3360,9 +3324,8 @@ const styles = StyleSheet.create({
   },
   bossLocationHeaderTitle: {
     color: Colors.brand.primary,
-    fontSize: 10,
-    fontFamily: Fonts.bold,
-    letterSpacing: 0.6,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   bossLocationSwitcherRow: {
     flexDirection: 'row',
@@ -3495,9 +3458,8 @@ const styles = StyleSheet.create({
     gap: 5,
   },
   smartwatchWorkoutBadgeText: {
-    fontSize: 9.5,
-    fontFamily: Fonts.bold,
-    letterSpacing: 0.6,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   smartwatchWorkoutMetricsTag: {
     color: Colors.text.secondary,
@@ -3550,9 +3512,8 @@ const styles = StyleSheet.create({
   },
   cortexSystemTag: {
     color: Colors.brand.primary,
-    fontSize: 10.5,
-    fontFamily: Fonts.bold,
-    letterSpacing: 0.6,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   cortexRecalibratePill: {
     flexDirection: 'row',
@@ -3610,9 +3571,8 @@ const styles = StyleSheet.create({
   },
   cortexSpeechSender: {
     color: Colors.brand.primary,
-    fontSize: 10,
-    fontFamily: Fonts.bold,
-    letterSpacing: 0.5,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   cortexOverriddenBadge: {
     backgroundColor: 'rgba(139, 92, 246, 0.18)',
@@ -3649,9 +3609,8 @@ const styles = StyleSheet.create({
   },
   prescriptionStepLabel: {
     color: Colors.text.muted,
-    fontSize: 8.5,
-    fontFamily: Fonts.bold,
-    letterSpacing: 0.5,
+    fontSize: 12,
+    fontFamily: Fonts.medium,
   },
   prescriptionStepVal: {
     color: Colors.brand.primary,
@@ -3761,16 +3720,23 @@ const styles = StyleSheet.create({
     borderColor: Colors.border,
     marginBottom: 8,
   },
-  recalibrateOptionEmoji: {
-    fontSize: 22,
+  recalibrateOptionIconBox: {
+    width: 36,
+    height: 36,
+    borderRadius: Radius.sm,
+    backgroundColor: Colors.bg.card,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: Colors.border,
   },
   recalibrateOptionLabel: {
-    color: '#FFFFFF',
-    fontSize: 13,
-    fontFamily: Fonts.bold,
+    color: Colors.text.primary,
+    fontSize: 14,
+    fontFamily: Fonts.medium,
   },
   recalibrateOptionDesc: {
     color: Colors.text.muted,
-    fontSize: 11,
+    fontSize: 12,
   },
 });

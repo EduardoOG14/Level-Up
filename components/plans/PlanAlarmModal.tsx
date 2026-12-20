@@ -10,6 +10,7 @@ import {
   Alert,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 import { Colors, Fonts, Spacing, Radius } from '../../constants/theme';
 import { usePlanStore } from '../../stores/planStore';
 import { sendTestNotification, CORTEXNotifications } from '../../services/notifications';
@@ -84,10 +85,10 @@ export function PlanAlarmModal({ visible, onClose }: PlanAlarmModalProps) {
         return;
       }
       await sendTestNotification(
-        '⚔️ ALERTA ACÚSTICA CORTEX',
+        'Alerta acústica CORTEX',
         `Prueba de sonido completada. Tu alarma de las ${formatTime(hour, minute)} sonará puntualmente con este canal prioritario.`
       );
-      Alert.alert('¡Alerta de Prueba Enviada!', 'El canal de audio y vibración ha sido disparado. Revisa la barra superior de tu dispositivo.');
+      Alert.alert('Alerta de prueba enviada', 'El canal de audio y vibración ha sido disparado. Revisa la barra superior de tu dispositivo.');
     } catch {
       Alert.alert('Permiso Requerido', 'Asegúrate de permitir las notificaciones y alarmas exactas en los ajustes de tu teléfono.');
     } finally {
@@ -163,7 +164,7 @@ export function PlanAlarmModal({ visible, onClose }: PlanAlarmModalProps) {
           {/* Header */}
           <View style={styles.header}>
             <View>
-              <Text style={styles.title}>⏰ Alarmas & Telemetría</Text>
+              <Text style={styles.title}>Alarmas y recordatorios</Text>
               <Text style={styles.subtitle}>Plan activo: {activePlan?.title}</Text>
             </View>
             <TouchableOpacity
@@ -171,7 +172,7 @@ export function PlanAlarmModal({ visible, onClose }: PlanAlarmModalProps) {
               style={styles.closeBtn}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             >
-              <Text style={styles.closeText}>✕</Text>
+              <Ionicons name="close" size={20} color={Colors.text.secondary} />
             </TouchableOpacity>
           </View>
 
@@ -268,7 +269,7 @@ export function PlanAlarmModal({ visible, onClose }: PlanAlarmModalProps) {
             {/* Hydration */}
             <View style={styles.toggleRow}>
               <View style={{ flex: 1 }}>
-                <Text style={styles.itemTitle}>💧 Poción de Vitalidad (Agua)</Text>
+                <Text style={styles.itemTitle}>Recordatorio de hidratación</Text>
                 <Text style={styles.sectionDesc}>3 recordatorios diarios (10:00, 14:00, 17:00)</Text>
               </View>
               <Switch
@@ -282,7 +283,7 @@ export function PlanAlarmModal({ visible, onClose }: PlanAlarmModalProps) {
             {/* Quests */}
             <View style={styles.toggleRow}>
               <View style={{ flex: 1 }}>
-                <Text style={styles.itemTitle}>🎯 Misiones Incompletas (8:00 PM)</Text>
+                <Text style={styles.itemTitle}>Misiones incompletas (8:00 PM)</Text>
                 <Text style={styles.sectionDesc}>Alerta preventiva nocturna para no perder tu racha</Text>
               </View>
               <Switch
@@ -300,7 +301,7 @@ export function PlanAlarmModal({ visible, onClose }: PlanAlarmModalProps) {
               disabled={testing}
             >
               <Text style={styles.testBtnText}>
-                {testing ? 'Transmitiendo...' : '🔔 Probar Notificación Ahora (2 seg)'}
+                {testing ? 'Transmitiendo...' : 'Probar notificación ahora (2 seg)'}
               </Text>
             </TouchableOpacity>
           </ScrollView>
@@ -311,7 +312,7 @@ export function PlanAlarmModal({ visible, onClose }: PlanAlarmModalProps) {
               <Text style={styles.cancelText}>Cancelar</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.saveBtn} onPress={handleSave}>
-              <Text style={styles.saveText}>Guardar Alarma ⚡</Text>
+              <Text style={styles.saveText}>Guardar alarma</Text>
             </TouchableOpacity>
           </View>
         </View>

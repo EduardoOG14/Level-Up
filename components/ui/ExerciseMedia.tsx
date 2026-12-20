@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, ActivityIndicator, Text } from 'react-native';
 import { Image as ExpoImage } from 'expo-image';
+import { Ionicons } from '@expo/vector-icons';
 import { Colors, Fonts } from '../../constants/theme';
 
 interface ExerciseMediaProps {
@@ -59,8 +60,8 @@ export function ExerciseMedia({
   if (!currentUri || hasError) {
     return (
       <View style={[styles.placeholderBox, style]}>
-        <Text style={styles.placeholderEmoji}>⚡</Text>
-        <Text style={styles.placeholderText}>CORTEX Media</Text>
+        <Ionicons name="fitness-outline" size={26} color={Colors.text.muted} />
+        <Text style={styles.placeholderText}>Sin vista previa</Text>
       </View>
     );
   }
@@ -114,8 +115,8 @@ const styles = StyleSheet.create({
   },
   placeholderText: {
     color: Colors.text.muted,
-    fontSize: 11,
-    fontFamily: Fonts.bold,
-    letterSpacing: 1,
+    fontSize: 12,
+    fontFamily: Fonts.medium,
+    marginTop: 4,
   },
 });

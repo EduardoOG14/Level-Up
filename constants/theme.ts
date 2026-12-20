@@ -1,49 +1,56 @@
 export const Colors = {
-  // Background (El Sistema: Carbón Profundo + Azul Medianoche)
+  // Background (Ink Ramp: pizarra profunda de telemetría nocturna)
   bg: {
-    primary: '#07090F',
-    secondary: '#0B0F1A',
-    card: '#0E131F',
-    elevated: '#161D2E',
-    deepCard: '#0B0F1A',
-    glass: 'rgba(14, 19, 31, 0.85)',
+    primary: '#07080D',
+    secondary: '#0B0D14',
+    card: '#11141C',
+    elevated: '#1A1E28',
+    deepCard: '#0B0D14',
+    glass: 'rgba(17, 20, 28, 0.92)',
   },
-  // Brand (Acentos Neón Funcionales Solo Leveling)
+  // Brand (Acento único cian de instrumento + estados semánticos contenidos)
   brand: {
-    primary: '#00E5FF',    // Cian Eléctrico: Acciones principales, Sistema, EXP
-    secondary: '#8B5CF6',  // Violeta Índigo: Logros, Jefes, Sombras, Rangos altos
-    accent: '#00E5FF',     // CTA principal y progreso activo
-    danger: '#EF4444',     // Rojo Carmesí: Penalizaciones, Racha en peligro, Red Gate
-    success: '#10B981',    // Esmeralda: Completado, Descanso protegido, Rodillas Seguras
-    gold: '#F59E0B',       // Dorado: Level-Up, Recompensas, Cofre, Rango S+
-    info: '#38BDF8',       // Telemetría / Datos biométricos
+    primary: '#00E5FF',
+    secondary: '#8B5CF6',
+    accent: '#00E5FF',
+    danger: '#E5484D',
+    success: '#4CC38A',
+    gold: '#E0B14C',
+    info: '#38BDF8',
+  },
+  // Semantic accent aliases (Ink muted states)
+  accent: {
+    cyan: '#00E5FF',
+    green: '#4CC38A',
+    gold: '#E0B14C',
+    red: '#E5484D',
   },
   // Rank colors (Progresión E -> SSS)
   ranks: {
-    E: '#94A3B8',   // Acero
-    D: '#A8A29E',   // Bronce
-    C: '#CBD5E1',   // Plata
-    B: '#00E5FF',   // Cian Sistema
-    A: '#8B5CF6',   // Violeta Monarca
-    S: '#F59E0B',   // Dorado Legendario
-    SS: '#EF4444',  // Carmesí Mítico
-    SSS: '#FBBF24', // Llama Dorada Suprema
+    E: '#858EA3',
+    D: '#A8A29E',
+    C: '#CBD5E1',
+    B: '#00E5FF',
+    A: '#8B5CF6',
+    S: '#E0B14C',
+    SS: '#E5484D',
+    SSS: '#FBBF24',
   },
-  // Text (Jerarquía WCAG AA legible sobre #07090F / #0E131F)
+  // Text (3 roles del ramp Ink con contraste >= 4.5:1)
   text: {
-    primary: '#F8FAFC',
-    secondary: '#CBD5E1',
-    muted: '#94A3B8',
-    light: '#F1F5F9',
-    inverse: '#040711',    // Alto contraste sobre botones #00E5FF / #F59E0B
+    primary: '#EEF0F5',
+    secondary: '#A3A9B8',
+    muted: '#858EA3',
+    light: '#EEF0F5',
+    inverse: '#07080D',
   },
-  // UI (Bordes finos luminosos controlados)
-  border: 'rgba(148, 163, 184, 0.16)',
-  borderSubtle: 'rgba(148, 163, 184, 0.10)',
-  borderAccent: 'rgba(0, 229, 255, 0.35)',
-  borderViolet: 'rgba(139, 92, 246, 0.38)',
-  lineIcon: '#2A344A',
-  overlay: 'rgba(4, 7, 15, 0.86)',
+  // UI (Hairlines al 8-12% sobre tinta, sin bordes neón)
+  border: 'rgba(238, 240, 245, 0.10)',
+  borderSubtle: 'rgba(238, 240, 245, 0.06)',
+  borderAccent: 'rgba(0, 229, 255, 0.28)',
+  borderViolet: 'rgba(139, 92, 246, 0.28)',
+  lineIcon: '#232836',
+  overlay: 'rgba(7, 8, 13, 0.88)',
 };
 
 export const Fonts = {
@@ -51,17 +58,17 @@ export const Fonts = {
   regular: 'Inter_400Regular',
   medium: 'Inter_500Medium',
   semibold: 'Inter_600SemiBold',
-  bold: 'Inter_700Bold',
-  extrabold: 'Inter_800ExtraBold',
+  bold: 'Inter_600SemiBold',
+  extrabold: 'Inter_600SemiBold',
   sizes: {
-    xs: 11,
+    xs: 12,
     sm: 13,
     base: 15,
     lg: 17,
     xl: 20,
     '2xl': 24,
-    '3xl': 30,
-    '4xl': 36,
+    '3xl': 28,
+    '4xl': 34,
   },
 };
 
@@ -77,10 +84,10 @@ export const Spacing = {
 };
 
 export const Radius = {
-  sm: 10,
-  md: 16,
-  lg: 22,
-  xl: 28,
+  sm: 8,
+  md: 12,
+  lg: 16,
+  xl: 20,
   pill: 9999,
   full: 9999,
 };

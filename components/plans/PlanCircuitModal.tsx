@@ -133,8 +133,8 @@ function PlanCircuitContent({
     ? customCircuit.title
     : `Día ${dayNumber}: ${daySchedule?.title || ''}`;
   const badgeTitle = isCustom
-    ? `${customCircuit.emoji || '⚡'} MAZMORRA IA CORTEX`
-    : `${plan?.emoji || '⚔️'} ${plan?.title.toUpperCase() || ''}`;
+    ? 'Mazmorra IA CORTEX'
+    : `${plan?.title || ''}`;
   const planName = isCustom ? 'Mazmorra IA' : plan?.title || 'Plan Táctico';
   const duration = isCustom ? customCircuit.duration : daySchedule?.duration || 25;
   const xpReward = isCustom ? customCircuit.xpReward : daySchedule?.xpReward || 150;
@@ -272,46 +272,6 @@ function PlanCircuitContent({
     };
   }, []);
 
-  // Animación del escáner láser holográfico
-  useEffect(() => {
-    const scanner = Animated.loop(
-      Animated.sequence([
-        Animated.timing(scanAnim, {
-          toValue: 1,
-          duration: 3500,
-          easing: Easing.inOut(Easing.ease),
-          useNativeDriver: true,
-        }),
-        Animated.timing(scanAnim, {
-          toValue: 0,
-          duration: 3500,
-          easing: Easing.inOut(Easing.ease),
-          useNativeDriver: true,
-        }),
-      ])
-    );
-    const pulse = Animated.loop(
-      Animated.sequence([
-        Animated.timing(pulseAnim, {
-          toValue: 1,
-          duration: 1500,
-          useNativeDriver: true,
-        }),
-        Animated.timing(pulseAnim, {
-          toValue: 0.35,
-          duration: 1500,
-          useNativeDriver: true,
-        }),
-      ])
-    );
-    scanner.start();
-    pulse.start();
-    return () => {
-      scanner.stop();
-      pulse.stop();
-    };
-  }, []);
-
   // Iniciar el ejercicio directo al 3-2-1 rápido (briefing opcional bajo demanda)
   const startExercise = (index: number, withBriefing = false) => {
     circuitTourActiveRef.current = false;
@@ -354,7 +314,7 @@ function PlanCircuitContent({
       if (stepIdx >= steps.length) {
         setActiveBriefingStep(null);
         circuitTourActiveRef.current = false;
-        speakRobot('¡Técnica explicada! Prepárate para iniciar.', () => {
+        speakRobot('Técnica explicada. Prepárate para iniciar.', () => {
           startPreExerciseCountdown();
         });
         return;
@@ -457,7 +417,7 @@ function PlanCircuitContent({
     Haptics.triumph();
     SoundEffects.playChime();
     if (isVoiceEnabled) {
-      speakRobot('¡Iniciamos el ritmo! Sigue la cadencia.');
+      speakRobot('Iniciamos el ritmo. Sigue la cadencia.');
     }
   };
 
@@ -495,9 +455,9 @@ function PlanCircuitContent({
     } else if (rep === Math.floor(target / 2)) {
       speakRobot(`${rep}. Mitad del objetivo.`);
     } else if (rep === target - 2) {
-      speakRobot(`${rep}. ¡Dos más!`);
+      speakRobot(`${rep}. Dos más.`);
     } else if (rep === target - 1) {
-      speakRobot('¡Última repetición!');
+      speakRobot('Última repetición.');
     } else {
       speakRobot(`${rep}`);
     }
@@ -590,7 +550,7 @@ function PlanCircuitContent({
       SoundEffects.playLevelUp();
       setView('celebration');
       speakRobot(
-        `¡Circuito Conquistado! Has superado los ${circuit.length} ejercicios con éxito absoluto. Sumas ${xpReward} puntos de experiencia.`
+        `Circuito completado. Has superado los ${circuit.length} ejercicios con éxito. Sumas ${xpReward} puntos de experiencia.`
       );
     } else {
       Haptics.success();
@@ -600,7 +560,7 @@ function PlanCircuitContent({
       restEndTimestampRef.current = Date.now() + adaptedRest * 1000;
       setRestSecondsLeft(adaptedRest);
       setView('rest');
-      speakRobot(`¡Ejercicio completado! Tómate ${adaptedRest} segundos de descanso antes del siguiente.`);
+      speakRobot(`Ejercicio completado. Tómate ${adaptedRest} segundos de descanso antes del siguiente.`);
     }
   };
 
@@ -744,30 +704,30 @@ function PlanCircuitContent({
             <View style={styles.calibTagCyan}>
               <Text style={styles.calibTagCyanText}>
                 {user?.fitnessLevel === 'beginner'
-                  ? '🔰 PRINCIPIANTE (ASISTIDO)'
+                  ? 'Principiante'
                   : user?.fitnessLevel === 'advanced'
-                  ? '👑 AVANZADO'
-                  : '⚡ INTERMEDIO'}
+                  ? 'Avanzado'
+                  : 'Intermedio'}
               </Text>
             </View>
             <View style={styles.calibTagPurple}>
               <Text style={styles.calibTagPurpleText}>
                 {user?.equipment?.includes('gym')
-                  ? '🏟️ GIMNASIO COMPLETO'
+                  ? 'Gimnasio completo'
                   : user?.equipment?.includes('dumbbells') || user?.equipment?.includes('barbell')
-                  ? '🏋️ MANCUERNAS / BARRA'
-                  : '🏠 PESO CORPORAL'}
+                  ? 'Mancuernas / Barra'
+                  : 'Peso corporal'}
               </Text>
             </View>
             <View style={styles.calibTagGreen}>
               <Text style={styles.calibTagGreenText}>
-                NIVEL {user?.level || 1} • {activeExercise?.sets || 3} SERIES
+                Nivel {user?.level || 1} • {activeExercise?.sets || 3} series
               </Text>
             </View>
             {isJointProtectionActive && (
-              <View style={[styles.calibTagCyan, { borderColor: '#10B981', backgroundColor: 'rgba(16, 185, 129, 0.15)' }]}>
-                <Text style={[styles.calibTagCyanText, { color: '#10B981' }]}>
-                  🛡️ BAJO IMPACTO
+              <View style={[styles.calibTagCyan, { borderColor: Colors.accent.green, backgroundColor: 'rgba(16, 185, 129, 0.14)' }]}>
+                <Text style={[styles.calibTagCyanText, { color: Colors.accent.green }]}>
+                  Bajo impacto
                 </Text>
               </View>
             )}
@@ -778,7 +738,7 @@ function PlanCircuitContent({
             <View style={styles.jointAlertCard}>
               <Ionicons name="shield-checkmark" size={16} color={Colors.brand.primary} />
               <View style={{ flex: 1 }}>
-                <Text style={styles.jointAlertTitle}>🛡️ Protocolo Articular Activo</Text>
+                <Text style={styles.jointAlertTitle}>Protocolo articular activo</Text>
                 <Text style={styles.jointAlertSub}>
                   Ejercicios adaptados a bajo impacto. Cero estrés patelar en rodillas y meniscos.
                 </Text>
@@ -787,7 +747,7 @@ function PlanCircuitContent({
           )}
 
           {/* Lista de Ejercicios del Circuito */}
-          <Text style={styles.sectionHeader}>ESTACIONES DEL CIRCUITO</Text>
+          <Text style={styles.sectionHeader}>Estaciones del circuito</Text>
 
           <ScrollView style={styles.circuitList} showsVerticalScrollIndicator={false}>
             {circuit.map((ex, idx) => {
@@ -852,7 +812,7 @@ function PlanCircuitContent({
                       <Text style={styles.circuitExReps}>{ex.repsLabel} • Descanso: {ex.restTimeSeconds || 20}s</Text>
                       {(ex as any).adaptedForJointSafety && (
                         <View style={styles.kneePill}>
-                          <Text style={styles.kneePillText}>🛡️ Seguro</Text>
+                          <Text style={styles.kneePillText}>Seguro</Text>
                         </View>
                       )}
                     </View>
@@ -864,7 +824,7 @@ function PlanCircuitContent({
                   {/* Estado / Acción */}
                   <View style={styles.circuitExAction}>
                     {isDone ? (
-                      <Text style={styles.doneText}>✓ Listo</Text>
+                      <Text style={styles.doneText}>Listo</Text>
                     ) : (
                       <Ionicons
                         name={isNext ? 'play-circle' : 'chevron-forward'}
@@ -1097,31 +1057,14 @@ function PlanCircuitContent({
                   resizeMode="contain"
                 />
 
-                {/* Escáner Láser Animado */}
-                <Animated.View
-                  style={[
-                    styles.laserScannerLine,
-                    {
-                      transform: [
-                        {
-                          translateY: scanAnim.interpolate({
-                            inputRange: [0, 1],
-                            outputRange: [0, robotImageHeight],
-                          }),
-                        },
-                      ],
-                    },
-                  ]}
-                />
-
                 {/* HUD Superior */}
                 <View style={styles.hologramHeaderOverlay}>
                   <View style={styles.hologramLivePill}>
-                    <Animated.View style={[styles.hologramLiveDot, { opacity: pulseAnim }]} />
-                    <Text style={styles.hologramLiveText}>ANDROIDE BIOMECÁNICO</Text>
+                    <View style={styles.hologramLiveDot} />
+                    <Text style={styles.hologramLiveText}>Guía técnica</Text>
                   </View>
                   <Text style={styles.hologramAngleText}>
-                    CADENCIA: {guide.cadence.down}-{guide.cadence.hold}-{guide.cadence.up}s
+                    Cadencia: {guide.cadence.down}-{guide.cadence.hold}-{guide.cadence.up}s
                   </Text>
                 </View>
 
@@ -1141,11 +1084,11 @@ function PlanCircuitContent({
                 <View style={styles.countdownContainer}>
                   <View style={styles.countdownHeaderRow}>
                     <View style={styles.countdownSystemBadge}>
-                      <Animated.View style={[styles.statusDot, { opacity: pulseAnim }]} />
-                      <Text style={styles.countdownSystemText}>PREPARACIÓN</Text>
+                      <View style={styles.statusDot} />
+                      <Text style={styles.countdownSystemText}>Preparación</Text>
                     </View>
                     <Text style={styles.countdownCadenceHint}>
-                      META: {activeExercise.targetCount} REPS
+                      Meta: {activeExercise.targetCount} reps
                     </Text>
                   </View>
 
@@ -1179,10 +1122,10 @@ function PlanCircuitContent({
 
                   <Text style={styles.countdownPostureAdvice}>
                     {preCountdown === 3
-                      ? 'COLÓCATE EN POSICIÓN'
+                      ? 'Colócate en posición'
                       : preCountdown === 2
-                      ? 'AJUSTA TU POSTURA'
-                      : '¡LISTO! INICIAMOS'}
+                      ? 'Ajusta tu postura'
+                      : 'Listo, iniciamos'}
                   </Text>
                 </View>
               ) : (
@@ -1436,7 +1379,7 @@ function PlanCircuitContent({
             <Ionicons name="trophy" size={56} color="#F59E0B" />
           </View>
 
-          <Text style={styles.victoryTitle}>¡CIRCUITO CONQUISTADO!</Text>
+          <Text style={styles.victoryTitle}>Circuito completado</Text>
           <Text style={styles.victorySubtitle}>
             Completaste todas las estaciones en {planName}
           </Text>
@@ -1569,9 +1512,8 @@ const styles = StyleSheet.create({
   },
   planBadge: {
     color: Colors.brand.accent,
-    fontSize: 10,
-    fontWeight: 'bold',
-    letterSpacing: 0.8,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   dayTitle: {
     color: Colors.text.primary,
@@ -1644,9 +1586,8 @@ const styles = StyleSheet.create({
   },
   calibTagCyanText: {
     color: Colors.brand.primary,
-    fontSize: 10,
-    fontWeight: '700',
-    letterSpacing: 0.4,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   calibTagPurple: {
     backgroundColor: 'rgba(139, 92, 246, 0.1)',
@@ -1658,9 +1599,8 @@ const styles = StyleSheet.create({
   },
   calibTagPurpleText: {
     color: '#A78BFA',
-    fontSize: 10,
-    fontWeight: '700',
-    letterSpacing: 0.5,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   calibTagGreen: {
     backgroundColor: 'rgba(16, 185, 129, 0.1)',
@@ -1671,15 +1611,14 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(16, 185, 129, 0.3)',
   },
   calibTagGreenText: {
-    color: '#10B981',
-    fontSize: 10,
-    fontWeight: '700',
-    letterSpacing: 0.5,
+    color: Colors.accent.green,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   jointAlertCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 12,
     backgroundColor: Colors.bg.card,
     padding: Spacing.sm,
     borderRadius: Radius.lg,
@@ -1689,9 +1628,8 @@ const styles = StyleSheet.create({
   },
   jointAlertTitle: {
     color: Colors.brand.primary,
-    fontSize: 11,
-    fontWeight: 'bold',
-    letterSpacing: 0.3,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   jointAlertSub: {
     color: Colors.text.secondary,
@@ -1714,9 +1652,8 @@ const styles = StyleSheet.create({
 
   sectionHeader: {
     color: Colors.text.secondary,
-    fontSize: 11,
-    fontWeight: 'bold',
-    letterSpacing: 1,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
     marginBottom: Spacing.xs,
   },
   circuitList: {
@@ -1808,17 +1745,11 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.brand.primary,
     borderRadius: Radius.full,
     paddingVertical: Spacing.md,
-    shadowColor: Colors.brand.primary,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 4,
   },
   mainStartBtnText: {
     color: Colors.text.inverse,
     fontSize: Fonts.sizes.sm,
-    fontWeight: 'bold',
-    letterSpacing: 0.5,
+    fontFamily: Fonts.semibold,
   },
 
   // Workout Screen
@@ -1837,9 +1768,9 @@ const styles = StyleSheet.create({
   },
   stationCounterText: {
     color: Colors.brand.accent,
-    fontSize: 11,
-    fontFamily: Fonts.bold,
-    letterSpacing: 0.8,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
+    fontVariant: ['tabular-nums'],
   },
   workoutExTitle: {
     color: Colors.text.primary,
@@ -1922,10 +1853,6 @@ const styles = StyleSheet.create({
     top: 0,
     height: 2,
     backgroundColor: Colors.brand.primary,
-    shadowColor: Colors.brand.primary,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.9,
-    shadowRadius: 8,
   },
   hologramHeaderOverlay: {
     position: 'absolute',
@@ -2128,21 +2055,20 @@ const styles = StyleSheet.create({
   },
   countdownSystemText: {
     color: Colors.brand.primary,
-    fontSize: 10,
-    fontWeight: 'bold',
-    letterSpacing: 1,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   statusDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
     backgroundColor: Colors.brand.primary,
   },
   countdownCadenceHint: {
     color: Colors.text.muted,
-    fontSize: 11,
-    fontWeight: 'bold',
-    letterSpacing: 0.5,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
+    fontVariant: ['tabular-nums'],
   },
   countdownCircleWrapper: {
     marginVertical: Spacing.md,
@@ -2152,43 +2078,36 @@ const styles = StyleSheet.create({
   countdownOuterRing: {
     width: 108,
     height: 108,
-    borderRadius: 54,
-    borderWidth: 3,
+    borderRadius: 56,
+    borderWidth: 2,
     borderColor: Colors.brand.primary,
-    backgroundColor: 'rgba(0, 229, 255, 0.1)',
+    backgroundColor: 'rgba(0, 229, 255, 0.08)',
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: Colors.brand.primary,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.5,
-    shadowRadius: 16,
   },
   countdownRingCyan: {
     borderColor: Colors.brand.primary,
-    shadowColor: Colors.brand.primary,
-    backgroundColor: 'rgba(0, 229, 255, 0.1)',
+    backgroundColor: 'rgba(0, 229, 255, 0.08)',
   },
   countdownRingViolet: {
     borderColor: Colors.brand.secondary,
-    shadowColor: Colors.brand.secondary,
-    backgroundColor: 'rgba(139, 92, 246, 0.12)',
+    backgroundColor: 'rgba(139, 92, 246, 0.1)',
   },
   countdownRingEmerald: {
-    borderColor: '#10B981',
-    shadowColor: '#10B981',
+    borderColor: Colors.accent.green,
     backgroundColor: 'rgba(16, 185, 129, 0.08)',
   },
   countdownBigNumber: {
     fontSize: 56,
-    fontFamily: Fonts.extrabold,
+    fontFamily: Fonts.semibold,
+    fontVariant: ['tabular-nums'],
     textAlign: 'center',
     includeFontPadding: false,
   },
   countdownPostureAdvice: {
     color: Colors.text.primary,
     fontSize: 15,
-    fontWeight: 'bold',
-    letterSpacing: 1,
+    fontFamily: Fonts.semibold,
     textAlign: 'center',
     marginTop: Spacing.xs,
   },
@@ -2205,14 +2124,13 @@ const styles = StyleSheet.create({
     gap: 6,
     backgroundColor: Colors.brand.primary,
     paddingHorizontal: Spacing.md,
-    paddingVertical: 10,
+    paddingVertical: 12,
     borderRadius: Radius.full,
   },
   countdownSkipBtnText: {
     color: Colors.text.inverse,
     fontSize: 12,
-    fontWeight: 'bold',
-    letterSpacing: 0.5,
+    fontFamily: Fonts.semibold,
   },
 
   // Cadence Coach
@@ -2282,9 +2200,8 @@ const styles = StyleSheet.create({
   },
   cadencePhaseLabel: {
     color: Colors.text.muted,
-    fontSize: 8,
-    fontWeight: 'bold',
-    letterSpacing: 0.5,
+    fontSize: 12,
+    fontFamily: Fonts.medium,
   },
   repsCounterCard: {
     flex: 1,
@@ -2399,8 +2316,7 @@ const styles = StyleSheet.create({
   finishExerciseText: {
     color: Colors.text.inverse,
     fontSize: Fonts.sizes.sm,
-    fontFamily: Fonts.bold,
-    letterSpacing: 0.4,
+    fontFamily: Fonts.semibold,
   },
 
   // Rest Screen
@@ -2485,22 +2401,17 @@ const styles = StyleSheet.create({
     borderColor: Colors.brand.primary,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: Colors.brand.primary,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.45,
-    shadowRadius: 16,
   },
   restSecondsNumber: {
     color: Colors.brand.accent,
     fontSize: 48,
-    fontWeight: 'bold',
+    fontFamily: Fonts.semibold,
     fontVariant: ['tabular-nums'],
   },
   restSecondsLabel: {
     color: Colors.text.muted,
-    fontSize: 10,
-    fontWeight: 'bold',
-    letterSpacing: 1,
+    fontSize: 12,
+    fontFamily: Fonts.medium,
   },
   nextExercisePreviewCard: {
     width: '100%',
@@ -2513,9 +2424,8 @@ const styles = StyleSheet.create({
   },
   nextExerciseBadge: {
     color: Colors.brand.accent,
-    fontSize: 9,
-    fontWeight: 'bold',
-    letterSpacing: 0.5,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   nextPreviewRow: {
     flexDirection: 'row',
@@ -2578,8 +2488,7 @@ const styles = StyleSheet.create({
   victoryTitle: {
     color: Colors.text.primary,
     fontSize: Fonts.sizes.xl,
-    fontWeight: 'bold',
-    letterSpacing: 1,
+    fontFamily: Fonts.semibold,
   },
   victorySubtitle: {
     color: Colors.text.muted,
@@ -2672,7 +2581,6 @@ const styles = StyleSheet.create({
   claimVictoryBtnText: {
     color: Colors.text.inverse,
     fontSize: Fonts.sizes.sm,
-    fontWeight: 'bold',
-    letterSpacing: 0.5,
+    fontFamily: Fonts.semibold,
   },
 });

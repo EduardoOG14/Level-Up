@@ -70,8 +70,8 @@ export function AchievementsModal({ visible, onClose }: AchievementsModalProps) 
             <View style={{ flex: 1 }}>
               <Text style={[styles.headerTitle, isTranscendenceUnlocked && styles.transcendenceTitle]}>
                 {isTranscendenceUnlocked
-                  ? '🏛️ PANTEÓN DEL MONARCA SUPREMO'
-                  : '🏆 Salón de Logros Tácticos'}
+                  ? 'Panteón del Monarca Supremo'
+                  : 'Salón de logros'}
               </Text>
               <Text style={styles.headerSubtitle}>
                 {isTranscendenceUnlocked
@@ -89,9 +89,9 @@ export function AchievementsModal({ visible, onClose }: AchievementsModalProps) 
             <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: 16 }}>
               <View style={styles.monarchCard}>
                 <View style={styles.monarchCrownGlow}>
-                  <Text style={styles.monarchCrown}>👑</Text>
+                  <Ionicons name="trophy-outline" size={28} color={Colors.accent.gold} />
                 </View>
-                <Text style={styles.monarchHeader}>¡HONOR AL MONARCA SUPREMO!</Text>
+                <Text style={styles.monarchHeader}>Honor al Monarca Supremo</Text>
                 <Text style={styles.monarchName}>{user?.name || 'Cazador'}</Text>
                 <Text style={styles.monarchTribute}>
                   Has conquistado cada uno de los 52 desafíos del Sistema CORTEX. Tu constancia
@@ -119,13 +119,13 @@ export function AchievementsModal({ visible, onClose }: AchievementsModalProps) 
 
               {ACHIEVEMENTS_LIST.map((ach) => (
                 <View key={ach.id} style={styles.monarchAchCard}>
-                  <Text style={styles.achEmoji}>{ach.emoji}</Text>
+                  <Ionicons name="ribbon-outline" size={20} color={Colors.accent.gold} />
                   <View style={{ flex: 1 }}>
                     <Text style={styles.monarchAchTitle}>{ach.title}</Text>
                     <Text style={styles.achDesc}>{ach.description}</Text>
                   </View>
                   <View style={styles.monarchBadge}>
-                    <Text style={styles.monarchBadgeText}>✓</Text>
+                    <Ionicons name="checkmark" size={14} color={Colors.accent.green} />
                   </View>
                 </View>
               ))}
@@ -183,7 +183,11 @@ export function AchievementsModal({ visible, onClose }: AchievementsModalProps) 
                       ]}
                     >
                       <View style={[styles.emojiBox, isUnlocked && styles.emojiBoxUnlocked]}>
-                        <Text style={styles.achEmoji}>{isUnlocked ? ach.emoji : '🔒'}</Text>
+                        <Ionicons
+                          name={isUnlocked ? 'ribbon-outline' : 'lock-closed-outline'}
+                          size={18}
+                          color={isUnlocked ? Colors.brand.primary : Colors.text.muted}
+                        />
                       </View>
 
                       <View style={{ flex: 1 }}>
@@ -200,7 +204,7 @@ export function AchievementsModal({ visible, onClose }: AchievementsModalProps) 
 
                       <View style={[styles.rewardBadge, isUnlocked && styles.rewardBadgeUnlocked]}>
                         <Text style={[styles.rewardText, isUnlocked && styles.rewardTextUnlocked]}>
-                          {isUnlocked ? '✓ Obtenido' : `+${ach.xpReward} XP`}
+                          {isUnlocked ? 'Obtenido' : `+${ach.xpReward} XP`}
                         </Text>
                       </View>
                     </View>
@@ -246,8 +250,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.bold,
   },
   transcendenceTitle: {
-    color: '#F59E0B',
-    letterSpacing: 0.5,
+    color: Colors.accent.gold,
   },
   headerSubtitle: {
     color: Colors.text.secondary,
@@ -393,16 +396,15 @@ const styles = StyleSheet.create({
     fontSize: 32,
   },
   monarchHeader: {
-    color: '#F59E0B',
+    color: Colors.accent.gold,
     fontSize: 16,
-    fontWeight: 'bold',
-    letterSpacing: 1,
+    fontFamily: Fonts.semibold,
     textAlign: 'center',
   },
   monarchName: {
-    color: '#FFFFFF',
+    color: Colors.text.primary,
     fontSize: 22,
-    fontWeight: 'bold',
+    fontFamily: Fonts.semibold,
   },
   monarchTribute: {
     color: '#CBD5E1',

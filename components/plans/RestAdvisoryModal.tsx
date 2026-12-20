@@ -28,7 +28,6 @@ export interface RestAdvisoryModalProps {
 export function RestAdvisoryModal({
   visible,
   planTitle = 'Entrenamiento Táctico',
-  planEmoji = '⚡',
   dayNumber = 1,
   sessionTitle = 'Circuito del Plan',
   onStartTomorrow,
@@ -36,7 +35,6 @@ export function RestAdvisoryModal({
   onClose,
 }: RestAdvisoryModalProps) {
   const scaleAnim = useRef(new Animated.Value(0.7)).current;
-  const pulseAnim = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
     if (visible) {
@@ -49,30 +47,11 @@ export function RestAdvisoryModal({
         useNativeDriver: true,
       }).start();
 
-      const pulseLoop = Animated.loop(
-        Animated.sequence([
-          Animated.timing(pulseAnim, {
-            toValue: 1.12,
-            duration: 1100,
-            easing: Easing.inOut(Easing.ease),
-            useNativeDriver: true,
-          }),
-          Animated.timing(pulseAnim, {
-            toValue: 1,
-            duration: 1100,
-            easing: Easing.inOut(Easing.ease),
-            useNativeDriver: true,
-          }),
-        ])
-      );
-      pulseLoop.start();
-
       CortexVoice.speak(
         'Directiva Biomédica CORTEX: Ya has completado una rutina el día de hoy. El descanso es fundamental para la recuperación articular y la síntesis muscular. Te recomendamos iniciar esta nueva sesión mañana, o puedes iniciar de igual manera si deseas sobrecarga voluntaria.'
       );
 
       return () => {
-        pulseLoop.stop();
         CortexVoice.stop();
       };
     }
@@ -103,29 +82,22 @@ export function RestAdvisoryModal({
         >
           {/* Header Badge */}
           <View style={styles.systemBadge}>
-            <Ionicons name="medical" size={13} color="#10B981" />
-            <Text style={styles.systemBadgeText}>DIRECTIVA BIOMÉDICA • CORTEX</Text>
+            <Ionicons name="medical" size={13} color={Colors.accent.green} />
+            <Text style={styles.systemBadgeText}>Directiva biomédica · CORTEX</Text>
           </View>
 
-          {/* Icono de Descanso y Pulso */}
-          <Animated.View
-            style={[
-              styles.iconWrapper,
-              {
-                transform: [{ scale: pulseAnim }],
-              },
-            ]}
-          >
+          {/* Icono de Descanso */}
+          <View style={styles.iconWrapper}>
             <View style={styles.iconCircle}>
-              <Ionicons name="bed-outline" size={44} color="#10B981" />
+              <Ionicons name="bed-outline" size={40} color={Colors.accent.green} />
             </View>
-          </Animated.View>
+          </View>
 
           {/* Título Principal */}
-          <Text style={styles.title}>¡EL DESCANSO ES FUNDAMENTAL!</Text>
+          <Text style={styles.title}>El descanso es fundamental</Text>
           <View style={styles.alertPill}>
-            <Ionicons name="checkmark-circle" size={14} color="#10B981" />
-            <Text style={styles.alertPillText}>RUTINA DE HOY YA COMPLETADA</Text>
+            <Ionicons name="checkmark-circle" size={14} color={Colors.accent.green} />
+            <Text style={styles.alertPillText}>Rutina de hoy ya completada</Text>
           </View>
 
           {/* Explicación Médica y de Rendimiento */}
@@ -138,11 +110,11 @@ export function RestAdvisoryModal({
           {/* Info del Plan / Sesión seleccionada */}
           <View style={styles.sessionBox}>
             <View style={styles.sessionHeaderRow}>
-              <Text style={styles.sessionBadgeTag}>PROGRAMA SELECCIONADO</Text>
+              <Text style={styles.sessionBadgeTag}>Programa seleccionado</Text>
               <Text style={styles.sessionDayTag}>Día {dayNumber}</Text>
             </View>
             <Text style={styles.sessionPlanTitle}>
-              {planEmoji} {planTitle}
+              {planTitle}
             </Text>
             <Text style={styles.sessionTitle} numberOfLines={1}>
               {sessionTitle}
@@ -205,14 +177,9 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.bg.deepCard,
     borderRadius: Radius.xl,
     padding: Spacing.lg,
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: Colors.border,
     alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.4,
-    shadowRadius: 20,
-    elevation: 12,
   },
   systemBadge: {
     flexDirection: 'row',
@@ -227,10 +194,9 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.sm,
   },
   systemBadgeText: {
-    color: '#10B981',
-    fontSize: 11,
-    fontFamily: Fonts.extrabold,
-    letterSpacing: 0.8,
+    color: Colors.accent.green,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   iconWrapper: {
     marginVertical: Spacing.xs,
@@ -246,12 +212,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   title: {
-    color: '#F8FAFC',
-    fontSize: 17,
-    fontFamily: Fonts.extrabold,
+    color: Colors.text.primary,
+    fontSize: 18,
+    fontFamily: Fonts.semibold,
     textAlign: 'center',
     marginTop: Spacing.xs,
-    letterSpacing: 0.6,
   },
   alertPill: {
     flexDirection: 'row',
@@ -265,10 +230,9 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.sm,
   },
   alertPillText: {
-    color: '#10B981',
-    fontSize: 11,
-    fontFamily: Fonts.extrabold,
-    letterSpacing: 0.6,
+    color: Colors.accent.green,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   clinicalBox: {
     backgroundColor: 'rgba(255, 255, 255, 0.035)',
@@ -301,14 +265,13 @@ const styles = StyleSheet.create({
   },
   sessionBadgeTag: {
     color: Colors.brand.primary,
-    fontSize: 11,
-    fontFamily: Fonts.extrabold,
-    letterSpacing: 0.6,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   sessionDayTag: {
-    color: '#F59E0B',
-    fontSize: 11,
-    fontFamily: Fonts.extrabold,
+    color: Colors.accent.gold,
+    fontSize: 12,
+    fontFamily: Fonts.semibold,
   },
   sessionPlanTitle: {
     color: '#F8FAFC',
@@ -345,8 +308,8 @@ const styles = StyleSheet.create({
   },
   startTomorrowBtnText: {
     color: Colors.text.inverse,
-    fontSize: 13,
-    fontFamily: Fonts.extrabold,
+    fontSize: 14,
+    fontFamily: Fonts.semibold,
   },
   startTomorrowBtnSub: {
     color: Colors.text.inverse,

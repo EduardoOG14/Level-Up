@@ -54,12 +54,14 @@ const styles = StyleSheet.create({
   levelText: {
     color: Colors.brand.accent,
     fontSize: Fonts.sizes.sm,
-    fontFamily: Fonts.bold,
+    fontFamily: Fonts.semibold,
+    fontVariant: ['tabular-nums'],
   },
   xpText: {
     color: Colors.text.secondary,
     fontSize: Fonts.sizes.xs,
     fontFamily: Fonts.regular,
+    fontVariant: ['tabular-nums'],
   },
   track: {
     height: 8,
