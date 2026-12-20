@@ -49,14 +49,18 @@
     {
       "title": "Refinamiento visual Unslop (Tactical Ink, íconos Ionicons, tipografía 400-600 y movimiento funcional)",
       "done": true
+    },
+    {
+      "title": "Publicación release v2.0.2 (versionCode 26) en GitHub Releases",
+      "done": true
     }
   ],
   "latest_highlights": [
     "Refinamiento completo de diseño Unslop (Tactical Ink) con tokens neutros, hairline borders y contraste limpio",
     "Sustitución de glows neón, gradiente en cards, loops decorativos y emojis de UI por Ionicons consistentes",
     "Normalización tipográfica (400-600, sentence case, tabular-nums) en todas las pantallas y modales",
-    "Gráfica de evolución de fuerza/volumen y calculadora rápida de discos/calentamiento verificadas con TS y bundle Android",
-    "Release v2.0.1 (versionCode 25) compilado en GitHub Actions"
+    "Gráfica de evolución de fuerza/volumen (1RM Epley) y calculadora rápida de discos/calentamiento",
+    "Release v2.0.2 (versionCode 26) enviada al pipeline de GitHub Actions"
   ],
   "agents_involved": [
     "Antigravity Agent",
@@ -66,6 +70,6 @@
   "deployment": {
     "server": "GitHub Releases",
     "port": 443,
-    "url": "https://github.com/EduardoOG14/Level-Up/releases/tag/v2.0.1"
+    "url": "https://github.com/EduardoOG14/Level-Up/releases/tag/v2.0.2"
   }
 }
