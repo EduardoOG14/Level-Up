@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { Stack, usePathname, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { Platform, BackHandler, ToastAndroid } from 'react-native';
+import { Platform, BackHandler, ToastAndroid, AppState, Keyboard } from 'react-native';
 import { NavigationBar } from 'expo-navigation-bar';
 import { SafeAreaProvider, initialWindowMetrics } from 'react-native-safe-area-context';
 import {
@@ -43,16 +43,47 @@ export default function RootLayout() {
     setupNotificationChannels();
   }, []);
 
-  // Integración Edge-to-Edge oscura respetando insets del sistema (sin ocultar barra y romper teclado)
+  // Modo inmersivo para barra de navegación inferior de Android (oculta botones/barra de gestos)
   useEffect(() => {
-    if (Platform.OS === 'android') {
+    if (Platform.OS !== 'android') return;
+
+    const hideSystemNavigationBar = () => {
       try {
-        NavigationBar.setStyle('dark');
+        NavigationBar.setStyle('light');
+        NavigationBar.setHidden(true);
       } catch (e) {
         console.warn('Error configurando barra de sistema:', e);
       }
-    }
+    };
+
+    hideSystemNavigationBar();
+
+    const appStateSub = AppState.addEventListener('change', (nextState) => {
+      if (nextState === 'active') {
+        hideSystemNavigationBar();
+      }
+    });
+
+    const keyboardHideSub = Keyboard.addListener('keyboardDidHide', () => {
+      hideSystemNavigationBar();
+    });
+
+    return () => {
+      appStateSub.remove();
+      keyboardHideSub.remove();
+    };
   }, []);
+
+  // Reaplicar ocultación al navegar entre pantallas o cerrar modales
+  useEffect(() => {
+    if (Platform.OS === 'android') {
+      try {
+        NavigationBar.setHidden(true);
+      } catch {
+        // Ignorar errores transitorios de ventana
+      }
+    }
+  }, [pathname]);
 
   // Control del botón Atrás de Android: respeta historial de pestañas y onboarding local
   useEffect(() => {
@@ -118,7 +149,7 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: Colors.bg.primary }}>
       <SafeAreaProvider initialMetrics={initialWindowMetrics}>
         <StatusBar style="light" />
-        <NavigationBar style="dark" />
+        <NavigationBar hidden={true} style="light" />
         <Stack screenOptions={{ headerShown: false }} />
         <SystemToast />
         <UpdateModal />
