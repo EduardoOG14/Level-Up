@@ -53,6 +53,10 @@
     {
       "title": "Publicación release v2.0.2 (versionCode 26) en GitHub Releases",
       "done": true
+    },
+    {
+      "title": "Publicación release v2.0.3 (versionCode 27) en GitHub Releases",
+      "done": true
     }
   ],
   "latest_highlights": [
@@ -70,6 +74,6 @@
   "deployment": {
     "server": "GitHub Releases",
     "port": 443,
-    "url": "https://github.com/EduardoOG14/Level-Up/releases/tag/v2.0.2"
+    "url": "https://github.com/EduardoOG14/Level-Up/releases/tag/v2.0.3"
   }
 }
