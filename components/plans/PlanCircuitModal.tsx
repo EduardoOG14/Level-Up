@@ -22,6 +22,7 @@ import { Colors, Fonts, Spacing, Radius } from '../../constants/theme';
 import {
   resolveExerciseGuide,
   adaptCircuitForUser,
+  formatEquipmentSummary,
   type ExerciseGuide,
 } from '../../constants/exercises';
 import { ExerciseMedia } from '../ui/ExerciseMedia';
@@ -54,6 +55,7 @@ export interface CustomCircuitData {
   xpReward: number;
   circuit: CircuitExercise[];
   emoji?: string;
+  equipmentOverride?: string[];
 }
 
 export interface PlanCircuitModalProps {
@@ -138,11 +140,17 @@ function PlanCircuitContent({
   const xpReward = isCustom ? customCircuit.xpReward : daySchedule?.xpReward || 150;
 
   const { user } = useUserStore();
+  const effectiveEquipment =
+    isCustom && customCircuit?.equipmentOverride && customCircuit.equipmentOverride.length > 0
+      ? customCircuit.equipmentOverride
+      : user?.equipment && user.equipment.length > 0
+      ? user.equipment
+      : ['none'];
   const userProfile = useMemo(
     () => ({
       fitnessLevel: user?.fitnessLevel || 'beginner',
       level: user?.level || 1,
-      equipment: user?.equipment || ['none'],
+      equipment: effectiveEquipment,
       weight: user?.weight,
       height: user?.height,
       kneeFriendly: user?.kneeFriendly,
@@ -150,7 +158,7 @@ function PlanCircuitContent({
     [
       user?.fitnessLevel,
       user?.level,
-      user?.equipment,
+      effectiveEquipment,
       user?.weight,
       user?.height,
       user?.kneeFriendly,
@@ -709,11 +717,7 @@ function PlanCircuitContent({
             </View>
             <View style={styles.calibTagPurple}>
               <Text style={styles.calibTagPurpleText}>
-                {user?.equipment?.includes('gym')
-                  ? 'Gimnasio completo'
-                  : user?.equipment?.includes('dumbbells') || user?.equipment?.includes('barbell')
-                  ? 'Mancuernas / Barra'
-                  : 'Peso corporal'}
+                {formatEquipmentSummary(effectiveEquipment)}
               </Text>
             </View>
             <View style={styles.calibTagGreen}>

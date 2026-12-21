@@ -86,14 +86,14 @@ EXERCISES_DATASET.forEach((ex) => {
 export const ALIAS_MAP: Record<string, string> = {
   // Flexiones y Pectoral
   pushups: '0662', // push-up estándar
-  pushups_assisted: '0493', // incline push-up (regresión correcta, bajo impacto en muñeca y hombro)
+  pushups_assisted: '3211', // kneeling push-up (regresión 100% peso corporal en suelo)
   diamond: '0283', // diamond push-up (tríceps y pectoral esternal)
   bench_press: '0025', // barbell bench press (press de banca plano)
   dumbbell_bench_press: '0289', // dumbbell bench press (press con mancuernas en banca plana)
 
   // Sentadillas y Pierna (Sin impacto nocivo en rodillas)
   squats: '3119', // potty squat (sentadilla libre profunda controlada, sin saltos)
-  squats_assisted: '3132', // potty squat with support (sentadilla asistida con apoyo, cero impacto en rodilla)
+  squats_assisted: '3119', // potty squat controlada sin equipo externo
   jump_squat: '0514', // jump squat (solo para rango avanzado sin sobrepeso)
   goblet_squat: '1760', // dumbbell goblet squat (sentadilla goblet vertical)
   barbell_squat: '0043', // barbell full squat (sentadilla trasera con barra)
@@ -114,7 +114,7 @@ export const ALIAS_MAP: Record<string, string> = {
   curls: '0294', // dumbbell biceps curl (curl de bíceps con mancuerna)
   barbell_curl: '0031', // barbell curl (curl estricto con barra)
   dips: '0251', // chest dip (fondos en paralelas)
-  dips_assisted: '0129', // bench dip (knees bent - fondos asistidos en banco)
+  dips_assisted: '2398', // close-grip push-up on knees (regresión de tríceps en suelo sin banco)
   tricep_extension: '0430', // dumbbell standing triceps extension (extensión de tríceps vertical)
   overhead_press: '0426', // dumbbell standing overhead press (press militar de hombros con mancuernas)
   pike: '3662', // pike-to-cobra push-up (press vertical en pica)
@@ -137,8 +137,8 @@ export const ALIAS_MAP: Record<string, string> = {
   stretch_spine: '1363', // spine stretch (descompresión de columna vertebral)
   spine_decompression: '1363',
   spine_stretch: '1363',
-  stretch_hamstring: '1511', // hamstring stretch (estiramiento de isquiotibiales)
-  hamstring_stretch: '1511',
+  stretch_hamstring: '1585', // runners stretch (estiramiento de isquiotibiales en suelo sin equipo)
+  hamstring_stretch: '1585',
   stretch_glutes: '1424', // seated glute stretch (estiramiento piriforme y glúteos sentado)
   glute_stretch: '1424',
   stretch_butterfly: '1494', // butterfly yoga pose (postura de mariposa y apertura pélvica)
@@ -180,23 +180,23 @@ export const HIGH_IMPACT_KNEE_IDS = new Set<string>([
  * Sustituciones ortopédicas de bajo impacto clínicamente seguras
  */
 export const KNEE_SAFE_REPLACEMENTS: Record<string, string> = {
-  // Saltos y Burpees -> Reemplazos de cero impacto
-  '0514': '3132', // jump squat -> sentadilla asistida con apoyo
-  '0513': '3132', // jump squat v.2 -> sentadilla asistida con apoyo
-  '3543': '3132', // drop jump squat -> sentadilla asistida con apoyo
-  '1160': '0493', // burpee -> flexión inclinada / step bajo impacto
-  '3582': '0381', // lunge jump -> zancada inversa con mancuerna
-  '1489': '3132', // sissy squat -> sentadilla con apoyo
+  // Saltos y Burpees -> Reemplazos de cero impacto y 100% compatibles sin equipo
+  '0514': '3119', // jump squat -> sentadilla libre controlada
+  '0513': '3119', // jump squat v.2 -> sentadilla libre controlada
+  '3543': '3119', // drop jump squat -> sentadilla libre controlada
+  '1160': '3211', // burpee -> flexión en rodillas de bajo impacto
+  '3582': '3561', // lunge jump -> puente de glúteos march (cero estrés rotuliano)
+  '1489': '3119', // sissy squat -> sentadilla libre controlada
   '1759': '3119', // pistol squat -> sentadilla libre a dos piernas
   '1472': '3561', // forward jump -> puente de glúteos march
   '1473': '3561', // backward jump -> puente de glúteos march
   '0053': '0026', // barbell jump squat -> box squat con barra
   '0371': '0291', // dumbbell plyo squat -> dumbbell bench squat
-  '2798': '0381', // barbell squat jump step -> zancada trasera
+  '2798': '0026', // barbell squat jump step -> sentadilla trasera controlada con barra
   // Alias directos
-  burpees: '0493', // flexión inclinada
-  jump_squat: '3132', // sentadilla asistida
-  lunges: '0381', // zancada inversa (menos estrés patelar)
+  burpees: '3211', // flexión controlada en rodillas
+  jump_squat: '3119', // sentadilla libre controlada
+  lunges: '3561', // puente de glúteos march (cero estrés patelar)
 };
 
 // Objeto de compatibilidad vacío para transicionar sin errores de importación
@@ -418,7 +418,7 @@ export function resolveExerciseGuide(queryOrKey: string): ExerciseGuide {
     normalized.includes('remo') ||
     normalized.includes('row')
   ) {
-    return buildGuideFromDataset(EXERCISES_BY_ID.get('0652') || DEFAULT_FALLBACK_EXERCISE);
+    return buildGuideFromDataset(EXERCISES_BY_ID.get('3669') || DEFAULT_FALLBACK_EXERCISE);
   }
 
   if (
@@ -521,43 +521,98 @@ export function isExerciseAvailable(
   exerciseKeyOrId: string,
   userEquipment: string[]
 ): boolean {
+  const normalizedEq = userEquipment && userEquipment.length > 0 ? userEquipment : ['none'];
   const guide = resolveExerciseGuide(exerciseKeyOrId);
   const eq = guide.requiredEquipment;
 
   if (eq === 'none') return true;
-  if (userEquipment.includes('gym')) return true;
-  if (eq === 'dumbbells' && (userEquipment.includes('dumbbells') || userEquipment.includes('gym'))) return true;
-  if (eq === 'barbell' && (userEquipment.includes('barbell') || userEquipment.includes('gym'))) return true;
-  if (eq === 'resistance_band' && (userEquipment.includes('resistance_band') || userEquipment.includes('gym'))) return true;
-  if (eq === 'pullup_bar' && (userEquipment.includes('pullup_bar') || userEquipment.includes('gym'))) return true;
+  if (normalizedEq.includes('gym')) return true;
+  if (eq === 'dumbbells' && normalizedEq.includes('dumbbells')) return true;
+  if (eq === 'barbell' && normalizedEq.includes('barbell')) return true;
+  if (eq === 'resistance_band' && normalizedEq.includes('resistance_band')) return true;
+  if (eq === 'pullup_bar' && normalizedEq.includes('pullup_bar')) return true;
+  if (eq === 'dip_station' && normalizedEq.includes('dip_station')) return true;
 
   return false;
 }
 
 /**
  * Encuentra la alternativa más cercana 100% peso corporal (sin equipo)
- * Garantiza que para tren inferior NUNCA devuelva saltos lesivos.
+ * Garantiza que para tren inferior NUNCA devuelva saltos lesivos y SIEMPRE sea equipo 'none'.
  */
 export function getBodyweightAlternativeKey(
   exerciseKeyOrId: string,
   kneeFriendly: boolean = false
 ): string {
   const guide = resolveExerciseGuide(exerciseKeyOrId);
-  const target = (guide.muscles[0] || '').toLowerCase();
+  const musclesText = guide.muscles.join(' ').toLowerCase();
 
-  if (target.includes('pectoral') || target.includes('chest') || target.includes('triceps')) {
-    return '0662'; // push-up
+  if (musclesText.includes('pectoral') || musclesText.includes('chest')) {
+    return kneeFriendly ? '3211' : '0662'; // kneeling push-up o push-up estándar
   }
-  if (target.includes('quad') || target.includes('glute') || target.includes('leg')) {
-    return kneeFriendly ? '3132' : '3119'; // potty squat with support o potty squat (JAMÁS jump squat 0514)
+  if (musclesText.includes('tricep')) {
+    return kneeFriendly ? '2398' : '0283'; // close-grip push-up (knees) o diamond push-up
   }
-  if (target.includes('lat') || target.includes('back')) {
-    return '0652'; // pull-up
+  if (musclesText.includes('bicep') || musclesText.includes('forearm')) {
+    return '1769'; // bodyweight side lying biceps curl
   }
-  if (target.includes('abs') || target.includes('waist')) {
-    return '0464'; // front plank with twist
+  if (musclesText.includes('delt') || musclesText.includes('shoulder') || musclesText.includes('hombro')) {
+    return '3662'; // pike-to-cobra push-up
   }
-  return '0662';
+  if (
+    musclesText.includes('quad') ||
+    musclesText.includes('glute') ||
+    musclesText.includes('hamstring') ||
+    musclesText.includes('calv') ||
+    musclesText.includes('adductor') ||
+    musclesText.includes('abductor') ||
+    musclesText.includes('leg')
+  ) {
+    return kneeFriendly ? '3561' : '3119'; // glute bridge march o potty squat controlado
+  }
+  if (
+    musclesText.includes('lat') ||
+    musclesText.includes('back') ||
+    musclesText.includes('trap') ||
+    musclesText.includes('spine')
+  ) {
+    return '3669'; // standing archer (espalda en peso corporal 100% sin equipo)
+  }
+  if (musclesText.includes('abs') || musclesText.includes('waist')) {
+    return kneeFriendly ? '3239' : '0464'; // kneeling plank tap shoulder o front plank with twist
+  }
+  return kneeFriendly ? '3211' : '0662';
+}
+
+/**
+ * Encuentra un reemplazo garantizado dentro del equipamiento disponible del usuario.
+ */
+export function getCompatibleAlternativeKey(
+  exerciseKeyOrId: string,
+  userEquipment: string[] = ['none'],
+  kneeFriendly: boolean = false
+): string {
+  const normalizedEq = userEquipment && userEquipment.length > 0 ? userEquipment : ['none'];
+  if (isExerciseAvailable(exerciseKeyOrId, normalizedEq)) {
+    return resolveExerciseGuide(exerciseKeyOrId).id;
+  }
+
+  const original = resolveExerciseGuide(exerciseKeyOrId);
+  const target = (original.muscles[0] || '').toLowerCase();
+
+  // Intentar primero emparejar con otro equipo disponible distinto de 'none' antes de caer a peso corporal
+  const specificCandidates = EXERCISES_DATASET.filter((e) => {
+    if (e.fitriseEquipment === 'none') return false;
+    if (!isExerciseAvailable(e.id, normalizedEq)) return false;
+    if (kneeFriendly && HIGH_IMPACT_KNEE_IDS.has(e.id)) return false;
+    return target && (e.target.toLowerCase() === target || e.body_part?.toLowerCase() === target);
+  });
+
+  if (specificCandidates.length > 0) {
+    return specificCandidates[0].id;
+  }
+
+  return getBodyweightAlternativeKey(exerciseKeyOrId, kneeFriendly);
 }
 
 /**
@@ -586,10 +641,19 @@ export function adaptCircuitForUser<T extends {
 ): T[] {
   const fitnessLevel = userProfile?.fitnessLevel || 'beginner';
   const appLevel = Math.max(userProfile?.level || 1, 1);
-  const equipment = userProfile?.equipment || ['none'];
+  const rawEquipment = userProfile?.equipment;
+  const equipment = rawEquipment && rawEquipment.length > 0 ? rawEquipment : ['none'];
   const hasGym = equipment.includes('gym');
-  const hasDumbbells = equipment.includes('dumbbells') || equipment.includes('barbell') || hasGym;
-  const isPureBodyweight = equipment.includes('none') && !hasGym && !hasDumbbells;
+  const hasDumbbells = equipment.includes('dumbbells') || hasGym;
+  const hasBarbell = equipment.includes('barbell') || hasGym;
+  const hasPullupBar = equipment.includes('pullup_bar') || hasGym;
+  const isPureBodyweight =
+    !hasGym &&
+    !equipment.includes('dumbbells') &&
+    !equipment.includes('barbell') &&
+    !equipment.includes('resistance_band') &&
+    !equipment.includes('pullup_bar') &&
+    !equipment.includes('dip_station');
 
   // Evaluación biométrica del cazador (Médico deportivo & Entrenador)
   const weight = userProfile?.weight || 70;
@@ -619,7 +683,7 @@ export function adaptCircuitForUser<T extends {
       }
     }
 
-    // 2. RESTRICCIÓN DE EQUIPAMIENTO
+    // 2. RESTRICCIÓN Y OPTIMIZACIÓN DE EQUIPAMIENTO
     if (isPureBodyweight) {
       if (!isExerciseAvailable(exerciseKey, ['none'])) {
         exerciseKey = getBodyweightAlternativeKey(exerciseKey, isKneeSensitive);
@@ -629,18 +693,42 @@ export function adaptCircuitForUser<T extends {
       else if (exerciseKey === 'pullups' || exerciseKey === '0652') exerciseKey = '0150'; // lat pulldown
       else if (exerciseKey === 'squats' && appLevel >= 5) exerciseKey = isKneeSensitive ? '0026' : '0043'; // box squat o full squat
       else if (exerciseKey === 'curls') exerciseKey = '0031'; // barbell curl
-    } else if (hasDumbbells) {
-      if (exerciseKey === 'pushups' && appLevel >= 6) exerciseKey = '0289'; // dumbbell bench press
-      else if (exerciseKey === 'squats') exerciseKey = isKneeSensitive ? '0291' : '1760'; // dumbbell bench squat o goblet squat
-      else if (exerciseKey === 'curls') exerciseKey = '0294'; // dumbbell curl
+    } else {
+      if (hasDumbbells) {
+        if (exerciseKey === 'pushups' && appLevel >= 6) exerciseKey = '0289'; // dumbbell bench press
+        else if (exerciseKey === 'squats') exerciseKey = isKneeSensitive ? '0291' : '1760'; // dumbbell bench squat o goblet squat
+        else if (exerciseKey === 'curls') exerciseKey = '0294'; // dumbbell curl
+      } else if (hasBarbell) {
+        if (exerciseKey === 'squats' && appLevel >= 5) exerciseKey = isKneeSensitive ? '0026' : '0043';
+        else if (exerciseKey === 'curls') exerciseKey = '0031';
+      }
+      if (!isExerciseAvailable(exerciseKey, equipment)) {
+        exerciseKey = getCompatibleAlternativeKey(exerciseKey, equipment, isKneeSensitive);
+      }
     }
 
-    // 3. NIVEL DE EXPERIENCIA (Principiante / Intermedio / Avanzado)
+    // 3. NIVEL DE EXPERIENCIA (Principiante / Intermedio / Avanzado) - Sin inyectar implementos no disponibles
     if (fitnessLevel === 'beginner') {
-      if (exerciseKey === '0662' || exerciseKey === '0025') exerciseKey = '0493'; // incline push-up
-      else if (exerciseKey === '0514' || exerciseKey === '3119') exerciseKey = '3132'; // potty squat with support
-      else if (exerciseKey === '0652') exerciseKey = '0017'; // assisted pull-up
-      else if (exerciseKey === '0464') exerciseKey = '3239'; // kneeling plank
+      if (exerciseKey === '0662') {
+        exerciseKey = '3211'; // kneeling push-up (100% peso corporal)
+      } else if (exerciseKey === '0025' && !hasGym && !hasBarbell) {
+        exerciseKey = '3211';
+      } else if (exerciseKey === '0514') {
+        exerciseKey = '3119'; // potty squat controlada sin saltos
+      } else if (exerciseKey === '3119' && isKneeSensitive) {
+        exerciseKey = '3013'; // low glute bridge on floor (cero estrés patelar)
+      } else if (exerciseKey === '0652') {
+        if (hasGym) exerciseKey = '0017'; // assisted pull-up solo con máquina de gimnasio
+        else if (hasPullupBar) exerciseKey = '0688'; // scapular pull-up en barra
+        else exerciseKey = '3669'; // standing archer sin barra
+      } else if (exerciseKey === '0464') {
+        exerciseKey = '3239'; // kneeling plank
+      }
+    }
+
+    // Garantía absoluta de disponibilidad final tras adaptaciones ortopédicas y de nivel
+    if (!isExerciseAvailable(exerciseKey, equipment)) {
+      exerciseKey = getCompatibleAlternativeKey(exerciseKey, equipment, isKneeSensitive);
     }
 
     const guide = resolveExerciseGuide(exerciseKey);
@@ -710,19 +798,17 @@ export function validateAndAdaptCircuit(
   kneeFriendly: boolean = false
 ): { adaptedCircuit: any[]; changedCount: number } {
   let changed = 0;
-  const isPureBodyweight =
-    userEquipment.includes('none') &&
-    !userEquipment.includes('gym') &&
-    !userEquipment.includes('dumbbells');
+  const normalizedEq = userEquipment && userEquipment.length > 0 ? userEquipment : ['none'];
 
   const adaptedCircuit = circuit.map((item) => {
-    let key = item.id || item.imageKey;
-    if (kneeFriendly && HIGH_IMPACT_KNEE_IDS.has(ALIAS_MAP[key] || key)) {
-      key = KNEE_SAFE_REPLACEMENTS[key] || '3132';
+    let key = item.id || item.imageKey || '0662';
+    const currentId = ALIAS_MAP[key] || key;
+    if (kneeFriendly && (HIGH_IMPACT_KNEE_IDS.has(currentId) || key === 'burpees' || key === 'jump_squat' || key === 'lunges')) {
+      key = KNEE_SAFE_REPLACEMENTS[currentId] || KNEE_SAFE_REPLACEMENTS[key] || '3119';
       changed++;
     }
-    if (isPureBodyweight && !isExerciseAvailable(key, ['none'])) {
-      key = getBodyweightAlternativeKey(key, kneeFriendly);
+    if (!isExerciseAvailable(key, normalizedEq)) {
+      key = getCompatibleAlternativeKey(key, normalizedEq, kneeFriendly);
       changed++;
     }
     const guide = resolveExerciseGuide(key);
@@ -737,4 +823,23 @@ export function validateAndAdaptCircuit(
   });
 
   return { adaptedCircuit, changedCount: changed };
+}
+
+const EQUIPMENT_LABELS: Record<string, string> = {
+  none: 'Peso corporal',
+  dumbbells: 'Mancuernas',
+  barbell: 'Barra olímpica',
+  resistance_band: 'Bandas elásticas',
+  pullup_bar: 'Barra de dominadas',
+  dip_station: 'Paralelas',
+  gym: 'Gimnasio completo',
+};
+
+/**
+ * Formatea en texto legible el equipamiento activo del cazador para UI y badges.
+ */
+export function formatEquipmentSummary(equipment?: string[]): string {
+  const list = equipment && equipment.length > 0 ? equipment : ['none'];
+  if (list.includes('gym')) return EQUIPMENT_LABELS.gym;
+  return list.map((id) => EQUIPMENT_LABELS[id] || id).join(' • ');
 }

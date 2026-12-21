@@ -62,9 +62,11 @@ const GOALS_MAP: Record<string, string> = {
 const EQUIPMENT_MAP: Record<string, string> = {
   none: 'Peso corporal',
   dumbbells: 'Mancuernas',
-  resistance_band: 'Bandas',
-  gym: 'Gimnasio',
   barbell: 'Barra olímpica',
+  resistance_band: 'Bandas',
+  pullup_bar: 'Barra dominadas',
+  dip_station: 'Paralelas',
+  gym: 'Gimnasio',
 };
 
 export default function ProfileScreen() {

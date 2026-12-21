@@ -216,18 +216,21 @@ export async function generateWorkoutPlan(
   duration: number = 30,
   focus?: string
 ): Promise<string> {
+  const eq = userContext.equipment && userContext.equipment.length > 0 ? userContext.equipment : ['none'];
   const isBodyweightOnly =
-    userContext.equipment.includes('none') ||
-    (!userContext.equipment.includes('dumbbells') &&
-      !userContext.equipment.includes('gym') &&
-      !userContext.equipment.includes('barbell'));
+    !eq.includes('gym') &&
+    !eq.includes('dumbbells') &&
+    !eq.includes('barbell') &&
+    !eq.includes('resistance_band') &&
+    !eq.includes('pullup_bar') &&
+    !eq.includes('dip_station');
 
   const equipmentInstruction = isBodyweightOnly
     ? `\nRESTRICCIÓN CRÍTICA DE EQUIPAMIENTO:
 - El usuario ha seleccionado ÚNICAMENTE 'PESO CORPORAL' (Sin equipo / Casa).
 - Queda TERMINANTEMENTE PROHIBIDO incluir ejercicios con mancuernas (dumbbells), barras de dominadas, bancos o máquinas de gimnasio.
 - CADA uno de los ejercicios DEBE ser 100% de peso corporal en el suelo (ejemplos permitidos: flexiones militares, sentadillas profundas, zancadas, planchas abdominales, escaladores tácticos, flexiones diamante, burpees, flexiones en pica).`
-    : `\nEquipamiento disponible: ${userContext.equipment.join(', ')}`;
+    : `\nEquipamiento disponible: ${eq.join(', ')}. Utiliza ÚNICAMENTE ejercicios realizables con ese equipamiento o peso corporal puro en el suelo.`;
 
   const prompt = `Genera una RUTINA DE EJERCICIO personalizada con estas especificaciones:
 - Duración: ${duration} minutos
@@ -250,19 +253,26 @@ Formato de respuesta (en JSON):
 }
 
 export async function generateDailyQuests(userContext: UserContext): Promise<string> {
+  const eq = userContext.equipment && userContext.equipment.length > 0 ? userContext.equipment : ['none'];
   const isBodyweightOnly =
-    userContext.equipment.includes('none') ||
-    (!userContext.equipment.includes('dumbbells') &&
-      !userContext.equipment.includes('gym') &&
-      !userContext.equipment.includes('barbell'));
+    !eq.includes('gym') &&
+    !eq.includes('dumbbells') &&
+    !eq.includes('barbell') &&
+    !eq.includes('resistance_band') &&
+    !eq.includes('pullup_bar') &&
+    !eq.includes('dip_station');
 
   const thirdQuestSpec = isBodyweightOnly
-    ? '3. Misión de Flexiones en Pica / Pike Push-Ups (o Escaladores Tácticos) con peso corporal estricto.'
-    : '3. Misión de Curl Táctico de Bíceps (con mancuernas).';
+    ? '3. Misión de Espalda / Postural (Arqueras de pie o Superman/Cobra en suelo) con peso corporal estricto, cero barra ni mancuernas.'
+    : eq.includes('pullup_bar') && !eq.includes('dumbbells') && !eq.includes('gym')
+    ? '3. Misión de Dominadas / Tracción en barra de dominadas.'
+    : eq.includes('dumbbells')
+    ? '3. Misión de Curl o Remo Táctico (con mancuernas).'
+    : `3. Misión de Tracción adaptada exclusivamente a: ${eq.join(', ')}.`;
 
   const equipmentRule = isBodyweightOnly
-    ? 'REGLA ESTRICTA: El usuario NO tiene equipo (solo peso corporal). Cero mancuernas, cero barras, cero máquinas.'
-    : `Equipamiento del usuario: ${userContext.equipment.join(', ')}.`;
+    ? 'REGLA ESTRICTA: El usuario NO tiene equipo (solo peso corporal). Cero mancuernas, cero barras, cero dominadas colgado, cero bancos ni máquinas.'
+    : `Equipamiento del usuario: ${eq.join(', ')}. NO incluyas implementos fuera de esta lista.`;
 
   const prompt = `Genera exactamente 5 MISIONES DIARIAS de entrenamiento táctico para este Cazador con formato RPG/Solo Leveling.
 ${equipmentRule}

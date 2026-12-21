@@ -29,7 +29,10 @@ import {
   EXERCISE_GUIDES,
   resolveExerciseGuide,
   isExerciseAvailable,
-  getBodyweightAlternativeKey,
+  getCompatibleAlternativeKey,
+  adaptCircuitForUser,
+  HIGH_IMPACT_KNEE_IDS,
+  KNEE_SAFE_REPLACEMENTS,
 } from '../../constants/exercises';
 import { DailyCompletionModal } from '../../components/gamification/DailyCompletionModal';
 import { WeeklyWeightModal } from '../../components/progress/WeeklyWeightModal';
@@ -182,6 +185,7 @@ export default function HomeScreen() {
   const scrollViewRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const questsSectionYRef = useRef(0);
   const lastLoadedDateRef = useRef<string>(getTodayDateKey());
+  const lastLoadedEquipmentRef = useRef<string>('');
   const togglingQuestIdsRef = useRef<Set<string>>(new Set());
   const [quests, setQuests] = useState<Quest[]>([]);
   const [selectedQuest, setSelectedQuest] = useState<Quest | null>(null);
@@ -270,13 +274,15 @@ export default function HomeScreen() {
   useFocusEffect(
     useCallback(() => {
       const todayKey = getTodayDateKey();
+      const currentEq = [...(user?.equipment && user.equipment.length > 0 ? user.equipment : ['none'])].sort().join(',');
       refreshStreakStatus();
       checkDailyChestStatus();
       if (user?.uid) {
         loadTodayWater(user.uid);
         usePlanStore.getState().syncCortexDailyDirective(user);
-        if (lastLoadedDateRef.current !== todayKey) {
+        if (lastLoadedDateRef.current !== todayKey || lastLoadedEquipmentRef.current !== currentEq) {
           lastLoadedDateRef.current = todayKey;
+          lastLoadedEquipmentRef.current = currentEq;
           loadQuests();
         }
       }
@@ -462,7 +468,7 @@ export default function HomeScreen() {
       } else if (text.includes('espalda') || text.includes('dorsal') || text.includes('columna')) {
         guide = resolveExerciseGuide('1346');
       } else if (text.includes('isquio') || text.includes('hamstring') || text.includes('pierna')) {
-        guide = resolveExerciseGuide('1511');
+        guide = resolveExerciseGuide('1585');
       } else if (text.includes('glute') || text.includes('cadera') || text.includes('piriforme')) {
         guide = resolveExerciseGuide('1424');
       } else if (text.includes('cuad') || text.includes('quad')) {
@@ -506,16 +512,34 @@ export default function HomeScreen() {
       else guide = EXERCISE_GUIDES.pushups;
     }
 
-    // Garantía absoluta: si el ejercicio requiere equipo que el usuario no tiene, sustituirlo por peso corporal
+    const isKneeProtected =
+      user?.kneeFriendly === true ||
+      (user?.weight || 70) >= 90 ||
+      (user?.fitnessLevel || 'beginner') === 'beginner';
+
+    let wasSwapped = false;
+    if (isKneeProtected && HIGH_IMPACT_KNEE_IDS.has(guide.id)) {
+      const kneeSafeKey = KNEE_SAFE_REPLACEMENTS[guide.id] || '3119';
+      guide = resolveExerciseGuide(kneeSafeKey);
+      wasSwapped = true;
+    }
+
+    // Garantía absoluta: si el ejercicio requiere equipo que el usuario no tiene, sustituirlo dentro de su arsenal
     if (!isExerciseAvailable(guide.imageKey, userEq)) {
-      const altKey = getBodyweightAlternativeKey(guide.imageKey, user?.kneeFriendly);
-      guide = (EXERCISE_GUIDES as any)[altKey] || EXERCISE_GUIDES.pushups;
+      const altKey = getCompatibleAlternativeKey(guide.imageKey, userEq, isKneeProtected);
+      guide = resolveExerciseGuide(altKey);
+      wasSwapped = true;
     }
 
     // Ajuste por Zona de Castigo: incrementa un 50% la exigencia y recompensa
     const penaltyMultiplier = isPenaltyActive ? 1.5 : 1.0;
     const finalXp = Math.round((q.xpReward || (index >= 3 ? 130 : 120)) * penaltyMultiplier);
-    const finalTitle = isPenaltyActive ? `[Castigo] ${q.title || guide.name}` : (q.title || guide.name);
+    const resolvedTitle = wasSwapped
+      ? (q.title && String(q.title).includes(':')
+          ? `${String(q.title).split(':')[0]}: ${guide.name}`
+          : guide.name)
+      : (q.title || guide.name);
+    const finalTitle = isPenaltyActive ? `[Castigo] ${resolvedTitle}` : resolvedTitle;
     const finalReps = isPenaltyActive ? `${q.reps || guide.reps} (Exigencia x1.5)` : (q.reps || guide.reps);
 
     return {
@@ -530,14 +554,14 @@ export default function HomeScreen() {
       icon: '',
       completed: q.completed ?? false,
       exerciseKey: guide.id,
-      exerciseName: q.exerciseName || guide.name,
-      targetMuscles: q.targetMuscles || guide.muscles,
+      exerciseName: wasSwapped ? guide.name : (q.exerciseName || guide.name),
+      targetMuscles: wasSwapped ? guide.muscles : (q.targetMuscles || guide.muscles),
       sets: q.sets || guide.sets,
       reps: finalReps,
-      instructions: q.instructions || guide.steps,
+      instructions: wasSwapped ? guide.steps : (q.instructions || guide.steps),
       cortexAdvice: isPenaltyActive
         ? 'Protocolo de alta intensidad. Completa las repeticiones para no perder tu racha.'
-        : q.cortexAdvice || guide.cortexAdvice,
+        : (wasSwapped ? guide.cortexAdvice : (q.cortexAdvice || guide.cortexAdvice)),
     };
   };
 
@@ -545,7 +569,10 @@ export default function HomeScreen() {
   const loadQuests = async () => {
     if (!user) return;
     const todayKey = getTodayDateKey();
+    const userEq = user.equipment && user.equipment.length > 0 ? user.equipment : ['none'];
+    const currentEqKey = [...userEq].sort().join(',');
     const questsKey = `@fitrise_daily_quests_${user.uid}_${todayKey}`;
+    const questsEqKey = `@fitrise_daily_quests_eq_${user.uid}_${todayKey}`;
     const bonusKey = `@fitrise_daily_bonus_${user.uid}_${todayKey}`;
 
     setLoadingQuests(true);
@@ -554,18 +581,29 @@ export default function HomeScreen() {
       const storedBonus = await AsyncStorage.getItem(bonusKey);
       setBonusClaimed(storedBonus === 'true');
 
-      // 2. Verificar si ya existen las 5 misiones guardadas para hoy
+      // 2. Verificar si ya existen las 5 misiones guardadas para hoy y corresponden con el equipo actual
       const storedQuests = await AsyncStorage.getItem(questsKey);
+      const storedEqKey = await AsyncStorage.getItem(questsEqKey);
+      let preservedCompleted: boolean[] = [];
+
       if (storedQuests) {
         const parsed = JSON.parse(storedQuests);
         if (Array.isArray(parsed) && parsed.length === 5) {
-          setQuests(parsed);
-          setLoadingQuests(false);
-          return;
+          preservedCompleted = parsed.map((q: any) => Boolean(q?.completed));
+          const allCompatible = parsed.every((q: any) =>
+            isExerciseAvailable(q?.exerciseKey || 'pushups', userEq)
+          );
+          if (storedEqKey === currentEqKey && allCompatible) {
+            setQuests(parsed);
+            lastLoadedDateRef.current = todayKey;
+            lastLoadedEquipmentRef.current = currentEqKey;
+            setLoadingQuests(false);
+            return;
+          }
         }
       }
 
-      // 3. Si no existen para hoy, generar las 5 misiones diarias del día
+      // 3. Si no existen para hoy o cambió el equipamiento, generar las 5 misiones diarias del día
       let newQuests: Quest[] = [];
       try {
         if (userContext) {
@@ -587,7 +625,7 @@ export default function HomeScreen() {
         const proceduralQuests = generateProceduralDailyQuests(todayKey, {
           fitnessLevel: user?.fitnessLevel || 'beginner',
           level: user?.level || 1,
-          equipment: user?.equipment || ['none'],
+          equipment: userEq,
           weight: user?.weight,
           height: user?.height,
           kneeFriendly: user?.kneeFriendly,
@@ -597,15 +635,26 @@ export default function HomeScreen() {
         );
       }
 
+      if (preservedCompleted.length === 5) {
+        newQuests = newQuests.map((q, idx) => ({
+          ...q,
+          completed: preservedCompleted[idx] ?? q.completed,
+        }));
+      }
+
       setQuests(newQuests);
       lastLoadedDateRef.current = todayKey;
-      await AsyncStorage.setItem(questsKey, JSON.stringify(newQuests));
+      lastLoadedEquipmentRef.current = currentEqKey;
+      await Promise.all([
+        AsyncStorage.setItem(questsKey, JSON.stringify(newQuests)),
+        AsyncStorage.setItem(questsEqKey, currentEqKey),
+      ]);
     } catch (err) {
       console.warn('Error cargando misiones diarias:', err);
       const proceduralQuests = generateProceduralDailyQuests(todayKey, {
         fitnessLevel: user?.fitnessLevel || 'beginner',
         level: user?.level || 1,
-        equipment: user?.equipment || ['none'],
+        equipment: userEq,
         weight: user?.weight,
         height: user?.height,
         kneeFriendly: user?.kneeFriendly,
@@ -614,6 +663,8 @@ export default function HomeScreen() {
         enrichQuest(q, i)
       );
       setQuests(fallback);
+      lastLoadedDateRef.current = todayKey;
+      lastLoadedEquipmentRef.current = currentEqKey;
     } finally {
       setLoadingQuests(false);
     }
@@ -753,23 +804,32 @@ export default function HomeScreen() {
 
   const handleStartAdaptedWorkout = () => {
     if (!adaptiveWorkout) return;
+    const rawCircuit = adaptiveWorkout.exercises.map((ex) => ({
+      id: ex.id,
+      name: ex.name,
+      targetCount: ex.targetCount,
+      repsLabel: ex.reps,
+      imageKey: ex.imageKey,
+      muscles: ex.muscles,
+      sets: ex.sets,
+      restTimeSeconds: 20,
+      xpReward: Math.round(adaptiveWorkout.xpReward / adaptiveWorkout.exercises.length),
+    }));
+    const adaptedCircuit = adaptCircuitForUser(rawCircuit, {
+      fitnessLevel: user?.fitnessLevel || 'beginner',
+      level: user?.level || 1,
+      equipment: user?.equipment && user.equipment.length > 0 ? user.equipment : ['none'],
+      weight: user?.weight,
+      height: user?.height,
+      kneeFriendly: user?.kneeFriendly,
+    });
     const circuitData: CustomCircuitData = {
       title: adaptiveWorkout.title,
       subtitle: adaptiveWorkout.subtitle,
       duration: adaptiveWorkout.estimatedMinutes,
       xpReward: adaptiveWorkout.xpReward,
       emoji: '⌚',
-      circuit: adaptiveWorkout.exercises.map((ex) => ({
-        id: ex.id,
-        name: ex.name,
-        targetCount: ex.targetCount,
-        repsLabel: ex.reps,
-        imageKey: ex.imageKey,
-        muscles: ex.muscles,
-        sets: ex.sets,
-        restTimeSeconds: 20,
-        xpReward: Math.round(adaptiveWorkout.xpReward / adaptiveWorkout.exercises.length),
-      })),
+      circuit: adaptedCircuit,
     };
     setSmartwatchCircuitData(circuitData);
     setShowAdaptedCircuitModal(true);

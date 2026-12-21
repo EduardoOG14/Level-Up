@@ -102,6 +102,16 @@ function hashString(str: string): number {
 /**
  * Clasificación anatómica precisa para cada uno de los 1,324 ejercicios
  */
+const BODYWEIGHT_SHOULDER_IDS = new Set([
+  '3662', // pike-to-cobra push-up
+  '0471', // handstand push-up
+  '3302', // handstand
+  '0699', // shoulder tap push-up
+  '3699', // shoulder tap
+  '3217', // modified hindu push-up (male)
+  '2271', // left hook. boxing
+]);
+
 export function categorizeExercise(ex: DatasetExercise): AnatomicalCategory {
   const name = (ex.name || '').toLowerCase();
   const bp = (ex.body_part || '').toLowerCase();
@@ -119,6 +129,43 @@ export function categorizeExercise(ex: DatasetExercise): AnatomicalCategory {
     return 'mobility';
   }
 
+  // Hombros / Deltoides (incluye patrones verticales sin equipo)
+  if (
+    BODYWEIGHT_SHOULDER_IDS.has(ex.id) ||
+    bp === 'shoulders' ||
+    tgt === 'delts' ||
+    tgt === 'serratus anterior'
+  ) {
+    return 'shoulders';
+  }
+
+  // Tren Inferior / Piernas / Glúteos / Cuádriceps / Gemelos (incluye 3119 potty squat)
+  if (
+    ex.id === '3119' ||
+    bp === 'upper legs' ||
+    bp === 'lower legs' ||
+    tgt === 'quads' ||
+    tgt === 'hamstrings' ||
+    tgt === 'glutes' ||
+    tgt === 'calves' ||
+    tgt === 'adductors' ||
+    tgt === 'abductors'
+  ) {
+    return 'legs';
+  }
+
+  // Tirón / Espalda / Dorsales / Trapecios / Extensión lumbar en suelo
+  if (
+    (bp === 'back' && tgt === 'spine') ||
+    bp === 'back' ||
+    tgt === 'lats' ||
+    tgt === 'upper back' ||
+    tgt === 'traps' ||
+    tgt === 'levator scapulae'
+  ) {
+    return 'pull';
+  }
+
   // Núcleo / Core / Abdomen
   if (bp === 'waist' || tgt === 'abs' || tgt === 'spine') {
     return 'core';
@@ -132,36 +179,6 @@ export function categorizeExercise(ex: DatasetExercise): AnatomicalCategory {
   // Empuje / Pecho / Pectorales
   if (bp === 'chest' || tgt.includes('pectoral')) {
     return 'push';
-  }
-
-  // Tirón / Espalda / Dorsales / Trapecios
-  if (
-    bp === 'back' ||
-    tgt === 'lats' ||
-    tgt === 'upper back' ||
-    tgt === 'traps' ||
-    tgt === 'levator scapulae'
-  ) {
-    return 'pull';
-  }
-
-  // Tren Inferior / Piernas / Glúteos / Cuádriceps / Gemelos
-  if (
-    bp === 'upper legs' ||
-    bp === 'lower legs' ||
-    tgt === 'quads' ||
-    tgt === 'hamstrings' ||
-    tgt === 'glutes' ||
-    tgt === 'calves' ||
-    tgt === 'adductors' ||
-    tgt === 'abductors'
-  ) {
-    return 'legs';
-  }
-
-  // Hombros / Deltoides
-  if (bp === 'shoulders' || tgt === 'delts' || tgt === 'serratus anterior') {
-    return 'shoulders';
   }
 
   // Brazos / Bíceps / Tríceps / Antebrazos
@@ -209,6 +226,10 @@ const EQUIPMENT_POOLS = new Map<string, DatasetExercise[]>();
   });
 })();
 
+function normalizeUserEquipment(userEquipment?: string[]): string[] {
+  return userEquipment && userEquipment.length > 0 ? userEquipment : ['none'];
+}
+
 /**
  * Obtiene el pool de ejercicios compatible con el equipamiento del usuario
  */
@@ -216,10 +237,29 @@ function isEquipmentCompatible(
   exerciseEquipment: string,
   userEquipment: string[]
 ): boolean {
+  const normalizedEq = normalizeUserEquipment(userEquipment);
   if (exerciseEquipment === 'none') return true;
-  if (userEquipment.includes('gym')) return true;
-  if (userEquipment.includes(exerciseEquipment)) return true;
+  if (normalizedEq.includes('gym')) return true;
+  if (normalizedEq.includes(exerciseEquipment)) return true;
   return false;
+}
+
+/**
+ * Pool de respaldo estricto: NUNCA devuelve ejercicios que requieran equipamiento no seleccionado.
+ */
+function getCompatibleDataset(
+  userEquipment: string[],
+  isKneeSensitive = false
+): DatasetExercise[] {
+  const filtered = EXERCISES_DATASET.filter((ex) => {
+    if (!isEquipmentCompatible(ex.fitriseEquipment, userEquipment)) return false;
+    if (isKneeSensitive && HIGH_IMPACT_KNEE_IDS.has(ex.id)) return false;
+    return true;
+  });
+  if (filtered.length > 0) return filtered;
+  return EXERCISES_DATASET.filter((ex) =>
+    isEquipmentCompatible(ex.fitriseEquipment, userEquipment)
+  );
 }
 
 /**
@@ -442,7 +482,7 @@ export function generateDynamicCircuit(params: {
   } = params;
 
   const userLevel = Math.max(userProfile?.level || 1, 1);
-  const userEquipment = userProfile?.equipment || ['none'];
+  const userEquipment = normalizeUserEquipment(userProfile?.equipment);
   const fitnessLevel = userProfile?.fitnessLevel || 'beginner';
 
   // Evaluación de sobrepeso y articulación
@@ -461,7 +501,10 @@ export function generateDynamicCircuit(params: {
     const mobilityPool = (CATEGORY_POOLS.get('mobility') || []).filter((ex) =>
       isEquipmentCompatible(ex.fitriseEquipment, userEquipment)
     );
-    const pool = mobilityPool.length >= 3 ? mobilityPool : EXERCISES_DATASET;
+    const pool =
+      mobilityPool.length >= 3
+        ? mobilityPool
+        : getCompatibleDataset(userEquipment, isKneeSensitive);
     const baseSeed = hashString(`${planId}_rest_${dayNumber}`);
 
     const selected: DatasetExercise[] = [];
@@ -525,7 +568,8 @@ export function generateDynamicCircuit(params: {
             isEquipmentCompatible(ex.fitriseEquipment, userEquipment)
           );
 
-    const fallbackPool = activePool.length > 0 ? activePool : EXERCISES_DATASET;
+    const safeDataset = getCompatibleDataset(userEquipment, isKneeSensitive);
+    const fallbackPool = activePool.length > 0 ? activePool : safeDataset;
 
     // Selección determinista con salto primo para dispersión completa de los 1,324 IDs
     let selectedItem: DatasetExercise | null = null;
@@ -576,12 +620,16 @@ export function getAdaptedPlansForUser(
     typeof userProfile?.totalXP === 'number'
       ? getRankByXP(userProfile.totalXP)
       : getRankByLevel(userLevel);
-  const userEquipment = userProfile?.equipment || ['none'];
+  const userEquipment = normalizeUserEquipment(userProfile?.equipment);
   const hasGym = userEquipment.includes('gym');
   const hasDumbbells =
     userEquipment.includes('dumbbells') || userEquipment.includes('barbell');
   const isOnlyBodyweight =
-    userEquipment.includes('none') && !hasGym && !hasDumbbells;
+    !hasGym &&
+    !hasDumbbells &&
+    !userEquipment.includes('resistance_band') &&
+    !userEquipment.includes('pullup_bar') &&
+    !userEquipment.includes('dip_station');
 
   const isKneeSensitive =
     userProfile?.kneeFriendly === true ||
@@ -812,7 +860,7 @@ export function generateProceduralCustomDungeon(
   userProfile?: UserAdaptationProfile
 ): CircuitExercise[] {
   const userLevel = Math.max(userProfile?.level || 1, 1);
-  const userEquipment = userProfile?.equipment || ['none'];
+  const userEquipment = normalizeUserEquipment(userProfile?.equipment);
   const fitnessLevel = userProfile?.fitnessLevel || 'beginner';
   const isKneeSensitive =
     userProfile?.kneeFriendly === true ||
@@ -825,16 +873,17 @@ export function generateProceduralCustomDungeon(
   const selected: DatasetExercise[] = [];
   const usedIds = new Set<string>();
   const seed = hashString(`dungeon_${focusType}_${Date.now()}`);
+  const safeDataset = getCompatibleDataset(userEquipment, isKneeSensitive);
 
   for (let slot = 0; slot < exerciseCount; slot++) {
     const cat = categories[slot % categories.length] || 'core';
-    const pool = (CATEGORY_POOLS.get(cat) || EXERCISES_DATASET).filter((ex) => {
+    const pool = (CATEGORY_POOLS.get(cat) || safeDataset).filter((ex) => {
       if (!isEquipmentCompatible(ex.fitriseEquipment, userEquipment)) return false;
       if (isKneeSensitive && HIGH_IMPACT_KNEE_IDS.has(ex.id)) return false;
       return true;
     });
 
-    const activePool = pool.length > 0 ? pool : EXERCISES_DATASET;
+    const activePool = pool.length > 0 ? pool : safeDataset;
     for (let attempt = 0; attempt < activePool.length; attempt++) {
       const idx = (seed + slot * 43 + attempt * 17) % activePool.length;
       const candidate = activePool[idx];
@@ -867,7 +916,7 @@ export function generateProceduralDailyQuests(
   userProfile?: UserAdaptationProfile
 ): any[] {
   const userLevel = Math.max(userProfile?.level || 1, 1);
-  const userEquipment = userProfile?.equipment || ['none'];
+  const userEquipment = normalizeUserEquipment(userProfile?.equipment);
   const isKneeSensitive =
     userProfile?.kneeFriendly === true ||
     (userProfile?.weight || 70) >= 90 ||
@@ -882,18 +931,38 @@ export function generateProceduralDailyQuests(
     { cat: 'arms', stat: 'strength', icon: '🔥', title: 'Misión 5: Densidad Muscular' },
   ];
 
-  const dateSeed = hashString(`quests_${dateKey}_lv${userLevel}`);
+  const dateSeed = hashString(`quests_${dateKey}_lv${userLevel}_${userEquipment.join(',')}`);
+  const safeDataset = getCompatibleDataset(userEquipment, isKneeSensitive);
+  const usedIds = new Set<string>();
 
   return dailySlots.map((slot, index) => {
-    const pool = (CATEGORY_POOLS.get(slot.cat) || EXERCISES_DATASET).filter((ex) => {
+    const catPool = (CATEGORY_POOLS.get(slot.cat) || safeDataset).filter((ex) => {
       if (!isEquipmentCompatible(ex.fitriseEquipment, userEquipment)) return false;
       if (isKneeSensitive && HIGH_IMPACT_KNEE_IDS.has(ex.id)) return false;
       return true;
     });
 
-    const activePool = pool.length > 0 ? pool : EXERCISES_DATASET;
-    const itemIndex = (dateSeed + index * 67) % activePool.length;
-    const item = activePool[itemIndex];
+    const beginnerPool =
+      userLevel <= 10
+        ? catPool.filter((ex) => ex.rank !== 'Rango B - A')
+        : catPool;
+
+    const activePool =
+      beginnerPool.length > 0
+        ? beginnerPool
+        : catPool.length > 0
+        ? catPool
+        : safeDataset;
+
+    let item = activePool[(dateSeed + index * 67) % activePool.length];
+    for (let attempt = 0; attempt < activePool.length; attempt++) {
+      const candidate = activePool[(dateSeed + index * 67 + attempt * 13) % activePool.length];
+      if (!usedIds.has(candidate.id)) {
+        item = candidate;
+        break;
+      }
+    }
+    usedIds.add(item.id);
 
     const guide = resolveExerciseGuide(item.id);
     const targetCount = item.targetCount || 10;

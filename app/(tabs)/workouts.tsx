@@ -37,6 +37,7 @@ import {
   resolveExerciseGuide,
   validateAndAdaptCircuit,
   adaptCircuitForUser,
+  formatEquipmentSummary,
 } from '../../constants/exercises';
 import { ExerciseMedia } from '../../components/ui/ExerciseMedia';
 import type { Quest } from '../../components/gamification/QuestCard';
@@ -197,6 +198,12 @@ export default function WorkoutsScreen() {
     }
   }, [initEnergy, initShadowArmy, user?.uid]);
 
+  useEffect(() => {
+    if (user?.bossCombatLocation) {
+      setBossCombatEnv(user.bossCombatLocation);
+    }
+  }, [user?.bossCombatLocation]);
+
   const {
     brand: watchBrand,
     isConnected: isWatchConnected,
@@ -207,22 +214,31 @@ export default function WorkoutsScreen() {
 
   const handleLaunchSmartwatchCircuit = () => {
     if (!adaptiveWorkout) return;
+    const rawCircuit = adaptiveWorkout.exercises.map((ex) => ({
+      id: ex.id,
+      name: ex.name,
+      targetCount: ex.targetCount,
+      repsLabel: ex.reps,
+      imageKey: ex.imageKey,
+      muscles: ex.muscles,
+      sets: ex.sets,
+      restTimeSeconds: 20,
+      xpReward: Math.round(adaptiveWorkout.xpReward / adaptiveWorkout.exercises.length),
+    }));
+    const adaptedCircuit = adaptCircuitForUser(rawCircuit, {
+      fitnessLevel: user?.fitnessLevel || 'beginner',
+      level: user?.level || 1,
+      equipment: user?.equipment && user.equipment.length > 0 ? user.equipment : ['none'],
+      weight: user?.weight,
+      height: user?.height,
+      kneeFriendly: user?.kneeFriendly,
+    });
     const customData: CustomCircuitData = {
       title: adaptiveWorkout.title,
       subtitle: adaptiveWorkout.subtitle,
       duration: adaptiveWorkout.estimatedMinutes,
       xpReward: adaptiveWorkout.xpReward,
-      circuit: adaptiveWorkout.exercises.map((ex) => ({
-        id: ex.id,
-        name: ex.name,
-        targetCount: ex.targetCount,
-        repsLabel: ex.reps,
-        imageKey: ex.imageKey,
-        muscles: ex.muscles,
-        sets: ex.sets,
-        restTimeSeconds: 20,
-        xpReward: Math.round(adaptiveWorkout.xpReward / adaptiveWorkout.exercises.length),
-      })),
+      circuit: adaptedCircuit,
       emoji: '⌚',
     };
     setDungeonCircuit(customData);
@@ -400,22 +416,25 @@ export default function WorkoutsScreen() {
 
   const handleLaunchExpressWorkout = () => {
     if (!workout) return;
-    const circuitToRun: CircuitExercise[] = Array.isArray(workout._validatedCircuit) && workout._validatedCircuit.length > 0
-      ? workout._validatedCircuit
-      : (workout.main || []).map((ex: any) => {
-          const g = resolveExerciseGuide(ex.exercise || '');
-          return {
-            id: g.imageKey,
-            name: ex.exercise || g.name,
-            targetCount: g.targetCount || 12,
-            repsLabel: ex.reps || '12 reps',
-            imageKey: g.imageKey,
-            muscles: g.muscles,
-            sets: ex.sets || 3,
-            restTimeSeconds: 20,
-            xpReward: ex.xp || 30,
-          };
-        });
+    const circuitToRun: CircuitExercise[] = adaptCircuitForUser(
+      Array.isArray(workout._validatedCircuit) && workout._validatedCircuit.length > 0
+        ? workout._validatedCircuit
+        : (workout.main || []).map((ex: any) => {
+            const g = resolveExerciseGuide(ex.exercise || '');
+            return {
+              id: g.imageKey,
+              name: ex.exercise || g.name,
+              targetCount: g.targetCount || 12,
+              repsLabel: ex.reps || '12 reps',
+              imageKey: g.imageKey,
+              muscles: g.muscles,
+              sets: ex.sets || 3,
+              restTimeSeconds: 20,
+              xpReward: ex.xp || 30,
+            };
+          }),
+      userAdaptationProfile
+    );
     setDungeonCircuit({
       title: workout.title || 'Mazmorra Exprés CORTEX',
       subtitle: workout._focus || 'Circuito Instantáneo',
@@ -503,7 +522,12 @@ export default function WorkoutsScreen() {
       );
       return;
     }
-    const effectiveEquipment = bossCombatEnv === 'home' ? ['none'] : (user?.equipment || ['gym']);
+    const effectiveEquipment =
+      bossCombatEnv === 'home'
+        ? ['none']
+        : user?.equipment?.includes('gym')
+        ? user.equipment
+        : ['gym'];
     const userProfile = {
       fitnessLevel: user?.fitnessLevel || 'beginner',
       level: user?.level || 1,
@@ -520,6 +544,7 @@ export default function WorkoutsScreen() {
       xpReward: currentBoss.xpReward,
       circuit: validatedCircuit,
       emoji: currentBoss.emoji,
+      equipmentOverride: effectiveEquipment,
     };
     setDungeonCircuit(bossData);
     setShowDungeonModal(true);
@@ -1089,7 +1114,7 @@ export default function WorkoutsScreen() {
                         </View>
                         <View style={styles.hunterTelemetryPillPurple}>
                           <Text style={styles.hunterTelemetryTextPurple}>
-                            {user?.equipment?.includes('gym') ? 'Gimnasio' : user?.equipment?.includes('dumbbells') || user?.equipment?.includes('barbell') ? 'Mancuernas' : 'Peso corporal'}
+                            {formatEquipmentSummary(user?.equipment)}
                           </Text>
                         </View>
                         <View style={styles.hunterTelemetryPillGreen}>

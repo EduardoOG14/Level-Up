@@ -57,14 +57,18 @@
     {
       "title": "Publicación release v2.0.3 (versionCode 27) en GitHub Releases",
       "done": true
+    },
+    {
+      "title": "Auditoría completa de 1,324 ejercicios y filtrado estricto por equipamiento",
+      "done": true
     }
   ],
   "latest_highlights": [
-    "22 jefes de la Torre de Jefes, Ejército de Sombras y tarjeta de victoria con imágenes oficiales de Solo Leveling alojadas localmente en assets/bosses/ (100% offline)",
-    "Pantalla de recuperación rápida simplificada sin barra de logbook y con temporizador grande centrado",
-    "Reproductor de ejercicio limpio sin barra Gym Focus/Música y con recuadro visual de demostración ampliado",
-    "Resumen previo completo de la rutina del día (ejercicios, series, repeticiones, descanso y músculos) antes de pulsar Iniciar",
-    "Modo inmersivo Android (NavigationBar oculta con enforceContrast: false y reaplicación en AppState/teclado/rutas)"
+    "Auditoría completa de los 1,324 ejercicios del catálogo: 218 ejercicios reclasificados (de 340 a 177 puramente sin equipo en suelo/pared; dominadas, paralelas, bandas y máquinas separados)",
+    "Eliminación de fallbacks sin filtrar y corrección de alias, reemplazos seguros de rodilla, misiones diarias, smartwatch y prompts de Gemini por arsenal",
+    "Sincronización automática de misiones diarias en Inicio y soporte completo para Barra de dominadas y Barra olímpica en Onboarding, Ajustes y Perfil",
+    "22 jefes de la Torre de Jefes, Ejército de Sombras y tarjeta de victoria con imágenes oficiales de Solo Leveling alojadas localmente en assets/bosses/",
+    "Reproductor sin barra Gym Focus, recuperación rápida centrada, resumen previo del circuito y modo inmersivo Android"
   ],
   "agents_involved": [
     "Antigravity Agent",

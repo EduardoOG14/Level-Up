@@ -37,7 +37,7 @@
     "body_part": "waist",
     "category": "waist",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "abs",
     "secondary_muscles": [
       "obliques"
@@ -224,7 +224,7 @@
     "body_part": "back",
     "category": "back",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "pullup_bar",
     "target": "lats",
     "secondary_muscles": [
       "biceps",
@@ -291,7 +291,7 @@
     "body_part": "waist",
     "category": "waist",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "pullup_bar",
     "target": "abs",
     "secondary_muscles": [
       "shoulders",
@@ -322,7 +322,7 @@
     "body_part": "waist",
     "category": "waist",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "pullup_bar",
     "target": "abs",
     "secondary_muscles": [
       "shoulders",
@@ -450,7 +450,7 @@
     "body_part": "waist",
     "category": "waist",
     "equipment": "assisted",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "pullup_bar",
     "target": "abs",
     "secondary_muscles": [
       "hip flexors"
@@ -481,7 +481,7 @@
     "body_part": "waist",
     "category": "waist",
     "equipment": "assisted",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "pullup_bar",
     "target": "abs",
     "secondary_muscles": [
       "hip flexors",
@@ -512,7 +512,7 @@
     "body_part": "lower legs",
     "category": "lower legs",
     "equipment": "assisted",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "calves",
     "secondary_muscles": [
       "hamstrings"
@@ -543,7 +543,7 @@
     "body_part": "upper legs",
     "category": "upper legs",
     "equipment": "assisted",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "glutes",
     "secondary_muscles": [
       "hamstrings"
@@ -574,7 +574,7 @@
     "body_part": "upper legs",
     "category": "upper legs",
     "equipment": "assisted",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "glutes",
     "secondary_muscles": [
       "hamstrings"
@@ -605,7 +605,7 @@
     "body_part": "waist",
     "category": "waist",
     "equipment": "assisted",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "abs",
     "secondary_muscles": [
       "hip flexors",
@@ -639,7 +639,7 @@
     "body_part": "waist",
     "category": "waist",
     "equipment": "assisted",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "abs",
     "secondary_muscles": [
       "hip flexors",
@@ -741,7 +741,7 @@
     "body_part": "upper legs",
     "category": "upper legs",
     "equipment": "assisted",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "hamstrings",
     "secondary_muscles": [
       "glutes",
@@ -773,7 +773,7 @@
     "body_part": "upper legs",
     "category": "upper legs",
     "equipment": "assisted",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "quads",
     "secondary_muscles": [
       "hamstrings",
@@ -805,7 +805,7 @@
     "body_part": "waist",
     "category": "waist",
     "equipment": "assisted",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "abs",
     "secondary_muscles": [
       "quadriceps"
@@ -870,7 +870,7 @@
     "body_part": "chest",
     "category": "chest",
     "equipment": "assisted",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "pectorals",
     "secondary_muscles": [
       "shoulders",
@@ -902,7 +902,7 @@
     "body_part": "upper legs",
     "category": "upper legs",
     "equipment": "assisted",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "adductors",
     "secondary_muscles": [
       "hamstrings",
@@ -935,7 +935,7 @@
     "body_part": "waist",
     "category": "waist",
     "equipment": "assisted",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "abs",
     "secondary_muscles": [
       "hip flexors"
@@ -1035,7 +1035,7 @@
     "body_part": "upper arms",
     "category": "upper arms",
     "equipment": "assisted",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "triceps",
     "secondary_muscles": [
       "shoulders"
@@ -1231,7 +1231,7 @@
     "body_part": "back",
     "category": "back",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "pullup_bar",
     "target": "upper back",
     "secondary_muscles": [
       "biceps",
@@ -1265,7 +1265,7 @@
     "body_part": "back",
     "category": "back",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "lats",
     "secondary_muscles": [
       "shoulders",
@@ -1331,7 +1331,7 @@
     "body_part": "upper legs",
     "category": "upper legs",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "quads",
     "secondary_muscles": [
       "calves",
@@ -4790,7 +4790,7 @@
     "body_part": "upper arms",
     "category": "upper arms",
     "equipment": "barbell",
-    "fitriseEquipment": "barbell",
+    "fitriseEquipment": "gym",
     "target": "biceps",
     "secondary_muscles": [
       "forearms"
@@ -5250,7 +5250,7 @@
     "body_part": "upper arms",
     "category": "upper arms",
     "equipment": "barbell",
-    "fitriseEquipment": "barbell",
+    "fitriseEquipment": "gym",
     "target": "biceps",
     "secondary_muscles": [
       "forearms"
@@ -5844,7 +5844,7 @@
     "body_part": "upper arms",
     "category": "upper arms",
     "equipment": "barbell",
-    "fitriseEquipment": "barbell",
+    "fitriseEquipment": "gym",
     "target": "biceps",
     "secondary_muscles": [
       "forearms"
@@ -7863,7 +7863,7 @@
     "body_part": "chest",
     "category": "chest",
     "equipment": "assisted",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "pectorals",
     "secondary_muscles": [
       "shoulders",
@@ -7895,7 +7895,7 @@
     "body_part": "upper arms",
     "category": "upper arms",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "triceps",
     "secondary_muscles": [
       "chest",
@@ -7927,7 +7927,7 @@
     "body_part": "upper arms",
     "category": "upper arms",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "triceps",
     "secondary_muscles": [
       "chest",
@@ -7959,7 +7959,7 @@
     "body_part": "upper legs",
     "category": "upper legs",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "glutes",
     "secondary_muscles": [
       "hamstrings"
@@ -7990,7 +7990,7 @@
     "body_part": "back",
     "category": "back",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "pullup_bar",
     "target": "lats",
     "secondary_muscles": [
       "biceps",
@@ -8057,7 +8057,7 @@
     "body_part": "upper arms",
     "category": "upper arms",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "dumbbells",
     "target": "biceps",
     "secondary_muscles": [
       "forearms"
@@ -8088,7 +8088,7 @@
     "body_part": "upper arms",
     "category": "upper arms",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "pullup_bar",
     "target": "biceps",
     "secondary_muscles": [
       "forearms",
@@ -8119,7 +8119,7 @@
     "body_part": "upper arms",
     "category": "upper arms",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "pullup_bar",
     "target": "biceps",
     "secondary_muscles": [
       "forearms",
@@ -8150,7 +8150,7 @@
     "body_part": "upper arms",
     "category": "upper arms",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "triceps",
     "secondary_muscles": [
       "chest",
@@ -8216,7 +8216,7 @@
     "body_part": "waist",
     "category": "waist",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "abs",
     "secondary_muscles": [
       "obliques",
@@ -8311,7 +8311,7 @@
     "body_part": "back",
     "category": "back",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "upper back",
     "secondary_muscles": [
       "biceps",
@@ -8343,7 +8343,7 @@
     "body_part": "back",
     "category": "back",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "upper back",
     "secondary_muscles": [
       "biceps",
@@ -8407,7 +8407,7 @@
     "body_part": "back",
     "category": "back",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "dumbbells",
     "target": "upper back",
     "secondary_muscles": [
       "biceps",
@@ -8439,7 +8439,7 @@
     "body_part": "back",
     "category": "back",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "upper back",
     "secondary_muscles": [
       "biceps",
@@ -8472,7 +8472,7 @@
     "body_part": "back",
     "category": "back",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "dumbbells",
     "target": "upper back",
     "secondary_muscles": [
       "biceps",
@@ -8506,7 +8506,7 @@
     "body_part": "back",
     "category": "back",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "upper back",
     "secondary_muscles": [
       "biceps",
@@ -8538,7 +8538,7 @@
     "body_part": "back",
     "category": "back",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "upper back",
     "secondary_muscles": [
       "biceps",
@@ -8572,7 +8572,7 @@
     "body_part": "back",
     "category": "back",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "upper back",
     "secondary_muscles": [
       "biceps",
@@ -8636,7 +8636,7 @@
     "body_part": "lower legs",
     "category": "lower legs",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "calves",
     "secondary_muscles": [
       "quadriceps",
@@ -14092,7 +14092,7 @@
     "body_part": "waist",
     "category": "waist",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "abs",
     "secondary_muscles": [
       "hip flexors"
@@ -14124,7 +14124,7 @@
     "body_part": "upper legs",
     "category": "upper legs",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "quads",
     "secondary_muscles": [
       "hamstrings",
@@ -14189,7 +14189,7 @@
     "body_part": "chest",
     "category": "chest",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "dip_station",
     "target": "pectorals",
     "secondary_muscles": [
       "triceps",
@@ -14220,7 +14220,7 @@
     "body_part": "chest",
     "category": "chest",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "dip_station",
     "target": "pectorals",
     "secondary_muscles": [
       "triceps",
@@ -14255,7 +14255,7 @@
     "body_part": "chest",
     "category": "chest",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "dip_station",
     "target": "pectorals",
     "secondary_muscles": [
       "triceps",
@@ -14352,7 +14352,7 @@
     "body_part": "back",
     "category": "back",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "pullup_bar",
     "target": "lats",
     "secondary_muscles": [
       "biceps",
@@ -14384,7 +14384,7 @@
     "body_part": "back",
     "category": "back",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "pullup_bar",
     "target": "upper back",
     "secondary_muscles": [
       "biceps",
@@ -14513,7 +14513,7 @@
     "body_part": "back",
     "category": "back",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "pullup_bar",
     "target": "lats",
     "secondary_muscles": [
       "biceps",
@@ -14963,7 +14963,7 @@
     "body_part": "waist",
     "category": "waist",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "abs",
     "secondary_muscles": [
       "hip flexors"
@@ -14994,7 +14994,7 @@
     "body_part": "chest",
     "category": "chest",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "pectorals",
     "secondary_muscles": [
       "triceps",
@@ -15026,7 +15026,7 @@
     "body_part": "waist",
     "category": "waist",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "abs",
     "secondary_muscles": [
       "hip flexors",
@@ -15121,7 +15121,7 @@
     "body_part": "lower legs",
     "category": "lower legs",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "calves",
     "secondary_muscles": [
       "hamstrings",
@@ -15153,7 +15153,7 @@
     "body_part": "chest",
     "category": "chest",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "pectorals",
     "secondary_muscles": [
       "triceps",
@@ -15251,7 +15251,7 @@
     "body_part": "upper arms",
     "category": "upper arms",
     "equipment": "dumbbell",
-    "fitriseEquipment": "dumbbells",
+    "fitriseEquipment": "gym",
     "target": "biceps",
     "secondary_muscles": [
       "forearms"
@@ -15283,7 +15283,7 @@
     "body_part": "upper arms",
     "category": "upper arms",
     "equipment": "dumbbell",
-    "fitriseEquipment": "dumbbells",
+    "fitriseEquipment": "gym",
     "target": "biceps",
     "secondary_muscles": [
       "forearms"
@@ -15380,7 +15380,7 @@
     "body_part": "upper arms",
     "category": "upper arms",
     "equipment": "dumbbell",
-    "fitriseEquipment": "dumbbells",
+    "fitriseEquipment": "gym",
     "target": "biceps",
     "secondary_muscles": [
       "forearms",
@@ -15412,7 +15412,7 @@
     "body_part": "upper arms",
     "category": "upper arms",
     "equipment": "dumbbell",
-    "fitriseEquipment": "dumbbells",
+    "fitriseEquipment": "gym",
     "target": "biceps",
     "secondary_muscles": [
       "forearms"
@@ -15704,7 +15704,7 @@
     "body_part": "upper arms",
     "category": "upper arms",
     "equipment": "dumbbell",
-    "fitriseEquipment": "dumbbells",
+    "fitriseEquipment": "gym",
     "target": "biceps",
     "secondary_muscles": [
       "forearms",
@@ -15898,7 +15898,7 @@
     "body_part": "upper arms",
     "category": "upper arms",
     "equipment": "dumbbell",
-    "fitriseEquipment": "dumbbells",
+    "fitriseEquipment": "gym",
     "target": "biceps",
     "secondary_muscles": [
       "forearms",
@@ -16651,7 +16651,7 @@
     "body_part": "chest",
     "category": "chest",
     "equipment": "dumbbell",
-    "fitriseEquipment": "dumbbells",
+    "fitriseEquipment": "gym",
     "target": "pectorals",
     "secondary_muscles": [
       "shoulders",
@@ -16880,7 +16880,7 @@
     "body_part": "upper arms",
     "category": "upper arms",
     "equipment": "dumbbell",
-    "fitriseEquipment": "dumbbells",
+    "fitriseEquipment": "gym",
     "target": "biceps",
     "secondary_muscles": [
       "forearms"
@@ -17240,7 +17240,7 @@
     "body_part": "chest",
     "category": "chest",
     "equipment": "dumbbell",
-    "fitriseEquipment": "dumbbells",
+    "fitriseEquipment": "gym",
     "target": "pectorals",
     "secondary_muscles": [
       "shoulders"
@@ -17337,7 +17337,7 @@
     "body_part": "upper arms",
     "category": "upper arms",
     "equipment": "dumbbell",
-    "fitriseEquipment": "dumbbells",
+    "fitriseEquipment": "gym",
     "target": "triceps",
     "secondary_muscles": [
       "chest",
@@ -17438,7 +17438,7 @@
     "body_part": "chest",
     "category": "chest",
     "equipment": "dumbbell",
-    "fitriseEquipment": "dumbbells",
+    "fitriseEquipment": "gym",
     "target": "pectorals",
     "secondary_muscles": [
       "shoulders"
@@ -17504,7 +17504,7 @@
     "body_part": "upper arms",
     "category": "upper arms",
     "equipment": "dumbbell",
-    "fitriseEquipment": "dumbbells",
+    "fitriseEquipment": "gym",
     "target": "triceps",
     "secondary_muscles": [
       "shoulders",
@@ -17602,7 +17602,7 @@
     "body_part": "chest",
     "category": "chest",
     "equipment": "dumbbell",
-    "fitriseEquipment": "dumbbells",
+    "fitriseEquipment": "gym",
     "target": "pectorals",
     "secondary_muscles": [
       "shoulders",
@@ -17669,7 +17669,7 @@
     "body_part": "chest",
     "category": "chest",
     "equipment": "dumbbell",
-    "fitriseEquipment": "dumbbells",
+    "fitriseEquipment": "gym",
     "target": "pectorals",
     "secondary_muscles": [
       "shoulders",
@@ -18086,7 +18086,7 @@
     "body_part": "upper arms",
     "category": "upper arms",
     "equipment": "dumbbell",
-    "fitriseEquipment": "dumbbells",
+    "fitriseEquipment": "gym",
     "target": "triceps",
     "secondary_muscles": [
       "shoulders",
@@ -18118,7 +18118,7 @@
     "body_part": "upper arms",
     "category": "upper arms",
     "equipment": "dumbbell",
-    "fitriseEquipment": "dumbbells",
+    "fitriseEquipment": "gym",
     "target": "biceps",
     "secondary_muscles": [
       "forearms"
@@ -18756,7 +18756,7 @@
     "body_part": "chest",
     "category": "chest",
     "equipment": "dumbbell",
-    "fitriseEquipment": "dumbbells",
+    "fitriseEquipment": "gym",
     "target": "pectorals",
     "secondary_muscles": [
       "triceps",
@@ -19173,7 +19173,7 @@
     "body_part": "chest",
     "category": "chest",
     "equipment": "dumbbell",
-    "fitriseEquipment": "dumbbells",
+    "fitriseEquipment": "gym",
     "target": "pectorals",
     "secondary_muscles": [
       "shoulders",
@@ -19207,7 +19207,7 @@
     "body_part": "upper arms",
     "category": "upper arms",
     "equipment": "dumbbell",
-    "fitriseEquipment": "dumbbells",
+    "fitriseEquipment": "gym",
     "target": "biceps",
     "secondary_muscles": [
       "forearms"
@@ -19271,7 +19271,7 @@
     "body_part": "chest",
     "category": "chest",
     "equipment": "dumbbell",
-    "fitriseEquipment": "dumbbells",
+    "fitriseEquipment": "gym",
     "target": "pectorals",
     "secondary_muscles": [
       "shoulders",
@@ -19304,7 +19304,7 @@
     "body_part": "upper arms",
     "category": "upper arms",
     "equipment": "dumbbell",
-    "fitriseEquipment": "dumbbells",
+    "fitriseEquipment": "gym",
     "target": "triceps",
     "secondary_muscles": [
       "shoulders"
@@ -19335,7 +19335,7 @@
     "body_part": "upper arms",
     "category": "upper arms",
     "equipment": "dumbbell",
-    "fitriseEquipment": "dumbbells",
+    "fitriseEquipment": "gym",
     "target": "biceps",
     "secondary_muscles": [
       "forearms"
@@ -19367,7 +19367,7 @@
     "body_part": "upper arms",
     "category": "upper arms",
     "equipment": "dumbbell",
-    "fitriseEquipment": "dumbbells",
+    "fitriseEquipment": "gym",
     "target": "triceps",
     "secondary_muscles": [
       "shoulders",
@@ -19532,7 +19532,7 @@
     "body_part": "chest",
     "category": "chest",
     "equipment": "dumbbell",
-    "fitriseEquipment": "dumbbells",
+    "fitriseEquipment": "gym",
     "target": "pectorals",
     "secondary_muscles": [
       "shoulders",
@@ -19626,7 +19626,7 @@
     "body_part": "chest",
     "category": "chest",
     "equipment": "dumbbell",
-    "fitriseEquipment": "dumbbells",
+    "fitriseEquipment": "gym",
     "target": "pectorals",
     "secondary_muscles": [
       "triceps",
@@ -19757,7 +19757,7 @@
     "body_part": "upper arms",
     "category": "upper arms",
     "equipment": "dumbbell",
-    "fitriseEquipment": "dumbbells",
+    "fitriseEquipment": "gym",
     "target": "biceps",
     "secondary_muscles": [
       "forearms"
@@ -19818,7 +19818,7 @@
     "body_part": "upper arms",
     "category": "upper arms",
     "equipment": "dumbbell",
-    "fitriseEquipment": "dumbbells",
+    "fitriseEquipment": "gym",
     "target": "biceps",
     "secondary_muscles": [
       "forearms"
@@ -20173,7 +20173,7 @@
     "body_part": "upper arms",
     "category": "upper arms",
     "equipment": "dumbbell",
-    "fitriseEquipment": "dumbbells",
+    "fitriseEquipment": "gym",
     "target": "biceps",
     "secondary_muscles": [
       "forearms"
@@ -20205,7 +20205,7 @@
     "body_part": "chest",
     "category": "chest",
     "equipment": "dumbbell",
-    "fitriseEquipment": "dumbbells",
+    "fitriseEquipment": "gym",
     "target": "pectorals",
     "secondary_muscles": [
       "shoulders",
@@ -20564,7 +20564,7 @@
     "body_part": "upper arms",
     "category": "upper arms",
     "equipment": "dumbbell",
-    "fitriseEquipment": "dumbbells",
+    "fitriseEquipment": "gym",
     "target": "biceps",
     "secondary_muscles": [
       "forearms"
@@ -20597,7 +20597,7 @@
     "body_part": "upper arms",
     "category": "upper arms",
     "equipment": "dumbbell",
-    "fitriseEquipment": "dumbbells",
+    "fitriseEquipment": "gym",
     "target": "biceps",
     "secondary_muscles": [
       "forearms"
@@ -20628,7 +20628,7 @@
     "body_part": "chest",
     "category": "chest",
     "equipment": "dumbbell",
-    "fitriseEquipment": "dumbbells",
+    "fitriseEquipment": "gym",
     "target": "pectorals",
     "secondary_muscles": [
       "shoulders",
@@ -20792,7 +20792,7 @@
     "body_part": "chest",
     "category": "chest",
     "equipment": "dumbbell",
-    "fitriseEquipment": "dumbbells",
+    "fitriseEquipment": "gym",
     "target": "pectorals",
     "secondary_muscles": [
       "triceps",
@@ -20828,7 +20828,7 @@
     "body_part": "chest",
     "category": "chest",
     "equipment": "dumbbell",
-    "fitriseEquipment": "dumbbells",
+    "fitriseEquipment": "gym",
     "target": "pectorals",
     "secondary_muscles": [
       "triceps",
@@ -21322,7 +21322,7 @@
     "body_part": "upper arms",
     "category": "upper arms",
     "equipment": "dumbbell",
-    "fitriseEquipment": "dumbbells",
+    "fitriseEquipment": "gym",
     "target": "biceps",
     "secondary_muscles": [
       "forearms"
@@ -21549,7 +21549,7 @@
     "body_part": "upper arms",
     "category": "upper arms",
     "equipment": "dumbbell",
-    "fitriseEquipment": "dumbbells",
+    "fitriseEquipment": "gym",
     "target": "biceps",
     "secondary_muscles": [
       "forearms"
@@ -21807,7 +21807,7 @@
     "body_part": "upper arms",
     "category": "upper arms",
     "equipment": "dumbbell",
-    "fitriseEquipment": "dumbbells",
+    "fitriseEquipment": "gym",
     "target": "biceps",
     "secondary_muscles": [
       "forearms"
@@ -22158,7 +22158,7 @@
     "body_part": "upper arms",
     "category": "upper arms",
     "equipment": "dumbbell",
-    "fitriseEquipment": "dumbbells",
+    "fitriseEquipment": "gym",
     "target": "biceps",
     "secondary_muscles": [
       "forearms",
@@ -22387,7 +22387,7 @@
     "body_part": "upper arms",
     "category": "upper arms",
     "equipment": "dumbbell",
-    "fitriseEquipment": "dumbbells",
+    "fitriseEquipment": "gym",
     "target": "biceps",
     "secondary_muscles": [
       "forearms"
@@ -23606,7 +23606,7 @@
     "body_part": "upper arms",
     "category": "upper arms",
     "equipment": "dumbbell",
-    "fitriseEquipment": "dumbbells",
+    "fitriseEquipment": "gym",
     "target": "biceps",
     "secondary_muscles": [
       "forearms"
@@ -23701,7 +23701,7 @@
     "body_part": "upper arms",
     "category": "upper arms",
     "equipment": "dumbbell",
-    "fitriseEquipment": "dumbbells",
+    "fitriseEquipment": "gym",
     "target": "biceps",
     "secondary_muscles": [
       "forearms"
@@ -24324,7 +24324,7 @@
     "body_part": "upper arms",
     "category": "upper arms",
     "equipment": "dumbbell",
-    "fitriseEquipment": "dumbbells",
+    "fitriseEquipment": "gym",
     "target": "biceps",
     "secondary_muscles": [
       "forearms"
@@ -24419,7 +24419,7 @@
     "body_part": "upper arms",
     "category": "upper arms",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "dip_station",
     "target": "triceps",
     "secondary_muscles": [
       "chest",
@@ -24451,7 +24451,7 @@
     "body_part": "back",
     "category": "back",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "upper back",
     "secondary_muscles": [
       "triceps",
@@ -24516,7 +24516,7 @@
     "body_part": "back",
     "category": "back",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "upper back",
     "secondary_muscles": [
       "shoulders",
@@ -24905,7 +24905,7 @@
     "body_part": "lower legs",
     "category": "lower legs",
     "equipment": "dumbbell",
-    "fitriseEquipment": "dumbbells",
+    "fitriseEquipment": "gym",
     "target": "calves",
     "secondary_muscles": [
       "hamstrings",
@@ -24938,7 +24938,7 @@
     "body_part": "lower legs",
     "category": "lower legs",
     "equipment": "dumbbell",
-    "fitriseEquipment": "dumbbells",
+    "fitriseEquipment": "gym",
     "target": "calves",
     "secondary_muscles": [
       "hamstrings",
@@ -24972,7 +24972,7 @@
     "body_part": "lower legs",
     "category": "lower legs",
     "equipment": "dumbbell",
-    "fitriseEquipment": "dumbbells",
+    "fitriseEquipment": "gym",
     "target": "calves",
     "secondary_muscles": [
       "quadriceps",
@@ -25207,7 +25207,7 @@
     "body_part": "upper arms",
     "category": "upper arms",
     "equipment": "dumbbell",
-    "fitriseEquipment": "dumbbells",
+    "fitriseEquipment": "gym",
     "target": "triceps",
     "secondary_muscles": [
       "shoulders"
@@ -25238,7 +25238,7 @@
     "body_part": "upper arms",
     "category": "upper arms",
     "equipment": "ez barbell",
-    "fitriseEquipment": "barbell",
+    "fitriseEquipment": "gym",
     "target": "triceps",
     "secondary_muscles": [
       "shoulders"
@@ -25459,7 +25459,7 @@
     "body_part": "upper arms",
     "category": "upper arms",
     "equipment": "ez barbell",
-    "fitriseEquipment": "barbell",
+    "fitriseEquipment": "gym",
     "target": "biceps",
     "secondary_muscles": [
       "forearms"
@@ -25715,7 +25715,7 @@
     "body_part": "upper arms",
     "category": "upper arms",
     "equipment": "ez barbell",
-    "fitriseEquipment": "barbell",
+    "fitriseEquipment": "gym",
     "target": "biceps",
     "secondary_muscles": [
       "forearms"
@@ -25812,7 +25812,7 @@
     "body_part": "upper arms",
     "category": "upper arms",
     "equipment": "ez barbell",
-    "fitriseEquipment": "barbell",
+    "fitriseEquipment": "gym",
     "target": "biceps",
     "secondary_muscles": [
       "forearms"
@@ -25844,7 +25844,7 @@
     "body_part": "upper arms",
     "category": "upper arms",
     "equipment": "ez barbell",
-    "fitriseEquipment": "barbell",
+    "fitriseEquipment": "gym",
     "target": "biceps",
     "secondary_muscles": [
       "forearms"
@@ -26038,7 +26038,7 @@
     "body_part": "waist",
     "category": "waist",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "abs",
     "secondary_muscles": [
       "obliques",
@@ -26168,7 +26168,7 @@
     "body_part": "upper legs",
     "category": "upper legs",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "glutes",
     "secondary_muscles": [
       "hip flexors",
@@ -26347,8 +26347,8 @@
     "gif_url": "videos/3301-rQhGcin.gif",
     "image": "images/3301-rQhGcin.jpg",
     "media_id": "rQhGcin",
-    "difficulty": "Principiante",
-    "rank": "Rango E",
+    "difficulty": "Avanzado",
+    "rank": "Rango B - A",
     "baseSets": 3,
     "baseReps": "12 - 15 reps",
     "targetCount": 12,
@@ -26363,7 +26363,7 @@
     "body_part": "waist",
     "category": "waist",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "pullup_bar",
     "target": "abs",
     "secondary_muscles": [
       "lats",
@@ -26398,7 +26398,7 @@
     "body_part": "back",
     "category": "back",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "pullup_bar",
     "target": "upper back",
     "secondary_muscles": [
       "core",
@@ -26481,8 +26481,8 @@
     "gif_url": "videos/3315-YRaCa5Y.gif",
     "image": "images/3315-YRaCa5Y.jpg",
     "media_id": "YRaCa5Y",
-    "difficulty": "Principiante",
-    "rank": "Rango E",
+    "difficulty": "Avanzado",
+    "rank": "Rango B - A",
     "baseSets": 3,
     "baseReps": "12 - 15 reps",
     "targetCount": 12,
@@ -26515,8 +26515,8 @@
     "gif_url": "videos/3299-YZ4961r.gif",
     "image": "images/3299-YZ4961r.jpg",
     "media_id": "YZ4961r",
-    "difficulty": "Principiante",
-    "rank": "Rango E",
+    "difficulty": "Avanzado",
+    "rank": "Rango B - A",
     "baseSets": 3,
     "baseReps": "12 - 15 reps",
     "targetCount": 12,
@@ -26531,7 +26531,7 @@
     "body_part": "chest",
     "category": "chest",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "pectorals",
     "secondary_muscles": [
       "shoulders",
@@ -26566,7 +26566,7 @@
     "body_part": "back",
     "category": "back",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "pullup_bar",
     "target": "lats",
     "secondary_muscles": [
       "biceps",
@@ -26633,7 +26633,7 @@
     "body_part": "upper legs",
     "category": "upper legs",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "glutes",
     "secondary_muscles": [
       "hamstrings",
@@ -26665,7 +26665,7 @@
     "body_part": "upper legs",
     "category": "upper legs",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "hamstrings",
     "secondary_muscles": [
       "glutes",
@@ -26699,7 +26699,7 @@
     "body_part": "waist",
     "category": "waist",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "pullup_bar",
     "target": "abs",
     "secondary_muscles": [
       "forearms",
@@ -26831,7 +26831,7 @@
     "body_part": "cardio",
     "category": "cardio",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "cardiovascular system",
     "secondary_muscles": [
       "quadriceps",
@@ -26895,7 +26895,7 @@
     "body_part": "upper legs",
     "category": "upper legs",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "hamstrings",
     "secondary_muscles": [
       "glutes"
@@ -27093,7 +27093,7 @@
     "body_part": "waist",
     "category": "waist",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "pullup_bar",
     "target": "abs",
     "secondary_muscles": [
       "hip flexors",
@@ -27124,7 +27124,7 @@
     "body_part": "waist",
     "category": "waist",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "pullup_bar",
     "target": "abs",
     "secondary_muscles": [
       "hip flexors"
@@ -27155,7 +27155,7 @@
     "body_part": "waist",
     "category": "waist",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "pullup_bar",
     "target": "abs",
     "secondary_muscles": [
       "obliques"
@@ -27186,7 +27186,7 @@
     "body_part": "waist",
     "category": "waist",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "pullup_bar",
     "target": "abs",
     "secondary_muscles": [
       "hip flexors",
@@ -27218,7 +27218,7 @@
     "body_part": "waist",
     "category": "waist",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "pullup_bar",
     "target": "abs",
     "secondary_muscles": [
       "hip flexors"
@@ -27248,7 +27248,7 @@
     "body_part": "waist",
     "category": "waist",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "pullup_bar",
     "target": "abs",
     "secondary_muscles": [
       "hip flexors"
@@ -27279,7 +27279,7 @@
     "body_part": "waist",
     "category": "waist",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "pullup_bar",
     "target": "abs",
     "secondary_muscles": [
       "obliques",
@@ -27443,7 +27443,7 @@
     "body_part": "back",
     "category": "back",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "spine",
     "secondary_muscles": [
       "glutes",
@@ -27475,7 +27475,7 @@
     "body_part": "back",
     "category": "back",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "spine",
     "secondary_muscles": [
       "glutes",
@@ -27507,7 +27507,7 @@
     "body_part": "upper arms",
     "category": "upper arms",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "dip_station",
     "target": "triceps",
     "secondary_muscles": [
       "chest",
@@ -27604,7 +27604,7 @@
     "body_part": "upper arms",
     "category": "upper arms",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "triceps",
     "secondary_muscles": [
       "chest",
@@ -27636,7 +27636,7 @@
     "body_part": "waist",
     "category": "waist",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "abs",
     "secondary_muscles": [
       "hip flexors"
@@ -27667,7 +27667,7 @@
     "body_part": "chest",
     "category": "chest",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "pectorals",
     "secondary_muscles": [
       "triceps",
@@ -27701,7 +27701,7 @@
     "body_part": "chest",
     "category": "chest",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "pectorals",
     "secondary_muscles": [
       "triceps",
@@ -27733,7 +27733,7 @@
     "body_part": "chest",
     "category": "chest",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "pectorals",
     "secondary_muscles": [
       "triceps",
@@ -27765,7 +27765,7 @@
     "body_part": "chest",
     "category": "chest",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "pectorals",
     "secondary_muscles": [
       "triceps",
@@ -27797,7 +27797,7 @@
     "body_part": "chest",
     "category": "chest",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "serratus anterior",
     "secondary_muscles": [
       "triceps",
@@ -27831,7 +27831,7 @@
     "body_part": "waist",
     "category": "waist",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "abs",
     "secondary_muscles": [
       "obliques"
@@ -27898,7 +27898,7 @@
     "body_part": "upper legs",
     "category": "upper legs",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "hamstrings",
     "secondary_muscles": [
       "glutes",
@@ -27930,7 +27930,7 @@
     "body_part": "upper legs",
     "category": "upper legs",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "hamstrings",
     "secondary_muscles": [
       "glutes",
@@ -27963,7 +27963,7 @@
     "body_part": "back",
     "category": "back",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "pullup_bar",
     "target": "upper back",
     "secondary_muscles": [
       "biceps",
@@ -27997,7 +27997,7 @@
     "body_part": "back",
     "category": "back",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "pullup_bar",
     "target": "upper back",
     "secondary_muscles": [
       "biceps",
@@ -28030,7 +28030,7 @@
     "body_part": "back",
     "category": "back",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "upper back",
     "secondary_muscles": [
       "biceps",
@@ -28064,7 +28064,7 @@
     "body_part": "back",
     "category": "back",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "pullup_bar",
     "target": "upper back",
     "secondary_muscles": [
       "biceps",
@@ -28097,7 +28097,7 @@
     "body_part": "back",
     "category": "back",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "upper back",
     "secondary_muscles": [
       "biceps",
@@ -28197,7 +28197,7 @@
     "body_part": "chest",
     "category": "chest",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "pectorals",
     "secondary_muscles": [
       "shoulders",
@@ -29824,7 +29824,7 @@
     "body_part": "upper legs",
     "category": "upper legs",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "hamstrings",
     "secondary_muscles": [
       "quadriceps",
@@ -29856,7 +29856,7 @@
     "body_part": "back",
     "category": "back",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "pullup_bar",
     "target": "lats",
     "secondary_muscles": [
       "biceps",
@@ -30053,7 +30053,7 @@
     "body_part": "chest",
     "category": "chest",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "dip_station",
     "target": "pectorals",
     "secondary_muscles": [
       "triceps",
@@ -30084,7 +30084,7 @@
     "body_part": "back",
     "category": "back",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "pullup_bar",
     "target": "lats",
     "secondary_muscles": [
       "biceps",
@@ -30230,8 +30230,8 @@
     "gif_url": "videos/3300-LYJodFS.gif",
     "image": "images/3300-LYJodFS.jpg",
     "media_id": "LYJodFS",
-    "difficulty": "Principiante",
-    "rank": "Rango E",
+    "difficulty": "Avanzado",
+    "rank": "Rango B - A",
     "baseSets": 3,
     "baseReps": "12 - 15 reps",
     "targetCount": 12,
@@ -30279,7 +30279,7 @@
     "body_part": "waist",
     "category": "waist",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "abs",
     "secondary_muscles": [
       "hip flexors",
@@ -30311,7 +30311,7 @@
     "body_part": "upper legs",
     "category": "upper legs",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "hamstrings",
     "secondary_muscles": [
       "glutes"
@@ -32908,7 +32908,7 @@
     "body_part": "waist",
     "category": "waist",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "abs",
     "secondary_muscles": [
       "hip flexors"
@@ -32939,7 +32939,7 @@
     "body_part": "waist",
     "category": "waist",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "abs",
     "secondary_muscles": [
       "hip flexors"
@@ -33323,7 +33323,7 @@
     "body_part": "back",
     "category": "back",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "pullup_bar",
     "target": "lats",
     "secondary_muscles": [
       "biceps",
@@ -33422,7 +33422,7 @@
     "body_part": "upper legs",
     "category": "upper legs",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "resistance_band",
     "target": "glutes",
     "secondary_muscles": [
       "hamstrings",
@@ -33487,7 +33487,7 @@
     "body_part": "back",
     "category": "back",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "pullup_bar",
     "target": "lats",
     "secondary_muscles": [
       "biceps",
@@ -33522,7 +33522,7 @@
     "body_part": "back",
     "category": "back",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "pullup_bar",
     "target": "lats",
     "secondary_muscles": [
       "biceps",
@@ -33620,7 +33620,7 @@
     "body_part": "waist",
     "category": "waist",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "abs",
     "secondary_muscles": [
       "hip flexors"
@@ -33651,7 +33651,7 @@
     "body_part": "waist",
     "category": "waist",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "abs",
     "secondary_muscles": [
       "obliques"
@@ -33810,7 +33810,7 @@
     "body_part": "back",
     "category": "back",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "pullup_bar",
     "target": "lats",
     "secondary_muscles": [
       "biceps",
@@ -33843,7 +33843,7 @@
     "body_part": "upper arms",
     "category": "upper arms",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "triceps",
     "secondary_muscles": [
       "chest",
@@ -33908,7 +33908,7 @@
     "body_part": "back",
     "category": "back",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "upper back",
     "secondary_muscles": [
       "biceps",
@@ -33941,7 +33941,7 @@
     "body_part": "lower legs",
     "category": "lower legs",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "calves",
     "secondary_muscles": [
       "hamstrings",
@@ -34006,7 +34006,7 @@
     "body_part": "upper legs",
     "category": "upper legs",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "glutes",
     "secondary_muscles": [
       "quadriceps",
@@ -34406,7 +34406,7 @@
     "body_part": "upper legs",
     "category": "upper legs",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "glutes",
     "secondary_muscles": [
       "quadriceps",
@@ -34575,7 +34575,7 @@
     "body_part": "back",
     "category": "back",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "pullup_bar",
     "target": "lats",
     "secondary_muscles": [
       "biceps",
@@ -34639,7 +34639,7 @@
     "body_part": "back",
     "category": "back",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "pullup_bar",
     "target": "lats",
     "secondary_muscles": [
       "biceps",
@@ -35167,7 +35167,7 @@
     "body_part": "upper legs",
     "category": "upper legs",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "quads",
     "secondary_muscles": [
       "hamstrings",
@@ -35295,7 +35295,7 @@
     "body_part": "upper legs",
     "category": "upper legs",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "glutes",
     "secondary_muscles": [
       "hamstrings",
@@ -35359,7 +35359,7 @@
     "body_part": "back",
     "category": "back",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "pullup_bar",
     "target": "lats",
     "secondary_muscles": [
       "biceps",
@@ -35683,7 +35683,7 @@
     "body_part": "upper arms",
     "category": "upper arms",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "dip_station",
     "target": "triceps",
     "secondary_muscles": [
       "chest",
@@ -35747,7 +35747,7 @@
     "body_part": "back",
     "category": "back",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "pullup_bar",
     "target": "lats",
     "secondary_muscles": [
       "biceps",
@@ -35812,7 +35812,7 @@
     "body_part": "upper legs",
     "category": "upper legs",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "glutes",
     "secondary_muscles": [
       "hamstrings",
@@ -35879,7 +35879,7 @@
     "body_part": "upper arms",
     "category": "upper arms",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "triceps",
     "secondary_muscles": [
       "chest",
@@ -35944,7 +35944,7 @@
     "body_part": "back",
     "category": "back",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "pullup_bar",
     "target": "lats",
     "secondary_muscles": [
       "biceps",
@@ -36305,7 +36305,7 @@
     "body_part": "cardio",
     "category": "cardio",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "cardiovascular system",
     "secondary_muscles": [
       "quadriceps",
@@ -36403,7 +36403,7 @@
     "body_part": "back",
     "category": "back",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "traps",
     "secondary_muscles": [
       "rhomboids",
@@ -36467,7 +36467,7 @@
     "body_part": "back",
     "category": "back",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "pullup_bar",
     "target": "traps",
     "secondary_muscles": [
       "biceps",
@@ -36533,7 +36533,7 @@
     "body_part": "lower legs",
     "category": "lower legs",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "calves",
     "secondary_muscles": [
       "hamstrings"
@@ -36596,7 +36596,7 @@
     "body_part": "waist",
     "category": "waist",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "abs",
     "secondary_muscles": [
       "hip flexors"
@@ -36627,7 +36627,7 @@
     "body_part": "back",
     "category": "back",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "lats",
     "secondary_muscles": [
       "glutes",
@@ -36659,7 +36659,7 @@
     "body_part": "upper legs",
     "category": "upper legs",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "glutes",
     "secondary_muscles": [
       "hamstrings"
@@ -36757,7 +36757,7 @@
     "body_part": "upper legs",
     "category": "upper legs",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "hamstrings",
     "secondary_muscles": [
       "glutes",
@@ -36789,7 +36789,7 @@
     "body_part": "upper legs",
     "category": "upper legs",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "hamstrings",
     "secondary_muscles": [
       "glutes",
@@ -36822,7 +36822,7 @@
     "body_part": "upper legs",
     "category": "upper legs",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "hamstrings",
     "secondary_muscles": [
       "glutes",
@@ -36922,7 +36922,7 @@
     "body_part": "back",
     "category": "back",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "pullup_bar",
     "target": "lats",
     "secondary_muscles": [
       "biceps",
@@ -37086,7 +37086,7 @@
     "body_part": "waist",
     "category": "waist",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "dip_station",
     "target": "abs",
     "secondary_muscles": [
       "obliques",
@@ -37215,7 +37215,7 @@
     "body_part": "upper legs",
     "category": "upper legs",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "adductors",
     "secondary_muscles": [
       "obliques",
@@ -37347,7 +37347,7 @@
     "body_part": "back",
     "category": "back",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "pullup_bar",
     "target": "lats",
     "secondary_muscles": [
       "biceps",
@@ -37508,7 +37508,7 @@
     "body_part": "upper legs",
     "category": "upper legs",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "hamstrings",
     "secondary_muscles": [
       "glutes",
@@ -37575,7 +37575,7 @@
     "body_part": "upper legs",
     "category": "upper legs",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "quads",
     "secondary_muscles": [
       "calves",
@@ -37775,7 +37775,7 @@
     "body_part": "back",
     "category": "back",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "pullup_bar",
     "target": "upper back",
     "secondary_muscles": [
       "shoulders",
@@ -40333,8 +40333,8 @@
     "gif_url": "videos/3291-zd4P4B2.gif",
     "image": "images/3291-zd4P4B2.jpg",
     "media_id": "zd4P4B2",
-    "difficulty": "Intermedio",
-    "rank": "Rango D",
+    "difficulty": "Avanzado",
+    "rank": "Rango B - A",
     "baseSets": 3,
     "baseReps": "10 - 12 reps",
     "targetCount": 10,
@@ -40416,7 +40416,7 @@
     "body_part": "lower legs",
     "category": "lower legs",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "calves",
     "secondary_muscles": [
       "ankles",
@@ -40479,7 +40479,7 @@
     "body_part": "lower legs",
     "category": "lower legs",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "calves",
     "secondary_muscles": [
       "hamstrings",
@@ -40777,7 +40777,7 @@
     "body_part": "waist",
     "category": "waist",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "abs",
     "secondary_muscles": [
       "shoulders",
@@ -40826,8 +40826,8 @@
     "gif_url": "videos/3298-BL3GHeY.gif",
     "image": "images/3298-BL3GHeY.jpg",
     "media_id": "BL3GHeY",
-    "difficulty": "Principiante",
-    "rank": "Rango E",
+    "difficulty": "Avanzado",
+    "rank": "Rango B - A",
     "baseSets": 3,
     "baseReps": "12 - 15 reps",
     "targetCount": 12,
@@ -40907,7 +40907,7 @@
     "body_part": "waist",
     "category": "waist",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "abs",
     "secondary_muscles": [
       "obliques",
@@ -40940,7 +40940,7 @@
     "body_part": "chest",
     "category": "chest",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "pectorals",
     "secondary_muscles": [
       "triceps",
@@ -40974,7 +40974,7 @@
     "body_part": "waist",
     "category": "waist",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "abs",
     "secondary_muscles": [
       "hip flexors"
@@ -41004,7 +41004,7 @@
     "body_part": "back",
     "category": "back",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "upper back",
     "secondary_muscles": [
       "biceps",
@@ -41038,7 +41038,7 @@
     "body_part": "upper legs",
     "category": "upper legs",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "quads",
     "secondary_muscles": [
       "glutes",
@@ -41104,7 +41104,7 @@
     "body_part": "cardio",
     "category": "cardio",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "pullup_bar",
     "target": "cardiovascular system",
     "secondary_muscles": [
       "shoulders",
@@ -41136,7 +41136,7 @@
     "body_part": "upper arms",
     "category": "upper arms",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "triceps",
     "secondary_muscles": [
       "chest",
@@ -41203,7 +41203,7 @@
     "body_part": "upper legs",
     "category": "upper legs",
     "equipment": "trap bar",
-    "fitriseEquipment": "barbell",
+    "fitriseEquipment": "gym",
     "target": "glutes",
     "secondary_muscles": [
       "hamstrings",
@@ -41237,7 +41237,7 @@
     "body_part": "upper arms",
     "category": "upper arms",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "triceps",
     "secondary_muscles": [
       "chest",
@@ -41269,7 +41269,7 @@
     "body_part": "upper arms",
     "category": "upper arms",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "triceps",
     "secondary_muscles": [
       "chest",
@@ -41301,7 +41301,7 @@
     "body_part": "upper arms",
     "category": "upper arms",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "triceps",
     "secondary_muscles": [
       "chest",
@@ -41333,7 +41333,7 @@
     "body_part": "upper arms",
     "category": "upper arms",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "triceps",
     "secondary_muscles": [
       "chest",
@@ -41366,7 +41366,7 @@
     "body_part": "upper arms",
     "category": "upper arms",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "triceps",
     "secondary_muscles": [
       "shoulders"
@@ -41528,7 +41528,7 @@
     "body_part": "waist",
     "category": "waist",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "dip_station",
     "target": "abs",
     "secondary_muscles": [
       "obliques",
@@ -41562,7 +41562,7 @@
     "body_part": "waist",
     "category": "waist",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "dip_station",
     "target": "abs",
     "secondary_muscles": [
       "obliques",
@@ -41723,7 +41723,7 @@
     "body_part": "waist",
     "category": "waist",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "dip_station",
     "target": "abs",
     "secondary_muscles": [
       "hip flexors"
@@ -43104,7 +43104,7 @@
     "body_part": "cardio",
     "category": "cardio",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "gym",
     "target": "cardiovascular system",
     "secondary_muscles": [
       "quadriceps",
@@ -43137,7 +43137,7 @@
     "body_part": "back",
     "category": "back",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "pullup_bar",
     "target": "lats",
     "secondary_muscles": [
       "biceps",
@@ -43169,7 +43169,7 @@
     "body_part": "back",
     "category": "back",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "pullup_bar",
     "target": "lats",
     "secondary_muscles": [
       "biceps",
@@ -43234,7 +43234,7 @@
     "body_part": "chest",
     "category": "chest",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "dip_station",
     "target": "pectorals",
     "secondary_muscles": [
       "triceps",
@@ -43265,7 +43265,7 @@
     "body_part": "waist",
     "category": "waist",
     "equipment": "body weight",
-    "fitriseEquipment": "none",
+    "fitriseEquipment": "pullup_bar",
     "target": "abs",
     "secondary_muscles": [
       "quadriceps",

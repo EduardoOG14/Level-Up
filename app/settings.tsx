@@ -39,13 +39,15 @@ import { getCurrentAppVersion } from '../services/updateService';
 import { PlanAlarmModal } from '../components/plans/PlanAlarmModal';
 import { SmartwatchSyncModal } from '../components/smartwatch/SmartwatchSyncModal';
 import { CortexKeyModal } from '../components/ai/CortexKeyModal';
+import { formatEquipmentSummary } from '../constants/exercises';
 
 const EQUIPMENT_OPTIONS: Array<{ id: string; label: string; icon: keyof typeof Ionicons.glyphMap; desc: string }> = [
-  { id: 'none', label: 'Sin equipo (Peso corporal)', icon: 'body-outline', desc: 'Flexiones, sentadillas, planchas' },
+  { id: 'none', label: 'Sin equipo (Peso corporal)', icon: 'body-outline', desc: 'Flexiones, sentadillas, planchas en suelo' },
   { id: 'dumbbells', label: 'Mancuernas', icon: 'barbell-outline', desc: 'Mancuernas ajustables o peso fijo' },
-  { id: 'resistance_band', label: 'Bandas elásticas', icon: 'resize-outline', desc: 'Bandas de resistencia y bucles' },
-  { id: 'gym', label: 'Gimnasio completo', icon: 'fitness-outline', desc: 'Poleas, máquinas y barras' },
   { id: 'barbell', label: 'Barra y discos', icon: 'barbell', desc: 'Barra olímpica con discos' },
+  { id: 'resistance_band', label: 'Bandas elásticas', icon: 'resize-outline', desc: 'Bandas de resistencia y bucles' },
+  { id: 'pullup_bar', label: 'Barra de dominadas', icon: 'reorder-two-outline', desc: 'Dominadas y elevaciones colgado' },
+  { id: 'gym', label: 'Gimnasio completo', icon: 'fitness-outline', desc: 'Poleas, máquinas, bancos y pesas' },
 ];
 
 export default function SettingsScreen() {
@@ -301,7 +303,7 @@ export default function SettingsScreen() {
             </View>
             <View style={styles.rowText}>
               <Text style={styles.rowTitle}>Equipamiento Disponible</Text>
-              <Text style={styles.rowSub}>{(user.equipment || ['none']).join(', ')}</Text>
+              <Text style={styles.rowSub}>{formatEquipmentSummary(user.equipment)}</Text>
             </View>
             <Ionicons name="chevron-forward" size={18} color={Colors.text.muted} />
           </TouchableOpacity>

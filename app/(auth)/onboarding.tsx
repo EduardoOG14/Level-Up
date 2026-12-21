@@ -35,7 +35,9 @@ const FITNESS_LEVELS: Array<{ id: string; label: string; desc: string; icon: key
 const EQUIPMENT_OPTIONS: Array<{ id: string; label: string; icon: keyof typeof Ionicons.glyphMap }> = [
   { id: 'none', label: 'Solo peso corporal', icon: 'body-outline' },
   { id: 'dumbbells', label: 'Mancuernas', icon: 'barbell-outline' },
+  { id: 'barbell', label: 'Barra y discos', icon: 'barbell' },
   { id: 'resistance_band', label: 'Bandas elásticas', icon: 'resize-outline' },
+  { id: 'pullup_bar', label: 'Barra de dominadas', icon: 'reorder-two-outline' },
   { id: 'gym', label: 'Gimnasio completo', icon: 'fitness-outline' },
 ];
 
