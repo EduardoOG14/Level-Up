@@ -994,7 +994,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.xl,
     overflow: 'hidden',
     backgroundColor: Colors.bg.deepCard,
-    height: 312,
+    height: 360,
     position: 'relative',
     borderWidth: 1,
     borderColor: Colors.borderAccent,

@@ -37,7 +37,6 @@ import { mapMuscleGroupToStat, type HunterStatKey } from '../../services/exercis
 import { Haptics } from '../../services/haptics';
 import { SoundEffects } from '../../services/soundEffects';
 import { RecoveryModal } from '../recovery/RecoveryModal';
-import { GymFocusControls } from '../workout/GymFocusControls';
 import { ExerciseLogbookCard } from '../workout/ExerciseLogbookCard';
 import { RaidClearShareModal } from '../workout/RaidClearShareModal';
 
@@ -123,7 +122,7 @@ function PlanCircuitContent({
   onCompleteDay: (dayNumber: number, xpReward: number, primaryStat?: HunterStatKey) => void;
 }) {
   const insets = useSafeAreaInsets();
-  const robotImageHeight = Math.min(200, Math.max(145, Math.round(Dimensions.get('window').height * 0.24)));
+  const robotImageHeight = Math.min(340, Math.max(230, Math.round(Dimensions.get('window').height * 0.34)));
   const isCustom = !!customCircuit;
   const daySchedule = !isCustom && plan
     ? plan.daysSchedule.find((d) => d.dayNumber === dayNumber) || plan.daysSchedule[0]
@@ -216,7 +215,6 @@ function PlanCircuitContent({
 
   const [restSecondsLeft, setRestSecondsLeft] = useState(20);
   const [showRecovery, setShowRecovery] = useState(false);
-  const [isGymFocusActive, setIsGymFocusActive] = useState(false);
   const [showRaidShareModal, setShowRaidShareModal] = useState(false);
   const [isClaiming, setIsClaiming] = useState(false);
 
@@ -961,19 +959,6 @@ function PlanCircuitContent({
             />
           </View>
 
-          {/* Controles de Música y Modo Gym Focus */}
-          <GymFocusControls
-            isFocusModeActive={isGymFocusActive}
-            onToggleFocusMode={(active) => {
-              setIsGymFocusActive(active);
-              if (active) {
-                // Silenciar o atenuar voz de IA para no colisionar con Spotify
-                setIsVoiceEnabled(false);
-                CortexVoice.stop();
-              }
-            }}
-          />
-
           {isBriefing ? (
             <ScrollView contentContainerStyle={styles.workoutScrollContent} showsVerticalScrollIndicator={false}>
               {/* Video / GIF Biomecánico del Ejercicio */}
@@ -1050,7 +1035,7 @@ function PlanCircuitContent({
           ) : (
             /* Pantalla Activa Fija Sin Scroll (Zero-Friction) */
             <View style={styles.workoutFixedStage}>
-              <View style={[styles.robotImageWrapper, { height: robotImageHeight }]}>
+              <View style={[styles.robotImageWrapper, { flex: 1, minHeight: robotImageHeight, maxHeight: 380 }]}>
                 <ExerciseMedia
                   gifUrl={guide.cdnGifUrl}
                   rawGifUrl={guide.rawGifUrl}
@@ -1837,7 +1822,7 @@ const styles = StyleSheet.create({
   // Robot Image & Laser Scanner
   robotImageWrapper: {
     position: 'relative',
-    height: 210,
+    height: 280,
     borderRadius: Radius.xl,
     overflow: 'hidden',
     borderWidth: 1.5,

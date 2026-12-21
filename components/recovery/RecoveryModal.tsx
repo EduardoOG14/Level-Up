@@ -766,7 +766,7 @@ const styles = StyleSheet.create({
   // Robot demonstration container
   robotContainer: {
     width: '100%',
-    height: 285,
+    height: 340,
     backgroundColor: Colors.bg.deepCard,
     borderRadius: Radius.lg,
     borderWidth: 1.5,

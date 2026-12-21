@@ -60,10 +60,10 @@
     }
   ],
   "latest_highlights": [
+    "Reproductor de ejercicio limpio sin barra Gym Focus/Música y con recuadro visual de demostración ampliado",
     "Resumen previo completo de la rutina del día (ejercicios, series, repeticiones, descanso y músculos) antes de pulsar Iniciar",
     "Modo inmersivo Android (NavigationBar oculta con enforceContrast: false y reaplicación en AppState/teclado/rutas)",
     "Refinamiento completo de diseño Unslop (Tactical Ink) con tokens neutros, hairline borders y contraste limpio",
-    "Sustitución de glows neón, gradiente en cards, loops decorativos y emojis de UI por Ionicons consistentes",
     "Normalización tipográfica (400-600, sentence case, tabular-nums) en todas las pantallas y modales"
   ],
   "agents_involved": [
