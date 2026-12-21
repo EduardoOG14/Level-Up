@@ -37,7 +37,6 @@ import { mapMuscleGroupToStat, type HunterStatKey } from '../../services/exercis
 import { Haptics } from '../../services/haptics';
 import { SoundEffects } from '../../services/soundEffects';
 import { RecoveryModal } from '../recovery/RecoveryModal';
-import { ExerciseLogbookCard } from '../workout/ExerciseLogbookCard';
 import { RaidClearShareModal } from '../workout/RaidClearShareModal';
 
 const STAT_LABEL_MAP: Record<HunterStatKey, { label: string; color: string }> = {
@@ -1262,83 +1261,75 @@ function PlanCircuitContent({
         </View>
       )}
 
-      {/* ================= VISTA 3: PAUSA DE RECUPERACIÓN + LOGBOOK ================= */}
+      {/* ================= VISTA 3: PAUSA DE RECUPERACIÓN ================= */}
       {view === 'rest' && (
         <View style={styles.viewContainer}>
           <ScrollView contentContainerStyle={styles.restScrollContent} showsVerticalScrollIndicator={false}>
             <View style={styles.restHeaderSection}>
               <View style={styles.restBadge}>
-                <Ionicons name="shield-checkmark" size={16} color="#10B981" />
-                <Text style={styles.restBadgeText}>ESTACIÓN SUPERADA</Text>
+                <Ionicons name="shield-checkmark" size={16} color={Colors.accent.green} />
+                <Text style={styles.restBadgeText}>Estación superada</Text>
               </View>
-              <Text style={styles.restTitle}>Recuperación Táctica</Text>
+              <Text style={styles.restTitle}>Recuperación rápida</Text>
               {restBuffPct > 0 && equippedShadow && (
                 <View style={styles.shadowBuffRestPill}>
                   <Text style={styles.shadowBuffRestText}>
-                    {equippedShadow.emoji} Sombra {equippedShadow.name}: -{restBuffPct}% descanso
+                    Sombra {equippedShadow.name}: -{restBuffPct}% descanso
                   </Text>
                 </View>
               )}
             </View>
 
-            {/* Círculo de Descanso */}
-            <View style={styles.restTimerCircle}>
-              <Text style={styles.restSecondsNumber}>{restSecondsLeft}</Text>
-              <Text style={styles.restSecondsLabel}>SEGUNDOS</Text>
+            {/* Círculo de Descanso centrado y ampliado */}
+            <View style={styles.restCenterStage}>
+              <View style={styles.restTimerCircle}>
+                <Text style={styles.restSecondsNumber}>{restSecondsLeft}</Text>
+                <Text style={styles.restSecondsLabel}>segundos</Text>
+              </View>
             </View>
 
-            {/* Logbook Táctico durante el descanso para no saturar pantalla activa */}
-            <View style={{ width: '100%' }}>
-              <ExerciseLogbookCard
-                exerciseId={activeExercise.id || activeExercise.name}
-                exerciseName={activeExercise.name}
-                currentSet={currentExerciseIndex + 1}
-                totalSets={circuit.length}
-                uid={user?.uid || 'guest'}
-                targetRepsLabel={activeExercise.repsLabel}
-              />
-            </View>
+            <View style={styles.restBottomInfoGroup}>
+              {/* Consejo Táctico CORTEX */}
+              <View style={[styles.cortexTipCard, { width: '100%' }]}>
+                <Ionicons name="hardware-chip-outline" size={16} color={Colors.brand.accent} />
+                <Text style={styles.cortexTipText}>{guide.cortexAdvice}</Text>
+              </View>
 
-            {/* Consejo Táctico CORTEX */}
-            <View style={[styles.cortexTipCard, { width: '100%' }]}>
-              <Ionicons name="hardware-chip-outline" size={16} color={Colors.brand.accent} />
-              <Text style={styles.cortexTipText}>{guide.cortexAdvice}</Text>
-            </View>
-
-            {/* Vista Previa del Próximo Ejercicio */}
-            {currentExerciseIndex + 1 < circuit.length && (
-              <View style={styles.nextExercisePreviewCard}>
-                <Text style={styles.nextExerciseBadge}>SIGUIENTE ESTACIÓN:</Text>
-                <View style={styles.nextPreviewRow}>
-                  {(() => {
-                    const nextExGuide = resolveExerciseGuide(
-                      circuit[currentExerciseIndex + 1].id ||
-                      circuit[currentExerciseIndex + 1].imageKey
-                    );
-                    return (
-                      <ExerciseMedia
-                        gifUrl={nextExGuide.cdnGifUrl}
-                        rawGifUrl={nextExGuide.rawGifUrl}
-                        thumbnailUrl={nextExGuide.thumbnailUrl}
-                        style={styles.nextPreviewThumb}
-                        resizeMode="cover"
-                      />
-                    );
-                  })()}
-                  <View style={{ flex: 1, gap: 2 }}>
-                    <Text style={styles.nextPreviewName}>
-                      {circuit[currentExerciseIndex + 1].name}
-                    </Text>
-                    <Text style={styles.nextPreviewReps}>
-                      {circuit[currentExerciseIndex + 1].repsLabel}
-                    </Text>
-                    <Text style={styles.nextPreviewMuscles}>
-                      {circuit[currentExerciseIndex + 1].muscles.join(', ')}
-                    </Text>
+              {/* Vista Previa del Próximo Ejercicio */}
+              {currentExerciseIndex + 1 < circuit.length && (
+                <View style={styles.nextExercisePreviewCard}>
+                  <Text style={styles.nextExerciseBadge}>Siguiente estación</Text>
+                  <View style={styles.nextPreviewRow}>
+                    {(() => {
+                      const nextExGuide = resolveExerciseGuide(
+                        circuit[currentExerciseIndex + 1].id ||
+                        circuit[currentExerciseIndex + 1].imageKey
+                      );
+                      return (
+                        <ExerciseMedia
+                          gifUrl={nextExGuide.cdnGifUrl}
+                          rawGifUrl={nextExGuide.rawGifUrl}
+                          thumbnailUrl={nextExGuide.thumbnailUrl}
+                          style={styles.nextPreviewThumb}
+                          resizeMode="cover"
+                        />
+                      );
+                    })()}
+                    <View style={{ flex: 1, gap: 2 }}>
+                      <Text style={styles.nextPreviewName}>
+                        {circuit[currentExerciseIndex + 1].name}
+                      </Text>
+                      <Text style={styles.nextPreviewReps}>
+                        {circuit[currentExerciseIndex + 1].repsLabel}
+                      </Text>
+                      <Text style={styles.nextPreviewMuscles}>
+                        {circuit[currentExerciseIndex + 1].muscles.join(', ')}
+                      </Text>
+                    </View>
                   </View>
                 </View>
-              </View>
-            )}
+              )}
+            </View>
           </ScrollView>
 
           {/* Botón Fijo para Saltar Descanso */}
@@ -1349,7 +1340,7 @@ function PlanCircuitContent({
               activeOpacity={0.85}
             >
               <Ionicons name="play-skip-forward" size={18} color={Colors.text.inverse} />
-              <Text style={styles.skipRestBtnText}>Saltar Descanso y Continuar</Text>
+              <Text style={styles.skipRestBtnText}>Saltar descanso y continuar</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -2308,9 +2299,22 @@ const styles = StyleSheet.create({
 
   // Rest Screen
   restScrollContent: {
+    flexGrow: 1,
+    justifyContent: 'space-between',
     alignItems: 'center',
-    gap: 12,
+    gap: 16,
     paddingVertical: 12,
+  },
+  restCenterStage: {
+    flex: 1,
+    width: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 16,
+  },
+  restBottomInfoGroup: {
+    width: '100%',
+    gap: 12,
   },
   restFooterFixed: {
     paddingTop: 8,
@@ -2380,10 +2384,10 @@ const styles = StyleSheet.create({
     maxWidth: 280,
   },
   restTimerCircle: {
-    width: 114,
-    height: 114,
-    borderRadius: 57,
-    backgroundColor: 'rgba(0, 229, 255, 0.12)',
+    width: 204,
+    height: 204,
+    borderRadius: 102,
+    backgroundColor: 'rgba(0, 229, 255, 0.10)',
     borderWidth: 3,
     borderColor: Colors.brand.primary,
     alignItems: 'center',
@@ -2391,13 +2395,14 @@ const styles = StyleSheet.create({
   },
   restSecondsNumber: {
     color: Colors.brand.accent,
-    fontSize: 48,
+    fontSize: 76,
+    lineHeight: 84,
     fontFamily: Fonts.semibold,
     fontVariant: ['tabular-nums'],
   },
   restSecondsLabel: {
     color: Colors.text.muted,
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: Fonts.medium,
   },
   nextExercisePreviewCard: {
