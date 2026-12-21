@@ -61,6 +61,10 @@
     {
       "title": "Auditoría completa de 1,324 ejercicios y filtrado estricto por equipamiento",
       "done": true
+    },
+    {
+      "title": "Publicación release v2.0.4 (versionCode 28) en GitHub Releases",
+      "done": true
     }
   ],
   "latest_highlights": [
@@ -78,6 +82,6 @@
   "deployment": {
     "server": "GitHub Releases",
     "port": 443,
-    "url": "https://github.com/EduardoOG14/Level-Up/releases/tag/v2.0.3"
+    "url": "https://github.com/EduardoOG14/Level-Up/releases/tag/v2.0.4"
   }
 }
