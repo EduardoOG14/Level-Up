@@ -13,7 +13,7 @@ import { SafeScreen } from '../ui/SafeScreen';
 import { Ionicons } from '@expo/vector-icons';
 import { Image as ExpoImage } from 'expo-image';
 import { Colors, Fonts, Spacing, Radius, getContrastTextColor } from '../../constants/theme';
-import { WEEKLY_BOSSES, type WeeklyBoss } from '../../constants/bosses';
+import { WEEKLY_BOSSES, getBossImageSource, type WeeklyBoss } from '../../constants/bosses';
 import { useBossStore, type DefeatedBossRecord } from '../../stores/bossStore';
 import { Haptics } from '../../services/haptics';
 
@@ -326,16 +326,19 @@ function BossFloorCard({
 
       {/* 2. Banner Visual del Jefe (Foto Anime / Ilustración) */}
       <View style={styles.bossArtworkContainer}>
-        {boss.imageUrl && !imageFailed ? (
-          <ExpoImage
-            source={{ uri: boss.imageUrl }}
-            style={styles.bossImage}
-            contentFit="cover"
-            cachePolicy="disk"
-            transition={300}
-            onError={() => setImageFailed(true)}
-          />
-        ) : null}
+        {(() => {
+          const bossImageSource = getBossImageSource(boss.id, boss.imageUrl);
+          return bossImageSource && !imageFailed ? (
+            <ExpoImage
+              source={bossImageSource}
+              style={styles.bossImage}
+              contentFit="cover"
+              contentPosition={{ top: '20%' }}
+              transition={300}
+              onError={() => setImageFailed(true)}
+            />
+          ) : null;
+        })()}
 
         {/* Overlay Oscuro con Halo de Color */}
         <View

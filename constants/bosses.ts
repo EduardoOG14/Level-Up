@@ -1,5 +1,7 @@
 import { CircuitExercise } from './plans';
 
+export type BossImageSource = number | { uri: string };
+
 export interface WeeklyBoss {
   id: string;
   name: string;
@@ -15,13 +17,47 @@ export interface WeeklyBoss {
   rankBadge?: string;
 }
 
+export const BOSS_LOCAL_IMAGES: Record<string, number> = {
+  boss_kasaka: require('../assets/bosses/boss_kasaka.jpg'),
+  boss_cerberus: require('../assets/bosses/boss_cerberus.png'),
+  boss_centipede: require('../assets/bosses/boss_centipede.png'),
+  boss_igris: require('../assets/bosses/boss_igris.png'),
+  boss_baruka: require('../assets/bosses/boss_baruka.png'),
+  boss_metus: require('../assets/bosses/boss_metus.jpg'),
+  boss_iron: require('../assets/bosses/boss_iron.png'),
+  boss_kargalgan: require('../assets/bosses/boss_kargalgan.jpg'),
+  boss_tusk: require('../assets/bosses/boss_tusk.png'),
+  boss_vulcan: require('../assets/bosses/boss_vulcan.png'),
+  boss_baran: require('../assets/bosses/boss_baran.png'),
+  boss_queen_ant: require('../assets/bosses/boss_queen_ant.png'),
+  boss_beru: require('../assets/bosses/boss_beru.png'),
+  boss_goto_ryuji: require('../assets/bosses/boss_goto_ryuji.png'),
+  boss_kamish: require('../assets/bosses/boss_kamish.jpg'),
+  boss_sillad: require('../assets/bosses/boss_sillad.png'),
+  boss_rakan: require('../assets/bosses/boss_rakan.png'),
+  boss_yogumunt: require('../assets/bosses/boss_yogumunt.png'),
+  boss_tarnak: require('../assets/bosses/boss_tarnak.png'),
+  boss_bellion: require('../assets/bosses/boss_bellion.jpg'),
+  boss_antares: require('../assets/bosses/boss_antares.png'),
+  boss_shadow_monarch: require('../assets/bosses/boss_shadow_monarch.png'),
+};
+
+export function getBossImageSource(
+  bossId?: string,
+  fallbackUri?: string
+): BossImageSource | undefined {
+  if (bossId && BOSS_LOCAL_IMAGES[bossId]) {
+    return BOSS_LOCAL_IMAGES[bossId];
+  }
+  return fallbackUri ? { uri: fallbackUri } : undefined;
+}
+
 export const WEEKLY_BOSSES: WeeklyBoss[] = [
   // =========================================================================
   // ESCALÓN 1: KASAKA DE COLMILLOS AZULES (RANGO D - INICIACIÓN)
   // =========================================================================
   {
     id: 'boss_kasaka',
-    imageUrl: 'https://th.wallhaven.cc/lg/5y/5y6l69.jpg',
     kanjiTitle: '青毒の巨蛇',
     rankBadge: 'RANGO D',
     name: 'Kasaka de Colmillos Azules',
@@ -95,7 +131,6 @@ export const WEEKLY_BOSSES: WeeklyBoss[] = [
   // =========================================================================
   {
     id: 'boss_cerberus',
-    imageUrl: 'https://th.wallhaven.cc/lg/po/powmmj.jpg',
     kanjiTitle: '地獄の門番',
     rankBadge: 'RANGO D+',
     name: 'Cerbero, Guardián del Inframundo',
@@ -169,7 +204,6 @@ export const WEEKLY_BOSSES: WeeklyBoss[] = [
   // =========================================================================
   {
     id: 'boss_centipede',
-    imageUrl: 'https://th.wallhaven.cc/lg/5y/5yp6e3.jpg',
     kanjiTitle: '毒沼の百足',
     rankBadge: 'RANGO C-',
     name: 'Ciempiés Gigante del Pantano Venenoso',
@@ -243,7 +277,6 @@ export const WEEKLY_BOSSES: WeeklyBoss[] = [
   // =========================================================================
   {
     id: 'boss_igris',
-    imageUrl: 'https://th.wallhaven.cc/lg/85/85wegy.jpg',
     kanjiTitle: '血赤の騎士',
     rankBadge: 'RANGO C+',
     name: 'Igris, el Comandante Carmesí',
@@ -317,7 +350,6 @@ export const WEEKLY_BOSSES: WeeklyBoss[] = [
   // =========================================================================
   {
     id: 'boss_baruka',
-    imageUrl: 'https://th.wallhaven.cc/lg/q2/q2gy5l.jpg',
     kanjiTitle: '白霜の君主',
     rankBadge: 'RANGO B-',
     name: 'Baruka, el Señor de la Escarcha',
@@ -391,7 +423,6 @@ export const WEEKLY_BOSSES: WeeklyBoss[] = [
   // =========================================================================
   {
     id: 'boss_metus',
-    imageUrl: 'https://th.wallhaven.cc/lg/qr/qr6xg7.jpg',
     kanjiTitle: '死霊の魔導士',
     rankBadge: 'RANGO B',
     name: 'Metus, el Nigromante del Abismo',
@@ -465,7 +496,6 @@ export const WEEKLY_BOSSES: WeeklyBoss[] = [
   // =========================================================================
   {
     id: 'boss_iron',
-    imageUrl: 'https://th.wallhaven.cc/lg/6l/6lpmrx.jpg',
     kanjiTitle: '鋼鉄の戦士',
     rankBadge: 'RANGO B+',
     name: 'Kim Chul de Hierro, el Guerrero Blindado',
@@ -539,7 +569,6 @@ export const WEEKLY_BOSSES: WeeklyBoss[] = [
   // =========================================================================
   {
     id: 'boss_kargalgan',
-    imageUrl: 'https://th.wallhaven.cc/lg/1q/1q2po3.jpg',
     kanjiTitle: '大呪術師',
     rankBadge: 'RANGO A-',
     name: 'Kargalgan, el Gran Hechicero Orco',
@@ -613,7 +642,6 @@ export const WEEKLY_BOSSES: WeeklyBoss[] = [
   // =========================================================================
   {
     id: 'boss_tusk',
-    imageUrl: 'https://th.wallhaven.cc/lg/z8/z8x36v.jpg',
     kanjiTitle: '紅蓮の巨像',
     rankBadge: 'RANGO A',
     name: 'Tusk, el Coloso Alto Orco de Fuego',
@@ -687,7 +715,6 @@ export const WEEKLY_BOSSES: WeeklyBoss[] = [
   // =========================================================================
   {
     id: 'boss_vulcan',
-    imageUrl: 'https://th.wallhaven.cc/lg/4d/4dg2lg.jpg',
     kanjiTitle: '強欲の悪魔',
     rankBadge: 'RANGO A+',
     name: 'Vulcan de la Codicia',
@@ -761,7 +788,6 @@ export const WEEKLY_BOSSES: WeeklyBoss[] = [
   // =========================================================================
   {
     id: 'boss_baran',
-    imageUrl: 'https://th.wallhaven.cc/lg/qd/qdk5r7.jpg',
     kanjiTitle: '白炎の雷帝',
     rankBadge: 'RANGO S-',
     name: 'Baran, el Monarca de las Llamas Blancas',
@@ -835,7 +861,6 @@ export const WEEKLY_BOSSES: WeeklyBoss[] = [
   // =========================================================================
   {
     id: 'boss_queen_ant',
-    imageUrl: 'https://th.wallhaven.cc/lg/yx/yxz91x.jpg',
     kanjiTitle: '蟻の女王',
     rankBadge: 'RANGO S',
     name: 'Reina Hormiga de la Isla Jeju',
@@ -909,7 +934,6 @@ export const WEEKLY_BOSSES: WeeklyBoss[] = [
   // =========================================================================
   {
     id: 'boss_beru',
-    imageUrl: 'https://th.wallhaven.cc/lg/x8/x8jpp3.jpg',
     kanjiTitle: '捕食の王',
     rankBadge: 'RANGO S+',
     name: 'Beru, el Rey Hormiga Depredador',
@@ -983,7 +1007,6 @@ export const WEEKLY_BOSSES: WeeklyBoss[] = [
   // =========================================================================
   {
     id: 'boss_goto_ryuji',
-    imageUrl: 'https://th.wallhaven.cc/lg/21/21996g.jpg',
     kanjiTitle: '抜刀の鬼神',
     rankBadge: 'RANGO NACIONAL',
     name: 'Goto Ryuji, la Espada Fantasma Imperial',
@@ -1057,7 +1080,6 @@ export const WEEKLY_BOSSES: WeeklyBoss[] = [
   // =========================================================================
   {
     id: 'boss_kamish',
-    imageUrl: 'https://th.wallhaven.cc/lg/d8/d825ym.jpg',
     kanjiTitle: '破滅の竜王',
     rankBadge: 'CATÁSTROFE',
     name: 'Kamish, la Mayor Calamidad de la Humanidad',
@@ -1131,7 +1153,6 @@ export const WEEKLY_BOSSES: WeeklyBoss[] = [
   // =========================================================================
   {
     id: 'boss_sillad',
-    imageUrl: 'https://th.wallhaven.cc/lg/1q/1qo3r3.jpg',
     kanjiTitle: '白雪の君主',
     rankBadge: 'MONARCA',
     name: 'Sillad, el Monarca de la Escarcha',
@@ -1205,7 +1226,6 @@ export const WEEKLY_BOSSES: WeeklyBoss[] = [
   // =========================================================================
   {
     id: 'boss_rakan',
-    imageUrl: 'https://th.wallhaven.cc/lg/l8/l8mk62.jpg',
     kanjiTitle: '百獣の王',
     rankBadge: 'MONARCA',
     name: 'Rakan, el Monarca de las Bestias',
@@ -1279,7 +1299,6 @@ export const WEEKLY_BOSSES: WeeklyBoss[] = [
   // =========================================================================
   {
     id: 'boss_yogumunt',
-    imageUrl: 'https://th.wallhaven.cc/lg/1q/1qljo1.jpg',
     kanjiTitle: '変容の君主',
     rankBadge: 'MONARCA',
     name: 'Yogumunt, el Monarca Espectral',
@@ -1353,7 +1372,6 @@ export const WEEKLY_BOSSES: WeeklyBoss[] = [
   // =========================================================================
   {
     id: 'boss_tarnak',
-    imageUrl: 'https://th.wallhaven.cc/lg/rq/rqe1w1.jpg',
     kanjiTitle: '鉄躯の君主',
     rankBadge: 'MONARCA',
     name: 'Tarnak, el Monarca de Hierro',
@@ -1427,7 +1445,6 @@ export const WEEKLY_BOSSES: WeeklyBoss[] = [
   // =========================================================================
   {
     id: 'boss_bellion',
-    imageUrl: 'https://th.wallhaven.cc/lg/3q/3q75y6.jpg',
     kanjiTitle: '影の総軍団長',
     rankBadge: 'GRAN MARISCAL',
     name: 'Bellion, Gran Mariscal de las Sombras',
@@ -1501,7 +1518,6 @@ export const WEEKLY_BOSSES: WeeklyBoss[] = [
   // =========================================================================
   {
     id: 'boss_antares',
-    imageUrl: 'https://th.wallhaven.cc/lg/7j/7j9opy.jpg',
     kanjiTitle: '破滅の君主',
     rankBadge: 'MONARCA SUPREMO',
     name: 'Antares, el Monarca de la Destrucción',
@@ -1575,7 +1591,6 @@ export const WEEKLY_BOSSES: WeeklyBoss[] = [
   // =========================================================================
   {
     id: 'boss_shadow_monarch',
-    imageUrl: 'https://th.wallhaven.cc/lg/1p/1p7w6w.jpg',
     kanjiTitle: '影の君主',
     rankBadge: 'TRASCENDENTE',
     name: 'El Monarca de las Sombras',

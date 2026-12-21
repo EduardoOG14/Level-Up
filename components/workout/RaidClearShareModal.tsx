@@ -10,12 +10,14 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Image as ExpoImage } from 'expo-image';
+import { getBossImageSource } from '../../constants/bosses';
 import { Colors, Fonts, Radius, Spacing } from '../../constants/theme';
 import { Haptics } from '../../services/haptics';
 
 interface RaidClearModalProps {
   visible: boolean;
   onClose: () => void;
+  bossId?: string;
   bossName: string;
   bossTitle: string;
   rankBadge: string;
@@ -32,6 +34,7 @@ interface RaidClearModalProps {
 export function RaidClearShareModal({
   visible,
   onClose,
+  bossId,
   bossName,
   bossTitle,
   rankBadge,
@@ -102,15 +105,19 @@ export function RaidClearShareModal({
 
           {/* Tarjeta Visual de Poster Anime */}
           <View style={styles.poster}>
-            {bossImageUrl ? (
-              <ExpoImage
-                source={{ uri: bossImageUrl }}
-                style={styles.bossImage}
-                contentFit="cover"
-              />
-            ) : (
-              <View style={[styles.bossImage, { backgroundColor: Colors.bg.elevated }]} />
-            )}
+            {(() => {
+              const bossImageSource = getBossImageSource(bossId, bossImageUrl);
+              return bossImageSource ? (
+                <ExpoImage
+                  source={bossImageSource}
+                  style={styles.bossImage}
+                  contentFit="cover"
+                  contentPosition={{ top: '20%' }}
+                />
+              ) : (
+                <View style={[styles.bossImage, { backgroundColor: Colors.bg.elevated }]} />
+              );
+            })()}
 
             <View style={styles.posterGradientOverlay}>
               <View style={styles.bossRankTag}>

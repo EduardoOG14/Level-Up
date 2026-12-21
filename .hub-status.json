@@ -60,11 +60,11 @@
     }
   ],
   "latest_highlights": [
+    "22 jefes de la Torre de Jefes, Ejército de Sombras y tarjeta de victoria con imágenes oficiales de Solo Leveling alojadas localmente en assets/bosses/ (100% offline)",
     "Pantalla de recuperación rápida simplificada sin barra de logbook y con temporizador grande centrado",
     "Reproductor de ejercicio limpio sin barra Gym Focus/Música y con recuadro visual de demostración ampliado",
     "Resumen previo completo de la rutina del día (ejercicios, series, repeticiones, descanso y músculos) antes de pulsar Iniciar",
-    "Modo inmersivo Android (NavigationBar oculta con enforceContrast: false y reaplicación en AppState/teclado/rutas)",
-    "Refinamiento completo de diseño Unslop (Tactical Ink) con tokens neutros, hairline borders y contraste limpio"
+    "Modo inmersivo Android (NavigationBar oculta con enforceContrast: false y reaplicación en AppState/teclado/rutas)"
   ],
   "agents_involved": [
     "Antigravity Agent",

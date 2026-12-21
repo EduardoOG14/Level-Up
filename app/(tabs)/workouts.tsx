@@ -470,6 +470,7 @@ export default function WorkoutsScreen() {
         await extractShadow(currentBoss.id, currentUser.uid);
 
         setLastDefeatedBossInfo({
+          id: currentBoss.id,
           name: currentBoss.name,
           title: currentBoss.title,
           rank: currentBoss.rankBadge || 'RANGO S',
@@ -2046,6 +2047,7 @@ export default function WorkoutsScreen() {
         visible={showBossVictoryShareModal}
         onClose={() => setShowBossVictoryShareModal(false)}
         isBossRaid={true}
+        bossId={lastDefeatedBossInfo?.id || currentBoss.id}
         bossName={lastDefeatedBossInfo?.name || currentBoss.name}
         bossTitle={lastDefeatedBossInfo?.title || currentBoss.title}
         rankBadge={lastDefeatedBossInfo?.rank || currentBoss.rankBadge || 'RANGO S'}

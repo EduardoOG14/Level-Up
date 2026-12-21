@@ -11,6 +11,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Image as ExpoImage } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors, Fonts, Radius, Spacing } from '../../constants/theme';
+import { getBossImageSource } from '../../constants/bosses';
 import { useShadowArmyStore, ShadowArmySoldier } from '../../stores/shadowArmyStore';
 import { Haptics } from '../../services/haptics';
 
@@ -102,20 +103,24 @@ export function ShadowArmyModal({ visible, onClose, uid }: ShadowArmyModalProps)
                     style={[styles.soldierCard, isEquipped && styles.soldierCardEquipped]}
                   >
                     <View style={styles.soldierTop}>
-                      {soldier.imageUrl && !failedImages[soldier.bossId] ? (
-                        <ExpoImage
-                          source={{ uri: soldier.imageUrl }}
-                          style={styles.soldierAvatar}
-                          contentFit="cover"
-                          onError={() =>
-                            setFailedImages((prev) => ({ ...prev, [soldier.bossId]: true }))
-                          }
-                        />
-                      ) : (
-                        <View style={styles.soldierAvatarPlaceholder}>
-                          <Ionicons name="skull-outline" size={22} color={Colors.brand.secondary} />
-                        </View>
-                      )}
+                      {(() => {
+                        const soldierImageSource = getBossImageSource(soldier.bossId, soldier.imageUrl);
+                        return soldierImageSource && !failedImages[soldier.bossId] ? (
+                          <ExpoImage
+                            source={soldierImageSource}
+                            style={styles.soldierAvatar}
+                            contentFit="cover"
+                            contentPosition={{ top: '20%' }}
+                            onError={() =>
+                              setFailedImages((prev) => ({ ...prev, [soldier.bossId]: true }))
+                            }
+                          />
+                        ) : (
+                          <View style={styles.soldierAvatarPlaceholder}>
+                            <Ionicons name="skull-outline" size={22} color={Colors.brand.secondary} />
+                          </View>
+                        );
+                      })()}
 
                       <View style={{ flex: 1 }}>
                         <View style={styles.soldierNameRow}>
